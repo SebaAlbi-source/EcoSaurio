@@ -1,12 +1,6 @@
-<!--
-  BANNER PRINCIPAL
-  Cuando esté listo el banner oficial, guardarlo en: assets/branding/github-banner.png
-  e insertar aquí:
-
-  <p align="center">
-    <img src="assets/branding/github-banner.png" alt="EcoSaurio - Eco y Saurio" width="100%">
-  </p>
--->
+<p align="center">
+  <img src="assets/branding/github-banner.png" alt="EcoSaurio - Eco y Saurio" width="100%">
+</p>
 
 <h1 align="center">🦕 EcoSaurio</h1>
 
