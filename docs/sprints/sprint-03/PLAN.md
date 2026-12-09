@@ -35,7 +35,7 @@ ingreso que se espera recibir. Ambos usan el mismo modelo:
 | Nombre | Obligatorio, 1 a 40 caracteres |
 | Categoría | Obligatoria, del tipo correcto (lista del Sprint 2) |
 | Monto estimado | Pesos enteros > 0. Es una estimación: el pago real puede ser distinto |
-| Frecuencia | Única vez, semanal, quincenal, mensual, bimestral, trimestral, semestral, anual o personalizada (RF-006). **[D4] Personalizada = cada N días, semanas o meses** (N de 1 a 99) |
+| Frecuencia | Única vez, semanal, quincenal, mensual, bimestral, trimestral, semestral, anual o personalizada (RF-006). Quincenal = cada 2 semanas. **[D4] Personalizada = cada N días, semanas o meses** (N de 1 a 99) |
 | Primer vencimiento | Fecha. Puede ser pasada, hoy o futura |
 | Cuenta prevista | Opcional, activa |
 | Estado | Activo, pausado o finalizado. Pausado: no genera vencimientos mientras dure. Finalizado: no genera más; conserva su historial |
