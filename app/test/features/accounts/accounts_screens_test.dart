@@ -138,18 +138,22 @@ void main() {
     await pumpEcosaurio(tester, db);
     expect(total(tester), r'$105.000');
 
-    await tester.tap(find.text('Banco'));
-    await settle(tester);
+    await openEdit(tester, 'Banco');
     expect(find.text('Editar cuenta'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('field-balance')), '200000');
     await tester.tap(find.byKey(const Key('save-account')));
     await settle(tester);
+    // Vuelve al detalle, que ya muestra el saldo nuevo.
+    expect(find.text(r'Saldo inicial: $200.000'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-accounts')));
+    await settle(tester);
     expect(total(tester), r'$205.000');
 
-    await tester.tap(find.text('Efectivo'));
-    await settle(tester);
+    await openEdit(tester, 'Efectivo');
     await tester.tap(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('save-account')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('nav-accounts')));
     await settle(tester);
     expect(total(tester), r'$200.000');
     expect(find.text('Desactivadas (1)'), findsOneWidget);
@@ -170,8 +174,7 @@ void main() {
     await pumpEcosaurio(tester, db);
     await tester.tap(find.text('Desactivadas (1)'));
     await settle(tester);
-    await tester.tap(find.text(' ahorro'));
-    await settle(tester);
+    await openEdit(tester, ' ahorro');
 
     await tester.tap(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('save-account')));
@@ -187,4 +190,12 @@ void main() {
 
     await disposeEcosaurio(tester, db);
   });
+}
+
+/// Abre el detalle de la cuenta [name] y luego su edición.
+Future<void> openEdit(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name));
+  await settle(tester);
+  await tester.tap(find.byKey(const Key('edit-account')));
+  await settle(tester);
 }

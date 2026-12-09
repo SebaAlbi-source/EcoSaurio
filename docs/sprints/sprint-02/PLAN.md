@@ -1,9 +1,7 @@
 # Sprint 2 — Movimientos y transferencias
 
 **Versión:** 1.0 · **Fecha:** 2026-12-09
-**Estado:** Propuesta. El propietario pidió avanzar ("pasa adelante con el
-sprint 2"); las decisiones marcadas **[D]** usan la opción recomendada hasta
-que el propietario confirme o cambie.
+**Estado:** Aprobado por el propietario el 2026-12-09 con las decisiones D1 a D5.
 
 ## 1. Objetivo
 
@@ -164,7 +162,7 @@ Sin diálogos de Eco ni Saurio (Sprint 6).
 
 ## 8. Decisiones pendientes
 
-| # | Decisión | Opción recomendada (en uso) |
+| # | Decisión | Opción aprobada |
 | --- | --- | --- |
 | D1 | ¿Fechas futuras en ingresos y gastos? | No; lo futuro es un compromiso (Sprint 3) |
 | D2 | ¿Editar movimientos de una cuenta desactivada? | No; primero se reactiva |
