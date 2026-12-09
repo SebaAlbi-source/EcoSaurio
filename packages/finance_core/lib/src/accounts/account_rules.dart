@@ -1,3 +1,4 @@
+import '../text/text_key.dart';
 import 'account.dart';
 
 /// Motivos por los que una operación sobre cuentas no es válida.
@@ -21,7 +22,7 @@ abstract final class AccountRules {
 
   /// Clave para comparar nombres: sin espacios exteriores y sin distinguir
   /// mayúsculas de minúsculas. `" Ahorro "` y `"ahorro"` son iguales.
-  static String nameKey(String raw) => raw.trim().toLowerCase();
+  static String nameKey(String raw) => TextKey.of(raw);
 
   /// Valida el nombre de una cuenta que quedará **activa**.
   ///
