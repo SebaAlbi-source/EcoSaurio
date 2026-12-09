@@ -35,7 +35,13 @@ void main() {
   // El teclado en pantalla puede tapar el botón siguiente; se cierra antes de
   // cada toque para no depender de la configuración del dispositivo.
   Future<void> hideKeyboard(WidgetTester tester) async {
-    FocusManager.instance.primaryFocus?.unfocus();
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus != null && focus.context != null) {
+      focus.unfocus();
+      // El teclado se cierra con una animación del sistema; se espera a que
+      // la pantalla recupere su alto.
+      await tester.pump(const Duration(milliseconds: 600));
+    }
     await tester.pumpAndSettle();
   }
 
@@ -58,8 +64,17 @@ void main() {
     // omite.
     Future<void> tapOnboarding(String key) async {
       await hideKeyboard(tester);
-      await tester.ensureVisible(find.byKey(Key(key)));
-      await tester.tap(find.byKey(Key(key)));
+      final finder = find.byKey(Key(key));
+      if (finder.evaluate().isEmpty) {
+        // Fuera de la lista: se construye al desplazarse.
+        await tester.scrollUntilVisible(
+          finder,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
       await tester.pumpAndSettle();
     }
 
@@ -280,13 +295,24 @@ void main() {
     expect(find.text(r'$1.550.000'), findsOneWidget);
     expect(find.text(r'$250.000'), findsOneWidget);
 
-    // La pestaña Inicio conserva su historial (detalle de la meta y Metas):
-    // se vuelve a su raíz con Atrás.
+    // La pestaña Inicio conserva su historial: Atrás solo mientras haya una
+    // pantalla encima de Inicio, para no cerrar la app.
     await tapKey('nav-home');
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    final dashboard = find.byKey(const Key('dashboard-list'));
+    for (var i = 0; i < 3 && dashboard.hitTestable().evaluate().isEmpty; i++) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+    expect(dashboard.hitTestable(), findsOneWidget);
+    // La lista quedó abajo, en las tarjetas; se sube hasta el disponible.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('available-total')).hitTestable(),
+      -300,
+      scrollable: find.descendant(
+        of: dashboard,
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(keyText('available-total'), r'$2.800.000');
     expect(keyText('summary-expense'), r'$300.000');
     expect(
