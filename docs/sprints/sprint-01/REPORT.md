@@ -46,13 +46,19 @@ actual es igual al saldo inicial (RN-004).
 
 El estado final de la CI se registra en el PR.
 
-### 3.2 Android local (las ejecuta el propietario con [VALIDATION.md](VALIDATION.md))
+### 3.2 Android local (con [VALIDATION.md](VALIDATION.md))
+
+Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, commit `2ca779d`.
 
 | Prueba | Estado |
 | --- | --- |
-| `integration_test/encryption_test.dart` | Pendiente de tu validación |
-| `integration_test/accounts_flow_test.dart` | Pendiente de tu validación |
-| Revisión manual (12 puntos) | Pendiente de tu validación |
+| Dominio y app (25 + 37) en Windows | Aprobada |
+| `integration_test/accounts_flow_test.dart` | Aprobada |
+| `integration_test/encryption_test.dart` | 3 de 4 aprobadas. Falló "si falta la clave, no se crea una nueva" por un error de la prueba: no escribía nada, Drift no llegaba a crear el archivo y por eso se generaba una clave nueva (comportamiento correcto). Prueba corregida; **pendiente de volver a ejecutar** |
+| Revisión manual, puntos 2 a 11 | Aprobada |
+| Revisión manual, punto 1 (nitidez del pixel art) | Requiere tu validación: los contornos se ven algo suaves y con un leve halo |
+| Revisión manual, punto 12 (respaldo de Google) | Requiere tu validación en un teléfono real con cuenta de Google. `allowBackup="false"` confirmado en el manifiesto |
 
 ### 3.3 iOS
 
@@ -67,6 +73,8 @@ El estado final de la CI se registra en el PR.
 - `int64()` de Drift usa `BigInt`; los montos usan `integer()` (64 bits en
   SQLite, `int` en Dart).
 - El script de límites marcaba `double` dentro de comentarios; ahora los ignora.
+- `encryption_test.dart` no escribía en la base antes de borrar la clave, así
+  que el archivo no existía. Ahora escribe y comprueba que el archivo existe.
 
 ## 5. Decisiones pendientes
 
