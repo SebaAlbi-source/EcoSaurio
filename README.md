@@ -12,6 +12,12 @@
   Una forma más amigable, sencilla y entretenida de gestionar tus finanzas personales.
 </p>
 
+<p align="center">
+  <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases/download/v0.1.0-preliminar/ecosaurio-0.1.0-preliminar.apk"><strong>📲 Descargar Android</strong></a>
+  <br>
+  <sub>Versión 0.1.0 preliminar, en desarrollo · <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases">ver todas las versiones</a></sub>
+</p>
+
 ## 🌱 ¿Qué es EcoSaurio?
 
 EcoSaurio es una aplicación gratuita de gestión de finanzas personales que busca
