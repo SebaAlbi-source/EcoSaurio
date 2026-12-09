@@ -15,6 +15,13 @@ El archivo de Eco se recibió como `assets/characters/eco/eco-original-reference
 Se movió a `sprites/eco/` porque es una hoja de sprites; el contenido es idéntico
 byte a byte (mismo SHA-256).
 
+## Cuadros derivados para la app
+
+`app/assets/sprites/` contiene cuadros recortados de estas hojas, sin redibujar,
+generados con `python3 tool/sprites/extract_frames.py`. Para cambiar un cuadro se
+cambia `tool/sprites/frames.json` y se vuelve a generar; los originales no se
+tocan. La CI verifica que coinciden con las hojas (`--check`).
+
 ## Integridad
 
 `ORIGINALS.sha256` guarda la huella de cada original. La integración continua

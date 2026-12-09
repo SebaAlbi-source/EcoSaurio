@@ -1,0 +1,108 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:ecosaurio/app/ecosaurio_app.dart';
+import 'package:ecosaurio/core/persistence/app_database.dart';
+import 'package:ecosaurio/core/persistence/database_provider.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, Size, SizedBox;
+
+/// Base en memoria para pruebas de widgets. El cifrado se prueba aparte, con
+/// archivos reales (test/core/persistence).
+AppDatabase memoryDatabase() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  return AppDatabase(NativeDatabase.memory());
+}
+
+/// Monta la app completa sobre [db], con las animaciones desactivadas para
+/// que `pumpAndSettle` termine.
+Future<void> pumpEcosaurio(WidgetTester tester, AppDatabase db) async {
+  // Pantalla de teléfono: 412 × 915 puntos.
+  tester.view.physicalSize = const Size(1236, 2745);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [appDatabaseProvider.overrideWith((ref) async => db)],
+      child: const EcosaurioApp(),
+    ),
+  );
+  await settle(tester);
+}
+
+/// Como `pumpAndSettle`, pero ignora el indicador de carga infinito y
+/// avanza el reloj simulado en pasos cortos para que las consultas a la base
+/// terminen.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 200; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+    final loading = find
+        .byType(CircularProgressIndicator)
+        .evaluate()
+        .isNotEmpty;
+    if (!loading && !tester.binding.hasScheduledFrame) return;
+  }
+  throw StateError('La pantalla no terminó de cargar.');
+}
+
+/// Ejecuta una operación de base de datos desde el cuerpo de una prueba de
+/// widgets, avanzando el reloj simulado hasta que termine.
+Future<T> onDb<T>(WidgetTester tester, Future<T> Function() action) async {
+  var done = false;
+  late T result;
+  Object? error;
+  action().then(
+    (value) {
+      result = value;
+      done = true;
+    },
+    onError: (Object e) {
+      error = e;
+      done = true;
+    },
+  );
+  for (var i = 0; i < 500 && !done; i++) {
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  if (error != null) throw error!;
+  if (!done) throw StateError('La operación de base de datos no terminó.');
+  return result;
+}
+
+/// Desmonta la app y cierra la base, para no dejar consultas pendientes.
+Future<void> disposeEcosaurio(WidgetTester tester, AppDatabase db) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await onDb(tester, db.close);
+}
+
+class FakeAccessibilityFeatures implements AccessibilityFeatures {
+  const FakeAccessibilityFeatures({this.disableAnimations = false});
+
+  @override
+  final bool disableAnimations;
+  @override
+  bool get accessibleNavigation => false;
+  @override
+  bool get boldText => false;
+  @override
+  bool get highContrast => false;
+  @override
+  bool get invertColors => false;
+  @override
+  bool get onOffSwitchLabels => false;
+  @override
+  bool get reduceMotion => disableAnimations;
+  @override
+  bool get supportsAnnounce => false;
+  @override
+  bool get autoPlayAnimatedImages => !disableAnimations;
+  @override
+  bool get autoPlayVideos => !disableAnimations;
+  @override
+  bool get deterministicCursor => false;
+}
