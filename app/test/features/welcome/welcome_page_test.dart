@@ -38,20 +38,18 @@ void main() {
     await tester.tap(find.byKey(const Key('onboarding-skip')));
     await settle(tester);
 
-    expect(find.text('Mis cuentas'), findsOneWidget);
+    expect(find.byKey(const Key('month-label')), findsOneWidget);
     expect(await onDb(tester, WelcomeRepository(db).isSeen), isTrue);
 
     await disposeEcosaurio(tester, db);
   });
 
-  testWidgets('si ya se vio, la app abre directo en las cuentas', (
-    tester,
-  ) async {
+  testWidgets('si ya se vio, la app abre directo en Inicio', (tester) async {
     await onDb(tester, WelcomeRepository(db).markSeen);
     await pumpEcosaurio(tester, db);
 
     expect(find.text('Bienvenido a Ecosaurio'), findsNothing);
-    expect(find.text('Mis cuentas'), findsOneWidget);
+    expect(find.byKey(const Key('month-label')), findsOneWidget);
 
     await disposeEcosaurio(tester, db);
   });

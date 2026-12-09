@@ -1,0 +1,393 @@
+import 'package:finance_core/finance_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/formatting/date_format.dart';
+import '../../../core/formatting/money_format.dart';
+import '../../../core/widgets/sprite_animation.dart';
+import '../application/dashboard_providers.dart';
+
+/// Inicio: cómo va el mes (US-17), dinero disponible estimado (US-18) y
+/// gastos por categoría (US-19).
+class DashboardPage extends ConsumerWidget {
+  const DashboardPage({super.key});
+
+  static const monthNames = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+
+  static String monthLabel(LocalDate month) {
+    final name = monthNames[month.month - 1];
+    return '${name[0].toUpperCase()}${name.substring(1)} ${month.year}';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(dashboardViewProvider);
+    final month = ref.watch(selectedMonthProvider);
+    final notifier = ref.read(selectedMonthProvider.notifier);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Inicio')),
+      body: view.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) =>
+            const Center(child: Text('No se pudo cargar el resumen.')),
+        data: (data) => ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  key: const Key('month-prev'),
+                  tooltip: 'Mes anterior',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: notifier.previous,
+                ),
+                Text(
+                  monthLabel(month),
+                  key: const Key('month-label'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                IconButton(
+                  key: const Key('month-next'),
+                  tooltip: 'Mes siguiente',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: data.isCurrentMonth ? null : notifier.next,
+                ),
+              ],
+            ),
+            if (data.available case final available?)
+              _AvailableCard(available: available),
+            for (final hint in data.hints) _HintTile(hint: hint),
+            _SummaryCard(view: data),
+            if (data.upcoming.isNotEmpty) _UpcomingCard(view: data),
+            _CategoriesCard(view: data),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.label, this.value, this.valueKey, {this.strong = false});
+
+  final String label;
+  final Money value;
+  final Key valueKey;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final style = strong ? textTheme.titleMedium : textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(MoneyFormat.format(value), key: valueKey, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _AvailableCard extends StatelessWidget {
+  const _AvailableCard({required this.available});
+
+  final AvailableMoney available;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final total = available.total;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Dinero disponible estimado', style: textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              MoneyFormat.format(total),
+              key: const Key('available-total'),
+              style: textTheme.headlineMedium,
+            ),
+            if (total.isNegative)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Te faltarían ${MoneyFormat.format(total.abs())} para '
+                  'cubrir los compromisos del mes.',
+                  key: const Key('available-short'),
+                ),
+              ),
+            const SizedBox(height: 12),
+            _Line(
+              'Saldo en tus cuentas',
+              available.balance,
+              const Key('available-balance'),
+            ),
+            _Line(
+              '+ Ingresos por recibir este mes',
+              available.expectedIncome,
+              const Key('available-income'),
+            ),
+            _Line(
+              '− Compromisos por pagar (con atrasados)',
+              available.pendingCommitments,
+              const Key('available-commitments'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Es una estimación hasta fin de mes. Cambia cuando confirmas '
+              'pagos o ingresos.',
+              style: textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HintTile extends StatelessWidget {
+  const _HintTile({required this.hint});
+
+  final AssociationHint hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = hint.occurrence;
+    return ListTile(
+      key: Key('hint-${o.commitment.id}-${o.dueDate.toIso()}'),
+      leading: const Icon(Icons.link),
+      title: Text('¿Ya pagaste ${o.commitment.name}?'),
+      subtitle: const Text(
+        'Hay un gasto parecido sin asociar. Asócialo para no descontarlo dos '
+        'veces.',
+      ),
+      onTap: () => context.push(
+        '/commitments/${o.commitment.id}/pay/${o.dueDate.toIso()}',
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.view});
+
+  final DashboardView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = view.summary;
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Resumen del mes', style: textTheme.titleSmall),
+            const SizedBox(height: 8),
+            _Line('Ingresos recibidos', s.income, const Key('summary-income')),
+            _Line('Gastos pagados', s.expense, const Key('summary-expense')),
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Column(
+                children: [
+                  _Line('Fijos', s.fixedExpense, const Key('summary-fixed')),
+                  _Line(
+                    'Variables',
+                    s.variableExpense,
+                    const Key('summary-variable'),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            _Line(
+              'Balance',
+              s.balance,
+              const Key('summary-balance'),
+              strong: true,
+            ),
+            const SizedBox(height: 8),
+            _Line(
+              'Compromisos sin pagar (estimado)',
+              view.pendingCommitments,
+              const Key('summary-pending'),
+            ),
+            Text(
+              'Fijos son los gastos asociados a un compromiso. Las '
+              'transferencias entre tus cuentas no cuentan.',
+              style: textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({required this.view});
+
+  final DashboardView view;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Text(
+            'Próximos vencimientos',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        for (final o in view.upcoming)
+          ListTile(
+            dense: true,
+            title: Text(o.commitment.name),
+            subtitle: Text(DateText.short(o.dueDate)),
+            trailing: Text(MoneyFormat.format(o.commitment.estimatedAmount)),
+          ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: const Key('open-commitments'),
+            onPressed: () => context.go('/commitments'),
+            child: const Text('Ver compromisos'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _CategoriesCard extends StatelessWidget {
+  const _CategoriesCard({required this.view});
+
+  final DashboardView view;
+
+  /// Explicación en texto del gráfico (UX: gráficos sencillos con texto).
+  static String explanation(
+    CategoryShare top,
+    String categoryName,
+    LocalDate month,
+  ) =>
+      'Tu mayor gasto de ${DashboardPage.monthNames[month.month - 1]} fue '
+      '$categoryName: ${MoneyFormat.format(top.amount)}, el ${top.percent} % '
+      'de lo que gastaste.';
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final shares = view.categoryShares;
+    final animate = !MediaQuery.of(context).disableAnimations;
+    String name(CategoryShare s) => view.categoryNames[s.categoryId] ?? '';
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SpriteAnimation(
+                  frames: MascotFrames.saurioCalculator,
+                  semanticLabel: 'Saurio',
+                  height: 56,
+                  animate: animate,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Gastos por categoría',
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (shares.isEmpty)
+              const Text(
+                'No hay gastos en este mes.',
+                key: Key('category-empty'),
+              )
+            else ...[
+              Text(
+                explanation(shares.first, name(shares.first), view.month),
+                key: const Key('category-explanation'),
+              ),
+              const SizedBox(height: 12),
+              for (final s in shares)
+                Padding(
+                  key: Key('category-${s.categoryId}'),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(name(s))),
+                          Text(
+                            '${MoneyFormat.format(s.amount)} · ${s.percent} %',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      // Barra de ancho proporcional al porcentaje entero.
+                      Row(
+                        children: [
+                          if (s.percent > 0)
+                            Expanded(
+                              flex: s.percent,
+                              child: Container(
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: colors.primary,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                          if (s.percent < 100)
+                            Expanded(
+                              flex: 100 - s.percent,
+                              child: const SizedBox(height: 8),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

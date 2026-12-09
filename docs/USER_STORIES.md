@@ -89,11 +89,16 @@ Criterios detallados de US-12 a US-16 y decisiones D1 a D7:
 **US-17 Resumen del mes (P1, RF-007).** CA: ingresos recibidos, gastos pagados,
 compromisos pendientes por separado; cambio de período.
 
-**US-18 Dinero disponible estimado (P1, RN-005).** Bloqueada hasta aprobar la
-fórmula en `BUSINESS_RULES.md`.
+**US-18 Dinero disponible estimado (P1, RN-005).** CA: saldo actual de
+cuentas activas + ingresos esperados pendientes hasta fin de mes − compromisos
+atrasados y pendientes hasta fin de mes, con desglose y como estimación.
+Fórmula aprobada el 2026-12-09.
 
 **US-19 Gastos por categoría (P1, RF-008).** CA: gráfico simple con explicación
 en texto; solo transacciones confirmadas.
+
+Criterios detallados de US-17 a US-19 y decisiones D1 a D7:
+[sprints/sprint-04/PLAN.md](sprints/sprint-04/PLAN.md).
 
 ## Presupuestos y metas
 

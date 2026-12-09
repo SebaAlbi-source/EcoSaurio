@@ -82,6 +82,7 @@ void main() {
     tester,
   ) async {
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await goToMovements(tester);
     expect(find.text(MovementsPage.emptyMessage), findsOneWidget);
     expect(text(tester, 'total-income'), r'$0');
@@ -94,6 +95,7 @@ void main() {
   ) async {
     await onDb(tester, () => seedAccounts({'Banco': 100000}));
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await goToMovements(tester);
 
     await tap(tester, find.byKey(const Key('add-movement')));
@@ -118,6 +120,7 @@ void main() {
   testWidgets('un monto cero no se guarda', (tester) async {
     await onDb(tester, () => seedAccounts({'Banco': 0}));
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await goToMovements(tester);
     await tap(tester, find.byKey(const Key('add-movement')));
     await tap(tester, find.byKey(const Key('add-income')));
@@ -133,6 +136,7 @@ void main() {
     (tester) async {
       await onDb(tester, () => seedAccounts({'Banco': 100000, 'Efectivo': 0}));
       await pumpEcosaurio(tester, db);
+      await openAccounts(tester);
       await goToMovements(tester);
 
       await tap(tester, find.byKey(const Key('add-movement')));
@@ -158,6 +162,7 @@ void main() {
   testWidgets('no transfiere a la misma cuenta (CA6.4)', (tester) async {
     await onDb(tester, () => seedAccounts({'Banco': 100000}));
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await goToMovements(tester);
     await tap(tester, find.byKey(const Key('add-movement')));
     await tap(tester, find.byKey(const Key('add-transfer')));
@@ -191,6 +196,7 @@ void main() {
       ]);
     });
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await goToMovements(tester);
     expect(find.byKey(const Key('movement-e1')), findsOneWidget);
     expect(text(tester, 'total-expense'), r'$3.000');
@@ -225,6 +231,7 @@ void main() {
         await seedMovements([expense('e1', 10000)]);
       });
       await pumpEcosaurio(tester, db);
+      await openAccounts(tester);
       expect(text(tester, 'accounts-total'), r'$90.000');
       await goToMovements(tester);
 
@@ -257,6 +264,7 @@ void main() {
       ]);
     });
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await tap(tester, find.text('Banco'));
     expect(text(tester, 'account-balance'), r'$90.000');
     expect(text(tester, 'account-initial'), r'Saldo inicial: $100.000');
@@ -269,6 +277,7 @@ void main() {
     'crea una categoría propia y rechaza un nombre repetido (CA11.2)',
     (tester) async {
       await pumpEcosaurio(tester, db);
+      await openAccounts(tester);
       await goToMovements(tester);
       await tap(tester, find.byKey(const Key('open-categories')));
       expect(find.text('Alimentación'), findsOneWidget);
