@@ -44,6 +44,12 @@ Future<void> pumpEcosaurio(
   await settle(tester);
 }
 
+/// Abre la pestaña Cuentas (la app parte en Inicio desde el Sprint 4).
+Future<void> openAccounts(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('nav-accounts')));
+  await settle(tester);
+}
+
 /// Como `pumpAndSettle`, pero ignora el indicador de carga infinito y
 /// avanza el reloj simulado en pasos cortos para que las consultas a la base
 /// terminen.

@@ -1,4 +1,4 @@
-// Flujo completo de los Sprints 1, 2 y 3 en un dispositivo o emulador real.
+// Flujo completo de los Sprints 1 a 4 en un dispositivo o emulador real.
 //
 //   flutter test integration_test/app_flow_test.dart -d <dispositivo>
 //
@@ -74,6 +74,14 @@ void main() {
       r'$300.000',
     );
     await tapOnboarding('onboarding-done');
+
+    // Sprint 4: la app llega a Inicio. Sin cuentas: disponible = sueldo por
+    // llegar − arriendo pendiente.
+    String keyText(String key) =>
+        tester.widget<Text>(find.byKey(Key(key), skipOffstage: false)).data!;
+    expect(keyText('available-total'), r'$700.000');
+    await tester.tap(find.byKey(const Key('nav-accounts')));
+    await tester.pumpAndSettle();
     expect(find.text('Mis cuentas'), findsOneWidget);
     expect(total(tester), r'$0');
 
@@ -198,6 +206,15 @@ void main() {
     await tapKey('nav-accounts');
     expect(total(tester), r'$1.800.000');
     expect(find.text(r'$1.650.000'), findsOneWidget);
+
+    // Sprint 4: Inicio. Saldo $1.800.000 + sueldo por llegar $1.000.000; el
+    // arriendo ya está pagado. Resumen: $800.000 − $300.000 (fijo).
+    await tapKey('nav-home');
+    expect(keyText('available-total'), r'$2.800.000');
+    expect(keyText('summary-income'), r'$800.000');
+    expect(keyText('summary-expense'), r'$300.000');
+    expect(keyText('summary-fixed'), r'$300.000');
+    expect(keyText('summary-balance'), r'$500.000');
 
     await reset();
   });

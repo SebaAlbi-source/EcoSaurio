@@ -10,6 +10,7 @@ import '../features/categories/presentation/categories_page.dart';
 import '../features/commitments/presentation/commitment_form_page.dart';
 import '../features/commitments/presentation/commitments_page.dart';
 import '../features/commitments/presentation/payment_page.dart';
+import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/movements/presentation/movement_form_page.dart';
 import '../features/movements/presentation/movements_page.dart';
 import '../features/movements/presentation/transfer_form_page.dart';
@@ -20,11 +21,12 @@ import 'startup.dart';
 /// Rutas de la app. Empieza en la bienvenida solo si no se ha visto.
 ///
 /// La bienvenida lleva al onboarding con Eco (que se puede saltar). Luego hay
-/// tres secciones con navegación inferior: Cuentas, Movimientos y Compromisos.
+/// cuatro secciones con navegación inferior: Inicio, Cuentas, Movimientos y
+/// Compromisos.
 final routerProvider = Provider<GoRouter>((ref) {
   final startup = ref.watch(startupProvider).requireValue;
   final router = GoRouter(
-    initialLocation: startup.welcomeSeen ? '/accounts' : '/welcome',
+    initialLocation: startup.welcomeSeen ? '/home' : '/welcome',
     routes: [
       GoRoute(
         path: '/welcome',
@@ -44,6 +46,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
         branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const DashboardPage(),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -162,6 +172,11 @@ class _HomeShell extends StatelessWidget {
       onDestinationSelected: (i) =>
           shell.goBranch(i, initialLocation: i == shell.currentIndex),
       destinations: const [
+        NavigationDestination(
+          key: Key('nav-home'),
+          icon: Icon(Icons.home_outlined),
+          label: 'Inicio',
+        ),
         NavigationDestination(
           key: Key('nav-accounts'),
           icon: Icon(Icons.account_balance_wallet_outlined),

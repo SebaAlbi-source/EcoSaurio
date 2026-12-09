@@ -137,7 +137,7 @@ class MonthEstimateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Estimación de este mes', style: textTheme.titleSmall),
+            Text('Lo que vence este mes', style: textTheme.titleSmall),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -155,8 +155,9 @@ class MonthEstimateCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Son estimaciones: no cambian tus saldos hasta que confirmas un '
-              'pago.',
+              'Suma todo lo que vence en el mes, pagado o no. Son '
+              'estimaciones: no cambian tus saldos hasta que confirmas un pago. '
+              'Lo que falta pagar está en Inicio.',
               style: textTheme.bodySmall,
             ),
           ],

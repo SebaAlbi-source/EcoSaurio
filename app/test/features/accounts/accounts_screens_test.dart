@@ -40,6 +40,7 @@ void main() {
     tester,
   ) async {
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     expect(total(tester), r'$0');
     expect(find.text(AccountsPage.emptyMessage), findsOneWidget);
     await disposeEcosaurio(tester, db);
@@ -57,6 +58,7 @@ void main() {
       ]),
     );
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
 
     expect(total(tester), r'$1.235.000');
     expect(find.text(r'$1.250.000'), findsOneWidget);
@@ -76,6 +78,7 @@ void main() {
     tester,
   ) async {
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await tester.tap(find.text('Nueva cuenta'));
     await settle(tester);
 
@@ -104,6 +107,7 @@ void main() {
   ) async {
     await onDb(tester, () => seed([acc('a', 'Ahorro', 0)]));
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await tester.tap(find.text('Nueva cuenta'));
     await settle(tester);
 
@@ -136,6 +140,7 @@ void main() {
       () => seed([acc('a', 'Banco', 100000), acc('b', 'Efectivo', 5000)]),
     );
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     expect(total(tester), r'$105.000');
 
     await openEdit(tester, 'Banco');
@@ -172,6 +177,7 @@ void main() {
       ]),
     );
     await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
     await tester.tap(find.text('Desactivadas (1)'));
     await settle(tester);
     await openEdit(tester, ' ahorro');

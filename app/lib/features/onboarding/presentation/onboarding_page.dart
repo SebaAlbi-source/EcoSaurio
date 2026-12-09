@@ -123,7 +123,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   void _finish() {
     if (widget.fromWelcome) {
-      context.go('/accounts');
+      context.go('/home');
     } else {
       context.pop();
     }

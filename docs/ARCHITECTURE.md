@@ -45,7 +45,7 @@ Datos          app/lib/features/<módulo>/data           Repositorios + Drift (S
 | Detección automática | Fuera del MVP; origen y confirmación preparados | [0007](adr/0007-deteccion-automatica.md) |
 | Estado e inyección | Riverpod 3 | 0001 |
 | Navegación | go_router | 0001 |
-| Gráficos | fl_chart (se agrega en el sprint del Dashboard) | — |
+| Gráficos | Sin librería: barras simples con widgets de Flutter (D7 del Sprint 4, regla 7) | — |
 
 ## 4. Módulos del MVP 1
 

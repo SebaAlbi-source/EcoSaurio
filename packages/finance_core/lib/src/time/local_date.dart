@@ -63,6 +63,12 @@ final class LocalDate implements Comparable<LocalDate> {
     other.day,
   ).difference(DateTime.utc(year, month, day)).inDays;
 
+  /// Primer día del mes de esta fecha.
+  LocalDate get firstOfMonth => LocalDate(year, month, 1);
+
+  /// Último día del mes de esta fecha.
+  LocalDate get lastOfMonth => LocalDate(year, month, daysInMonth(year, month));
+
   static int daysInMonth(int year, int month) =>
       DateTime.utc(year, month + 1, 0).day;
 

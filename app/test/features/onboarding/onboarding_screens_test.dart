@@ -62,7 +62,7 @@ void main() {
         r'$400.000',
       );
       await tap(tester, find.byKey(const Key('onboarding-done')));
-      expect(find.text('Mis cuentas'), findsOneWidget);
+      expect(find.byKey(const Key('month-label')), findsOneWidget);
 
       final saved = await onDb(
         tester,
@@ -91,7 +91,7 @@ void main() {
     }
     expect(find.text(OnboardingPage.summaryText), findsOneWidget);
     await tap(tester, find.byKey(const Key('onboarding-done')));
-    expect(find.text('Mis cuentas'), findsOneWidget);
+    expect(find.byKey(const Key('month-label')), findsOneWidget);
     expect(
       await onDb(tester, DriftCommitmentRepository(db, clock: () => 1).getAll),
       isEmpty,
