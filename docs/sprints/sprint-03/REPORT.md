@@ -45,12 +45,16 @@ notificaciones, mensajes de Eco fuera del onboarding, presupuestos y metas.
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
 
+Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, commit `3002264`.
+
 | Prueba | Estado |
 | --- | --- |
-| Dominio y app en Windows | Pendiente: se ejecuta cuando el propietario lo indique |
-| `integration_test/encryption_test.dart` y `app_flow_test.dart` | Pendiente |
-| Migración con datos reales del Sprint 2 | Pendiente |
-| Revisión manual, 16 puntos | Pendiente |
+| Dominio y app (81 + 85) en Windows | Aprobada |
+| `integration_test/encryption_test.dart` (4) | Aprobada |
+| `integration_test/app_flow_test.dart` | Aprobada |
+| Migración con datos reales del Sprint 2 (2 cuentas, 3 movimientos, total $592.500) | Aprobada: mismos datos y saldos; Compromisos vacío |
+| Revisión manual, 16 puntos (fecha del emulador cambiada para probar fin de mes, atrasos y pausa) | Aprobada |
 
 ### 3.3 iOS
 
@@ -66,6 +70,17 @@ Pendiente (sin entorno macOS).
 
 ## 5. Decisiones pendientes
 
+Observaciones de la revisión manual (ninguna bloquea):
+
+- "Pausar" y "Finalizar" se aplican sin pedir confirmación.
+- En Movimientos, un gasto asociado a un compromiso no muestra el vínculo
+  (el creado con "Confirmar pago" sí lleva el nombre en la descripción).
+- Los ingresos esperados sin confirmar se acumulan en "Atrasados", uno por
+  vencimiento, si la app no se usa por meses.
+- Al confirmar un vencimiento futuro se propone la fecha de hoy.
+
+Otras:
+
 - Si el onboarding debe volver a ofrecerse cuando se cierra la app a mitad
   (hoy la bienvenida queda vista al tocar "Comenzar" y el onboarding se
   retoma desde Compromisos).
@@ -74,7 +89,6 @@ Pendiente (sin entorno macOS).
 
 ## 6. Siguientes pasos
 
-1. Validar en Android cuando lo indiques.
-2. Revisar y fusionar los PR en orden.
-3. Aprobar el plan del Sprint 4 (dashboard), que requiere la fórmula de
+1. Revisar y fusionar los PR en orden.
+2. Aprobar el plan del Sprint 4 (dashboard), que requiere la fórmula de
    dinero disponible aprobada (RN-005).
