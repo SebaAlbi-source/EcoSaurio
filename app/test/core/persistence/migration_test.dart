@@ -5,8 +5,10 @@ import 'package:drift/native.dart';
 import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/encrypted_executor.dart';
 import 'package:ecosaurio/features/accounts/data/drift_account_repository.dart';
+import 'package:ecosaurio/features/budgets/data/drift_budget_repository.dart';
 import 'package:ecosaurio/features/categories/data/drift_category_repository.dart';
 import 'package:ecosaurio/features/commitments/data/drift_commitment_repository.dart';
+import 'package:ecosaurio/features/goals/data/drift_goal_repository.dart';
 import 'package:ecosaurio/features/movements/data/drift_movement_repository.dart';
 import 'package:finance_core/finance_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +103,39 @@ Future<void> createVersion3Database(File file, String key) async {
     ..close();
 }
 
+/// Crea una base cifrada en schemaVersion 4 (Sprint 3) con cuentas,
+/// movimientos y compromisos. Las tablas de la v4 no cambiaron en la v5; las
+/// de la v5 no se crean.
+Future<void> createVersion4Database(File file, String key) async {
+  await createVersion3Database(file, key);
+  final scratch = AppDatabase(NativeDatabase.memory());
+  final ddl = await scratch
+      .customSelect(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name IN "
+        "('commitments', 'commitment_resolutions') ORDER BY name",
+      )
+      .map((row) => row.read<String>('sql'))
+      .get();
+  await scratch.close();
+
+  final db = sqlite3.open(file.path);
+  applyEncryption(db, key);
+  for (final statement in ddl) {
+    db.execute(statement);
+  }
+  db
+    ..execute(
+      "INSERT INTO commitments (id, kind, name, category_id, "
+      "estimated_amount, currency, frequency, interval_count, interval_unit, "
+      "first_due, active_from, account_id, status, created_at, updated_at) "
+      "VALUES ('c1', 'expense', 'Arriendo antiguo', 'base-ex-food', 300000, "
+      "'CLP', 'monthly', 1, 'month', '2026-12-05', '2026-12-05', 'a1', "
+      "'active', 3, 3);",
+    )
+    ..execute('PRAGMA user_version = 4;')
+    ..close();
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -141,7 +176,7 @@ void main() {
     );
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 4);
+    expect(version.read<int>('user_version'), 5);
     expect(
       await DriftCategoryRepository(db, clock: () => 0).getAll(),
       hasLength(BaseCategories.all.length),
@@ -170,7 +205,7 @@ void main() {
       final db = open(keyA);
       await db.putMetadata('x', '1');
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 4);
+      expect(version.read<int>('user_version'), 5);
       expect(
         await DriftCategoryRepository(db, clock: () => 0).getAll(),
         BaseCategories.all,
@@ -217,7 +252,7 @@ void main() {
         const Money.clp(145000),
       );
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 4);
+      expect(version.read<int>('user_version'), 5);
       await db.close();
 
       expect(fileLooksEncrypted(file), isTrue);
@@ -229,45 +264,106 @@ void main() {
     },
   );
 
-  test('migra de 3 a 4 conservando movimientos y cifrado', () async {
-    await createVersion3Database(file, keyA);
+  test(
+    'migra de 3 a la versión actual conservando movimientos y cifrado',
+    () async {
+      await createVersion3Database(file, keyA);
+      expect(fileLooksEncrypted(file), isTrue);
+
+      final db = open(keyA);
+      final movements = await DriftMovementRepository(
+        db,
+        clock: () => 10,
+      ).getAll();
+      expect(movements.single.amount, const Money.clp(20000));
+      final account = (await DriftAccountRepository(
+        db,
+        clock: () => 10,
+      ).getAll()).single;
+      expect(
+        AccountBalances.currentBalance(account, movements),
+        const Money.clp(130000),
+      );
+
+      // Las tablas nuevas funcionan.
+      final commitments = DriftCommitmentRepository(db, clock: () => 10);
+      await commitments.save(
+        Commitment(
+          id: 'c1',
+          kind: CommitmentKind.expense,
+          name: 'Arriendo secreto',
+          categoryId: 'base-ex-food',
+          estimatedAmount: const Money.clp(400000),
+          schedule: Schedule(LocalDate(2026, 12, 5), Frequency.monthly),
+          activeFrom: LocalDate(2026, 12, 5),
+        ),
+      );
+      expect(await commitments.getAll(), hasLength(1));
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 5);
+      await db.close();
+
+      expect(fileLooksEncrypted(file), isTrue);
+      expect(fileContains(file, 'Arriendo secreto'), isFalse);
+      expect(fileContains(file, 'Gasto antiguo'), isFalse);
+    },
+  );
+
+  test('migra de 4 a 5 conservando compromisos y cifrado', () async {
+    await createVersion4Database(file, keyA);
     expect(fileLooksEncrypted(file), isTrue);
 
     final db = open(keyA);
-    final movements = await DriftMovementRepository(
+    final commitments = await DriftCommitmentRepository(
       db,
       clock: () => 10,
     ).getAll();
-    expect(movements.single.amount, const Money.clp(20000));
-    final account = (await DriftAccountRepository(
-      db,
-      clock: () => 10,
-    ).getAll()).single;
+    expect(commitments.single.name, 'Arriendo antiguo');
     expect(
-      AccountBalances.currentBalance(account, movements),
-      const Money.clp(130000),
+      await DriftMovementRepository(db, clock: () => 10).getAll(),
+      hasLength(1),
     );
 
     // Las tablas nuevas funcionan.
-    final commitments = DriftCommitmentRepository(db, clock: () => 10);
-    await commitments.save(
-      Commitment(
-        id: 'c1',
-        kind: CommitmentKind.expense,
-        name: 'Arriendo secreto',
+    final budgets = DriftBudgetRepository(db, clock: () => 10);
+    await budgets.create(
+      Budget(
+        id: 'b1',
         categoryId: 'base-ex-food',
-        estimatedAmount: const Money.clp(400000),
-        schedule: Schedule(LocalDate(2026, 12, 5), Frequency.monthly),
-        activeFrom: LocalDate(2026, 12, 5),
+        limits: [
+          BudgetLimit(
+            id: 'l1',
+            fromMonth: LocalDate(2026, 12, 1),
+            amount: const Money.clp(200000),
+          ),
+        ],
       ),
     );
-    expect(await commitments.getAll(), hasLength(1));
+    expect(await budgets.getAll(), hasLength(1));
+    final goals = DriftGoalRepository(db, clock: () => 10);
+    await goals.save(
+      const Goal(
+        id: 'g1',
+        name: 'Meta secreta',
+        targetAmount: Money.clp(1000000),
+        status: GoalStatus.active,
+      ),
+    );
+    await goals.addContribution(
+      GoalContribution(
+        id: 'gc1',
+        goalId: 'g1',
+        amount: const Money.clp(5000),
+        date: LocalDate(2026, 12, 9),
+      ),
+    );
+    expect(await goals.getContributions(), hasLength(1));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 4);
+    expect(version.read<int>('user_version'), 5);
     await db.close();
 
     expect(fileLooksEncrypted(file), isTrue);
-    expect(fileContains(file, 'Arriendo secreto'), isFalse);
-    expect(fileContains(file, 'Gasto antiguo'), isFalse);
+    expect(fileContains(file, 'Meta secreta'), isFalse);
+    expect(fileContains(file, 'Arriendo antiguo'), isFalse);
   });
 }
