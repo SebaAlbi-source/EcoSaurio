@@ -1,8 +1,7 @@
 # Sprint 3 — Onboarding financiero y compromisos
 
 **Versión:** 1.0 · **Fecha:** 2026-12-09
-**Estado:** Propuesta. Las decisiones **[D]** usan la opción recomendada hasta
-que el propietario confirme o cambie.
+**Estado:** Aprobado por el propietario el 2026-12-09 con las decisiones D1 a D7.
 
 ## 1. Objetivo
 
@@ -146,9 +145,9 @@ Cambios en `change_log`.
   un movimiento existente u omitir.
 - Onboarding con Eco en pasos.
 
-## 8. Decisiones pendientes
+## 8. Decisiones
 
-| # | Decisión | Opción recomendada (en uso) |
+| # | Decisión | Opción aprobada |
 | --- | --- | --- |
 | D1 | ¿Sueldo líquido o bruto? | Líquido |
 | D2 | ¿Pagos parciales? | No en el MVP: un pago por vencimiento, monto real libre |
