@@ -7,7 +7,7 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 | --- | --- | --- | --- |
 | 0 | Esqueleto técnico | — | Terminado en código; falta validar cifrado en Android e iOS |
 | **1** | **Bienvenida y cuentas** (en revisión por PR; ver [REPORT](sprint-01/REPORT.md)) | US-01, US-02, US-03, US-04, US-05 | Recortes aprobados; falta la validación en Android que ejecuta el propietario |
-| 2 | Movimientos y transferencias | US-06, US-07, US-08, US-09, US-10, US-11 | Lista base de categorías; ¿borrado definitivo o papelera? |
+| **2** | **Movimientos y transferencias** (plan en [sprint-02/PLAN.md](sprint-02/PLAN.md)) | US-06, US-07, US-08, US-09, US-10, US-11 | Decisiones D1 a D5 del plan |
 | 3 | Onboarding financiero y compromisos | US-12, US-13, US-14, US-15, US-16 | Sueldo líquido o bruto; pagos parciales y atrasados (BUSINESS_RULES) |
 | 4 | Dashboard | US-17, US-18, US-19 | Fórmula de dinero disponible y "dinero para gustos" aprobadas |
 | 5 | Presupuestos y metas | US-20, US-21 | Cómo se representa dinero reservado para una meta |
