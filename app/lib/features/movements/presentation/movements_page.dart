@@ -218,7 +218,8 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
             controller: _search,
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Buscar por descripción o categoría',
+              labelText: 'Buscar',
+              hintText: 'Descripción o categoría',
             ),
             onChanged: (text) => _update((f) => _copy(f, text: text)),
           ),

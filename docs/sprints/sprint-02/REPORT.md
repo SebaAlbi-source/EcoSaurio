@@ -47,12 +47,17 @@ presupuestos, metas, mensajes de Eco y Saurio, método de pago.
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
 
+Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, commit `5a964d7`.
+
 | Prueba | Estado |
 | --- | --- |
-| `integration_test/encryption_test.dart` | Pendiente |
-| `integration_test/app_flow_test.dart` | Pendiente |
-| Migración con datos del Sprint 1 | Pendiente |
-| Revisión manual (15 puntos) | Pendiente |
+| Dominio y app (60 + 62) en Windows | Aprobada |
+| `integration_test/encryption_test.dart` (4) | Aprobada |
+| `integration_test/app_flow_test.dart` | Aprobada |
+| Migración con datos reales del Sprint 1 (4 cuentas, total $940.000) | Aprobada: mismas cuentas y saldos; lista base presente |
+| Revisión manual, 15 puntos | Aprobada |
+| Búsqueda y categorías con tilde escrita ("Almacén", "Café") | Requiere tu validación: adb no escribe tildes; se probó "ALIMENTACION" → "Alimentación" y "Cafe"/" CAFE " |
 
 ### 3.3 iOS
 
@@ -64,6 +69,9 @@ Pendiente (sin entorno macOS).
   `created_at`. Ahora se insertan con `created_at` correlativo.
 - Las pruebas de edición de cuentas del Sprint 1 se ajustaron: tocar una
   cuenta abre su detalle y la edición está en un botón.
+
+- El campo de búsqueda no tenía etiqueta para el lector de pantalla (hallado
+  en la revisión manual). Ahora tiene la etiqueta "Buscar".
 
 ## 5. Decisiones pendientes
 
