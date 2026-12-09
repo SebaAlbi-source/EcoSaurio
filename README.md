@@ -97,6 +97,34 @@ de una manera más consciente.
 
 **¡Un dino paso a la vez!**
 
+## 🛡️ Tu seguridad y privacidad
+
+Tu información financiera es tuya, y EcoSaurio está pensado para protegerla
+desde el primer día.
+
+- 📱 **Todo se guarda en tu teléfono.** En esta primera etapa la app funciona
+  sin internet y sin crear una cuenta. Tus datos no se envían a ningún
+  servidor: no existe una base de datos central con la información de los
+  usuarios.
+- 🔒 **Tus datos van cifrados.** La base de datos de la app se guarda cifrada en
+  tu dispositivo. La clave para abrirla es única, se genera en tu teléfono y
+  queda guardada en el almacén seguro del sistema (Keychain en iOS, Keystore
+  en Android).
+- 🙈 **Nadie más tiene acceso.** Ni el creador de EcoSaurio ni nadie más puede
+  ver tu información, porque nunca sale de tu dispositivo.
+- ☁️ **Sin copias escondidas.** En Android, la app no deja que sus datos se
+  copien a respaldos automáticos en la nube. Y aunque alguien obtuviera una
+  copia del archivo, no podría leerlo sin la clave, que no sale de tu
+  teléfono.
+- 🧹 **Tú tienes el control.** La app incluirá opciones para exportar todos tus
+  datos y para borrarlos por completo, de acuerdo con la Ley 21.719 de
+  protección de datos personales de Chile.
+
+> 🚧 La app está en desarrollo, y estas protecciones se siguen probando en
+> teléfonos reales antes de cada versión. La sincronización entre
+> dispositivos está contemplada para una etapa posterior; cuando llegue, te
+> explicaremos con claridad qué datos se sincronizan y cómo se protegen.
+
 ## ❤️ Una historia detrás del proyecto
 
 Hola, soy **SebaAlbi**, creador y desarrollador de EcoSaurio.
@@ -150,66 +178,6 @@ proyecto.
 
 > Al enviar un aporte (código, diseño o texto), aceptas que se incorpore al
 > proyecto bajo los mismos términos de la [licencia](LICENSE).
-
-## 🛠️ Para desarrolladores
-
-Stack: Flutter, Drift (SQLite cifrado), Riverpod, go_router y el paquete de
-dominio `finance_core` en Dart puro. La primera etapa (MVP 1) es una app local,
-sin registro ni internet; la cuenta y la sincronización llegan en el MVP 2.
-
-### Estructura
-
-```
-app/                  App Flutter (Android e iOS)
-  lib/app/            Raíz, tema y rutas
-  lib/core/           Formato, tema, persistencia cifrada
-  lib/features/       Módulos del MVP (uno por carpeta)
-  test/               Pruebas unitarias y de widgets
-  integration_test/   Pruebas en dispositivo (cifrado)
-packages/finance_core Dominio financiero en Dart puro
-backend/supabase/     Nube del MVP 2 (vacío por ahora)
-assets/               Originales de referencia de Eco, Saurio y la marca
-docs/                 Producto, arquitectura, ADR, sprints
-tool/                 Scripts de verificación
-```
-
-### Requisitos
-
-- Flutter 3.50.2 (fijado en `.fvmrc`; se recomienda [FVM](https://fvm.app)).
-- Android Studio con un emulador, para Android.
-- macOS con Xcode, para compilar y probar en iOS.
-
-### Primeros pasos
-
-```bash
-flutter pub get
-(cd packages/finance_core && dart test)
-(cd app && flutter test)
-(cd app && flutter run)
-```
-
-Validación del cifrado en un dispositivo:
-
-```bash
-cd app
-flutter test integration_test/encryption_test.dart -d <dispositivo>
-```
-
-### Ramas e integración continua
-
-- `main`: versiones estables.
-- `develop`: integración de lo aprobado.
-- `feature/<historia>`: trabajo diario, con PR hacia `develop`.
-
-Cada PR pasa por la integración continua (`.github/workflows/ci.yml`): originales
-de los personajes intactos, límites de arquitectura, formato, análisis estático
-y pruebas del dominio y de la app.
-
-### Documentación
-
-Empieza por [docs/README.md](docs/README.md) y la hoja de ruta en
-[docs/ROADMAP.md](docs/ROADMAP.md). Las reglas permanentes del proyecto están en
-[CLAUDE.md](CLAUDE.md).
 
 ## 📜 Licencia
 
