@@ -97,6 +97,34 @@ de una manera más consciente.
 
 **¡Un dino paso a la vez!**
 
+## 🛡️ Tu seguridad y privacidad
+
+Tu información financiera es tuya, y EcoSaurio está pensado para protegerla
+desde el primer día.
+
+- 📱 **Todo se guarda en tu teléfono.** En esta primera etapa la app funciona
+  sin internet y sin crear una cuenta. Tus datos no se envían a ningún
+  servidor: no existe una base de datos central con la información de los
+  usuarios.
+- 🔒 **Tus datos van cifrados.** La base de datos de la app se guarda cifrada en
+  tu dispositivo. La clave para abrirla es única, se genera en tu teléfono y
+  queda guardada en el almacén seguro del sistema (Keychain en iOS, Keystore
+  en Android).
+- 🙈 **Nadie más tiene acceso.** Ni el creador de EcoSaurio ni nadie más puede
+  ver tu información, porque nunca sale de tu dispositivo.
+- ☁️ **Sin copias escondidas.** En Android, la app no deja que sus datos se
+  copien a respaldos automáticos en la nube. Y aunque alguien obtuviera una
+  copia del archivo, no podría leerlo sin la clave, que no sale de tu
+  teléfono.
+- 🧹 **Tú tienes el control.** La app incluirá opciones para exportar todos tus
+  datos y para borrarlos por completo, de acuerdo con la Ley 21.719 de
+  protección de datos personales de Chile.
+
+> 🚧 La app está en desarrollo, y estas protecciones se siguen probando en
+> teléfonos reales antes de cada versión. La sincronización entre
+> dispositivos está contemplada para una etapa posterior; cuando llegue, te
+> explicaremos con claridad qué datos se sincronizan y cómo se protegen.
+
 ## ❤️ Una historia detrás del proyecto
 
 Hola, soy **SebaAlbi**, creador y desarrollador de EcoSaurio.
