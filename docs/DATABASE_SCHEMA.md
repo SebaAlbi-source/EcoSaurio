@@ -16,11 +16,15 @@
   `status` (`confirmed`, `candidate`).
 - Cada cambio de esquema sube `schemaVersion` y trae una migración con prueba.
 
-## 2. Tablas actuales (schemaVersion 2)
+## 2. Tablas actuales (schemaVersion 3)
 
 | Tabla | Columnas | Uso |
 | --- | --- | --- |
 | `app_metadata` | `key TEXT PK`, `value TEXT` | Datos técnicos de la app, como `welcome_seen`. Sin datos financieros |
+| `categories` | `id TEXT PK`, `name`, `kind` (`income`, `expense`), `is_base`, `archived` + columnas de sincronización | Lista base con ids fijos (`base-in-*`, `base-ex-*`) y categorías propias (Sprint 2) |
+| `transfers` | `id TEXT PK` + columnas de sincronización | Une los dos lados de una transferencia (Sprint 2) |
+| `movements` | `id TEXT PK`, `kind` (`income`, `expense`, `transferOut`, `transferIn`), `amount INTEGER CHECK > 0`, `currency`, `date TEXT YYYY-MM-DD`, `account_id → accounts`, `category_id → categories` (nulo en transferencias), `description`, `transfer_id → transfers`, `origin`, `status` + columnas de sincronización | Ingresos, gastos y lados de transferencias (Sprint 2). Borrado lógico con `deleted_at` |
+| `change_log` | `id INTEGER PK`, `entity`, `entity_id`, `action` (`create`, `update`, `delete`), `before` y `after` (JSON), `at` | Historial de cambios de movimientos (Sprint 2). Sin interfaz por ahora |
 | `accounts` | `id TEXT PK` (UUID v7), `name TEXT`, `type TEXT` (`checking`, `demand`, `savings`, `cash`, `other`), `currency TEXT` (`CLP`), `initial_balance INTEGER` (puede ser negativo), `status TEXT` (`active`, `inactive`), `created_at`, `updated_at`, `version INTEGER` (parte en 1, sube en cada edición), `deleted_at` (nulo; sin uso en el Sprint 1) | Cuentas del usuario (Sprint 1). Sin columna de saldo actual: se calcula en `finance_core` |
 
 ### Historial de versiones
@@ -28,6 +32,7 @@
 | Versión | Sprint | Cambio | Prueba |
 | --- | --- | --- | --- |
 | 1 | 0 | `app_metadata` | `encrypted_database_test.dart` |
+| 3 | 2 | crea `categories` (con lista base), `transfers`, `movements` y `change_log` | `migration_test.dart`: base v2 cifrada con cuentas → v3; conserva datos, lista base presente, sigue cifrada |
 | 2 | 1 | crea `accounts` | `migration_test.dart`: abre una base v1 cifrada con registros, migra a v2, conserva los datos y sigue cifrada |
 
 ## 3. Entidades previstas para el MVP 1
@@ -37,11 +42,11 @@ Borrador. Cada tabla se define y aprueba en el sprint que la usa.
 | Entidad | Sprint previsto | Notas |
 | --- | --- | --- |
 | `accounts` | 1 | Implementada; ver sección 2 |
-| `categories` | 2 | lista base + propias del usuario; grupo y tipo (ingreso/gasto) |
-| `movements` | 2 | ingreso o gasto confirmado; cuenta, categoría, monto, fecha, origen |
-| `transfers` | 2 | une dos movimientos (salida y entrada) creados en una sola transacción |
+| `categories` | 2 | Implementada; ver sección 2 |
+| `movements` | 2 | Implementada; ver sección 2 |
+| `transfers` | 2 | Implementada; ver sección 2 |
 | `commitments` | 3 | compromiso o ingreso esperado; frecuencia, vencimiento, cuenta prevista |
 | `commitment_occurrences` | 3 | cada vencimiento; se enlaza al movimiento que lo paga |
 | `budgets` | 5 | categoría, período, límite |
 | `goals` | 5 | nombre, monto objetivo, fecha, cuenta opcional |
-| `change_log` | 2 | historial de cambios relevantes (trazabilidad) |
+| `change_log` | 2 | Implementada; ver sección 2 |

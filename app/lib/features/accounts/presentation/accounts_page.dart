@@ -100,7 +100,7 @@ class _AccountTile extends StatelessWidget {
       title: Text(account.name),
       subtitle: Text(AccountLabels.type(account.type)),
       trailing: Text(MoneyFormat.format(balance)),
-      onTap: () => context.push('/accounts/${account.id}/edit'),
+      onTap: () => context.push('/accounts/${account.id}'),
     );
   }
 }

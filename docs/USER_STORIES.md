@@ -60,6 +60,9 @@ registro en el historial de cambios.
 
 **US-11 Categorías (P1).** CA: lista base del PRD; el usuario agrega las suyas.
 
+Criterios detallados de US-06 a US-11 y decisiones D1 a D5:
+[sprints/sprint-02/PLAN.md](sprints/sprint-02/PLAN.md).
+
 ## Onboarding financiero y compromisos
 
 **US-12 Registrar ingresos habituales con Eco (P1, RF-002).** CA: nombre, monto,
