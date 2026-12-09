@@ -280,7 +280,13 @@ void main() {
     expect(find.text(r'$1.550.000'), findsOneWidget);
     expect(find.text(r'$250.000'), findsOneWidget);
 
+    // La pestaña Inicio conserva su historial (detalle de la meta y Metas):
+    // se vuelve a su raíz con Atrás.
     await tapKey('nav-home');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(keyText('available-total'), r'$2.800.000');
     expect(keyText('summary-expense'), r'$300.000');
     expect(
