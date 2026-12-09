@@ -148,6 +148,9 @@ class GoalDetailPage extends ConsumerWidget {
                   ),
                 TextButton(
                   key: const Key('delete-goal'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
                   onPressed: () async {
                     final ok = await _confirm(
                       context,

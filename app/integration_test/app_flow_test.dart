@@ -32,6 +32,13 @@ void main() {
 
   setUp(reset);
 
+  // El teclado en pantalla puede tapar el botón siguiente; se cierra antes de
+  // cada toque para no depender de la configuración del dispositivo.
+  Future<void> hideKeyboard(WidgetTester tester) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+  }
+
   String total(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('accounts-total'))).data!;
 
@@ -50,6 +57,7 @@ void main() {
     // Sprint 3: onboarding con Eco. Un ingreso y un compromiso; el resto se
     // omite.
     Future<void> tapOnboarding(String key) async {
+      await hideKeyboard(tester);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key(key)));
       await tester.pumpAndSettle();
@@ -91,6 +99,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('field-name')), name);
       await tester.enterText(find.byKey(const Key('field-balance')), balance);
+      await hideKeyboard(tester);
       await tester.tap(find.byKey(const Key('save-account')));
       await tester.pumpAndSettle();
     }
@@ -100,12 +109,14 @@ void main() {
     expect(total(tester), r'$1.235.000');
 
     Future<void> tapKey(String key) async {
+      await hideKeyboard(tester);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key(key)));
       await tester.pumpAndSettle();
     }
 
     Future<void> tapText(String text) async {
+      await hideKeyboard(tester);
       await tester.ensureVisible(find.text(text).last);
       await tester.tap(find.text(text).last);
       await tester.pumpAndSettle();

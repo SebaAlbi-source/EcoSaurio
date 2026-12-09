@@ -208,6 +208,12 @@ class _BudgetFormPageState extends ConsumerState<BudgetFormPage> {
                     const SizedBox(height: 12),
                     OutlinedButton(
                       key: const Key('delete-budget'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                       onPressed: _saving ? null : _delete,
                       child: const Text('Eliminar presupuesto'),
                     ),
