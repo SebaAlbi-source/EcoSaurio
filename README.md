@@ -151,66 +151,6 @@ proyecto.
 > Al enviar un aporte (código, diseño o texto), aceptas que se incorpore al
 > proyecto bajo los mismos términos de la [licencia](LICENSE).
 
-## 🛠️ Para desarrolladores
-
-Stack: Flutter, Drift (SQLite cifrado), Riverpod, go_router y el paquete de
-dominio `finance_core` en Dart puro. La primera etapa (MVP 1) es una app local,
-sin registro ni internet; la cuenta y la sincronización llegan en el MVP 2.
-
-### Estructura
-
-```
-app/                  App Flutter (Android e iOS)
-  lib/app/            Raíz, tema y rutas
-  lib/core/           Formato, tema, persistencia cifrada
-  lib/features/       Módulos del MVP (uno por carpeta)
-  test/               Pruebas unitarias y de widgets
-  integration_test/   Pruebas en dispositivo (cifrado)
-packages/finance_core Dominio financiero en Dart puro
-backend/supabase/     Nube del MVP 2 (vacío por ahora)
-assets/               Originales de referencia de Eco, Saurio y la marca
-docs/                 Producto, arquitectura, ADR, sprints
-tool/                 Scripts de verificación
-```
-
-### Requisitos
-
-- Flutter 3.50.2 (fijado en `.fvmrc`; se recomienda [FVM](https://fvm.app)).
-- Android Studio con un emulador, para Android.
-- macOS con Xcode, para compilar y probar en iOS.
-
-### Primeros pasos
-
-```bash
-flutter pub get
-(cd packages/finance_core && dart test)
-(cd app && flutter test)
-(cd app && flutter run)
-```
-
-Validación del cifrado en un dispositivo:
-
-```bash
-cd app
-flutter test integration_test/encryption_test.dart -d <dispositivo>
-```
-
-### Ramas e integración continua
-
-- `main`: versiones estables.
-- `develop`: integración de lo aprobado.
-- `feature/<historia>`: trabajo diario, con PR hacia `develop`.
-
-Cada PR pasa por la integración continua (`.github/workflows/ci.yml`): originales
-de los personajes intactos, límites de arquitectura, formato, análisis estático
-y pruebas del dominio y de la app.
-
-### Documentación
-
-Empieza por [docs/README.md](docs/README.md) y la hoja de ruta en
-[docs/ROADMAP.md](docs/ROADMAP.md). Las reglas permanentes del proyecto están en
-[CLAUDE.md](CLAUDE.md).
-
 ## 📜 Licencia
 
 Copyright © 2026 SebaAlbi. **Todos los derechos reservados.**
