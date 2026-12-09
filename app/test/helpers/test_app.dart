@@ -19,11 +19,13 @@ AppDatabase memoryDatabase() {
 
 /// Monta la app completa sobre [db], con las animaciones desactivadas para
 /// que `pumpAndSettle` termine. [overrides] permite fijar, por ejemplo, el
-/// reloj.
+/// reloj. [reopen] entrega la base que se abre si la app vuelve a abrirla
+/// (tras borrar todos los datos); sin él, se entrega otra vez [db].
 Future<void> pumpEcosaurio(
   WidgetTester tester,
   AppDatabase db, {
   List<Override> overrides = const [],
+  AppDatabase Function()? reopen,
 }) async {
   // Pantalla de teléfono: 412 × 915 puntos.
   tester.view.physicalSize = const Size(1236, 2745);
@@ -32,10 +34,14 @@ Future<void> pumpEcosaurio(
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  var opened = 0;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        appDatabaseProvider.overrideWith((ref) async => db),
+        appDatabaseProvider.overrideWith((ref) async {
+          final next = opened++ == 0 ? db : (reopen?.call() ?? db);
+          return next;
+        }),
         ...overrides,
       ],
       child: const EcosaurioApp(),

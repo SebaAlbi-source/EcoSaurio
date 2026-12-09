@@ -13,3 +13,4 @@ reemplace.
 | 0005 | Sincronización sin pérdida silenciosa (MVP 2) | Aprobada en principio |
 | 0006 | Personajes en pixel art | Aprobada |
 | 0007 | Detección automática fuera del MVP | Aprobada |
+| 0008 | Exportación de datos: zip y hoja de compartir | Aprobada |

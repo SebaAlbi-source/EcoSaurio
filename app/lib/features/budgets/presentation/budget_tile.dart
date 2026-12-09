@@ -30,7 +30,7 @@ class BudgetTile extends StatelessWidget {
     };
     final shown = s.percentUsed > 100 ? 100 : s.percentUsed;
     final remaining = s.remaining.isNegative
-        ? 'Te pasaste por ${MoneyFormat.format(s.remaining.abs())}'
+        ? 'Superaste el límite por ${MoneyFormat.format(s.remaining.abs())}'
         : 'Te quedan ${MoneyFormat.format(s.remaining)}';
     return InkWell(
       key: Key('budget-${s.budget.id}'),

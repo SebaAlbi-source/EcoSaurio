@@ -128,7 +128,10 @@ void main() {
     await onDb(tester, () => spend(230000, '2026-12-02'));
     await pump(tester);
     // Inicio también lo muestra.
-    expect(text(tester, 'budget-remaining-b1'), r'Te pasaste por $30.000');
+    expect(
+      text(tester, 'budget-remaining-b1'),
+      r'Superaste el límite por $30.000',
+    );
     await openBudgets(tester);
     expect(text(tester, 'budget-used-b1'), r'$230.000 de $200.000 · 115 %');
     await disposeEcosaurio(tester, db);

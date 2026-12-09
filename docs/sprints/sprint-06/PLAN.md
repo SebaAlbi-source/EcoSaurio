@@ -1,7 +1,8 @@
 # Sprint 6 — Privacidad y ajustes
 
-**Versión:** 0.1 · **Fecha:** 2026-12-09
-**Estado:** Propuesto. Espera la aprobación del propietario.
+**Versión:** 1.0 · **Fecha:** 2026-12-09
+**Estado:** Aprobado por el propietario el 2026-12-09, tal cual, con las
+decisiones D1 a D7 y el cambio de texto de la sección 12.
 
 ## 0. Propuesta de orden
 

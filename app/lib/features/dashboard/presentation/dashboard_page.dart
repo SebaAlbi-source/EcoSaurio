@@ -43,7 +43,17 @@ class DashboardPage extends ConsumerWidget {
     final month = ref.watch(selectedMonthProvider);
     final notifier = ref.read(selectedMonthProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: const Text('Inicio')),
+      appBar: AppBar(
+        title: const Text('Inicio'),
+        actions: [
+          IconButton(
+            key: const Key('open-settings'),
+            tooltip: 'Ajustes',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/home/settings'),
+          ),
+        ],
+      ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) =>

@@ -1,13 +1,17 @@
-// Flujo completo de los Sprints 1 a 5 en un dispositivo o emulador real.
+// Flujo completo de los Sprints 1 a 6 en un dispositivo o emulador real.
 //
 //   flutter test integration_test/app_flow_test.dart -d <dispositivo>
 //
 // Borra la base y la clave de la app en el dispositivo antes de empezar.
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:archive/archive.dart';
 
 import 'package:ecosaurio/app/ecosaurio_app.dart';
 import 'package:ecosaurio/core/persistence/database_key_store.dart';
 import 'package:ecosaurio/core/persistence/database_provider.dart';
+import 'package:ecosaurio/features/settings/application/privacy_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -51,7 +55,26 @@ void main() {
   testWidgets('bienvenida, onboarding, cuentas, movimientos y compromisos', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: EcosaurioApp()));
+    // Sprint 6: la hoja de compartir del sistema no se puede manejar desde la
+    // prueba. Se usa el mismo guardado temporal de la app y se revisa el zip
+    // en vez de abrir la hoja.
+    List<String>? exportedFiles;
+    Map<String, dynamic>? exportedJson;
+    var tempExists = false;
+    final sharer = ZipSharer(getTemporaryDirectory, (file) async {
+      tempExists = file.existsSync();
+      final archive = ZipDecoder().decodeBytes(file.readAsBytesSync());
+      exportedFiles = [for (final f in archive.files) f.name];
+      exportedJson = jsonDecode(
+        utf8.decode(archive.findFile('ecosaurio.json')!.content),
+      ) as Map<String, dynamic>;
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [exportSharerProvider.overrideWithValue(sharer.call)],
+        child: const EcosaurioApp(),
+      ),
+    );
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
     // Bienvenida.
@@ -319,6 +342,40 @@ void main() {
       keyText('available-reserved'),
       r'De tus cuentas, $100.000 está apartado para metas.',
     );
+
+    // Sprint 6: Ajustes, exportar y borrar todo.
+    await tapKey('open-settings');
+    await tapKey('settings-export');
+    await tapKey('confirm-export');
+    expect(tempExists, isTrue);
+    expect(exportedFiles, ['ecosaurio.json', 'movimientos.csv', 'LEEME.txt']);
+    final tables = exportedJson!['tables'] as Map<String, dynamic>;
+    expect((tables['accounts'] as List).length, 2);
+    expect((tables['goals'] as List).length, 1);
+    final temp = await getTemporaryDirectory();
+    expect(temp.listSync().where((f) => f.path.endsWith('.zip')), isEmpty);
+
+    final oldKey = await const FlutterSecureStorage().read(
+      key: DatabaseKeyStore.keyName,
+      aOptions: DatabaseKeyStore.storageOptions.aOptions,
+      iOptions: DatabaseKeyStore.storageOptions.iOptions,
+    );
+    await tapKey('settings-erase');
+    await tapKey('erase-continue');
+    await tester.enterText(
+      find.byKey(const Key('erase-confirm-field')),
+      'BORRAR',
+    );
+    await tapKey('erase-confirm');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('Bienvenido a Ecosaurio'), findsOneWidget);
+    final newKey = await const FlutterSecureStorage().read(
+      key: DatabaseKeyStore.keyName,
+      aOptions: DatabaseKeyStore.storageOptions.aOptions,
+      iOptions: DatabaseKeyStore.storageOptions.iOptions,
+    );
+    expect(newKey, isNotNull);
+    expect(newKey, isNot(oldKey));
 
     await reset();
   });

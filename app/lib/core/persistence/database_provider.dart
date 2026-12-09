@@ -15,10 +15,37 @@ final databaseKeyStoreProvider = Provider<DatabaseKeyStore>(
   (ref) => DatabaseKeyStore(const FlutterSecureStorage()),
 );
 
-/// Base local cifrada, abierta una vez por ejecución.
+/// Archivos de la base local en el teléfono.
+class DatabaseFiles {
+  const DatabaseFiles(this._directory);
+
+  /// Carpeta de soporte de la app (no visible para el usuario).
+  final Future<Directory> Function() _directory;
+
+  /// Archivos auxiliares que SQLite puede dejar junto a la base.
+  static const _suffixes = ['', '-wal', '-shm', '-journal'];
+
+  Future<File> main() async =>
+      File(p.join((await _directory()).path, databaseFileName));
+
+  /// Borra la base y sus archivos auxiliares (US-26).
+  Future<void> deleteAll() async {
+    final base = (await main()).path;
+    for (final suffix in _suffixes) {
+      final file = File('$base$suffix');
+      if (file.existsSync()) await file.delete();
+    }
+  }
+}
+
+final databaseFilesProvider = Provider<DatabaseFiles>(
+  (ref) => const DatabaseFiles(getApplicationSupportDirectory),
+);
+
+/// Base local cifrada, abierta una vez por ejecución. Se vuelve a abrir
+/// (con una base nueva) después de borrar todos los datos.
 final appDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
-  final directory = await getApplicationSupportDirectory();
-  final file = File(p.join(directory.path, databaseFileName));
+  final file = await ref.read(databaseFilesProvider).main();
   final key = await ref
       .read(databaseKeyStoreProvider)
       .readOrCreate(databaseExists: file.existsSync());

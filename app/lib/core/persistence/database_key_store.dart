@@ -53,6 +53,14 @@ class DatabaseKeyStore {
     return created;
   }
 
+  /// Borra la clave del almacén seguro (US-26). Sin ella, la base anterior
+  /// queda ilegible; solo se llama junto con el borrado de la base.
+  Future<void> delete() => _storage.delete(
+    key: keyName,
+    iOptions: storageOptions.iOptions,
+    aOptions: storageOptions.aOptions,
+  );
+
   /// 32 bytes aleatorios en hexadecimal (64 caracteres).
   String generateKey() => List<String>.generate(
     32,

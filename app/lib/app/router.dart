@@ -21,6 +21,9 @@ import '../features/movements/presentation/movement_form_page.dart';
 import '../features/movements/presentation/movements_page.dart';
 import '../features/movements/presentation/transfer_form_page.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
+import '../features/settings/presentation/erase_data_page.dart';
+import '../features/settings/presentation/privacy_policy_page.dart';
+import '../features/settings/presentation/settings_page.dart';
 import '../features/welcome/presentation/welcome_page.dart';
 import 'startup.dart';
 
@@ -58,6 +61,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/home',
                 builder: (context, state) => const DashboardPage(),
                 routes: [
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'privacy',
+                        builder: (context, state) => const PrivacyPolicyPage(),
+                      ),
+                      GoRoute(
+                        path: 'erase',
+                        builder: (context, state) => const EraseDataPage(),
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'budgets',
                     builder: (context, state) => const BudgetsPage(),
