@@ -19,6 +19,23 @@ En el MVP 1 todo queda en el teléfono; nada se envía a internet.
 | Bloqueo opcional con huella o rostro | Backlog (sprint de Ajustes) |
 | Ocultar contenido en el selector de apps | Backlog |
 
+## 2.1 Claves de cifrado: manejo y almacenamiento
+
+| Aspecto | Cómo funciona | Dónde está en el código |
+| --- | --- | --- |
+| Generación | 32 bytes de `Random.secure()` al abrir la app por primera vez, en hexadecimal (64 caracteres) | `DatabaseKeyStore.generateKey` |
+| Almacenamiento en Android | Android Keystore vía `flutter_secure_storage`. La clave no se guarda en archivos ni en preferencias en texto plano | `DatabaseKeyStore.storageOptions` |
+| Almacenamiento en iOS | Keychain con `first_unlock_this_device`: disponible tras el primer desbloqueo, nunca sale del dispositivo ni va en respaldos de iCloud | `DatabaseKeyStore.storageOptions` |
+| Nombre de la entrada | `ecosaurio.database_key.v1` (la versión permite rotar a futuro) | `DatabaseKeyStore.keyName` |
+| Uso | Se pasa a SQLite con `PRAGMA key` al abrir cada conexión; solo se aceptan 64 caracteres hexadecimales, lo que impide inyección SQL | `applyEncryption` |
+| Verificación | Tras aplicar la clave se lee `sqlite_master`; una clave incorrecta falla de inmediato | `applyEncryption` |
+| Clave faltante con base existente | No se genera una clave nueva; se lanza `DatabaseKeyMissingError` para avisar al usuario y nunca borrar en silencio | `DatabaseKeyStore.readOrCreate` |
+| Borrado de datos (US-26) | Se borran el archivo de la base y la clave | Sprint 6 |
+| Lo que nunca ocurre | La clave no se registra en logs, no se envía por red, no va en exportaciones ni en el repositorio | Revisión en cada PR |
+
+Rotación de clave: fuera del MVP 1. Si se necesita, se usará `PRAGMA rekey`
+con una nueva entrada versionada (`.v2`).
+
 ## 3. Respaldos
 
 - **Android:** respaldo automático en la nube y transferencia entre

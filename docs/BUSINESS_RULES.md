@@ -28,6 +28,13 @@ Regla conceptual:
 
 Los ajustes manuales de saldo, si se incorporan, deberán tener trazabilidad y una regla explícita.
 
+Decisiones del 2026-12-08:
+
+- El saldo inicial puede ser positivo, cero o negativo.
+- El saldo inicial se guarda; el saldo actual siempre se calcula y no se guarda. Así, agregar movimientos no altera el saldo inicial ni el historial.
+- Mientras no existan movimientos (Sprint 1), saldo actual = saldo inicial.
+- El total de cuentas suma solo cuentas activas. Las desactivadas conservan sus datos y no participan.
+
 ## RN-005 — Dinero disponible estimado
 
 La decisión de producto es mostrar el dinero que queda después de considerar ingresos, gastos realizados y compromisos pendientes.
