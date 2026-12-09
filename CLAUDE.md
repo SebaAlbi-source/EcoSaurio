@@ -19,6 +19,7 @@ Saurio analiza y recomienda oportunidades de ahorro.
 | Seguridad y privacidad | `docs/SECURITY_PRIVACY.md` |
 | Diseño | `docs/UX_UI_GUIDELINES.md` |
 | Personajes | `docs/CHARACTER_GUIDELINES.md` |
+| Voz y diálogos de los personajes | `docs/CHARACTER_VOICE.md` |
 | Etapas | `docs/ROADMAP.md` |
 | Backlog y sprints | `docs/sprints/` |
 

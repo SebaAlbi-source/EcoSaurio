@@ -96,10 +96,13 @@ los aportes entre cuentas propias no son gasto.
 
 ## Eco y Saurio
 
-**US-22 Eco acompaña el registro (P2, RF-011).** CA: mensajes por reglas, sin IA.
+**US-22 Eco acompaña el registro (P2, RF-011).** CA: mensajes por reglas, sin IA,
+tomados del catálogo de [CHARACTER_VOICE.md](CHARACTER_VOICE.md) y con sus reglas
+de selección y anti repetición.
 
 **US-23 Saurio explica el mes (P2, RF-012).** CA: identifica la categoría de
-mayor gasto y compara con el mes anterior; distingue datos de estimaciones.
+mayor gasto y compara con el mes anterior; distingue datos de estimaciones;
+sigue el tono y las reglas R-01 a R-12 de [CHARACTER_VOICE.md](CHARACTER_VOICE.md).
 
 **US-24 Animaciones y expresiones (P2).** CA: solo cuadros de las hojas
 oficiales.

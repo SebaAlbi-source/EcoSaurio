@@ -12,6 +12,7 @@
 | [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md) | Cifrado, claves, respaldos, Ley 21.719 | v0.1 |
 | [UX_UI_GUIDELINES.md](UX_UI_GUIDELINES.md) | Principios y paleta | v0.1 |
 | [CHARACTER_GUIDELINES.md](CHARACTER_GUIDELINES.md) | Eco y Saurio | v0.2, pixel art oficial |
+| [CHARACTER_VOICE.md](CHARACTER_VOICE.md) | Personalidad, expresiones "dino" y catálogo de diálogos | v0.1, borrador para revisión |
 | [ROADMAP.md](ROADMAP.md) | MVP 1, MVP 2 y después | v0.1 |
 | [sprints/](sprints/) | Backlog, planes e informes de sprint | — |
 

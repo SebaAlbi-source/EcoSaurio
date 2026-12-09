@@ -57,6 +57,11 @@ Rasgos que deben conservarse según la referencia:
 - Contorno oscuro.
 - Forma y proporciones originales.
 
+## 3.1 Personalidad y diálogos
+
+Ver [CHARACTER_VOICE.md](CHARACTER_VOICE.md): Eco organiza y acompaña; Saurio
+analiza y orienta. Ninguno juzga las decisiones del usuario.
+
 ## 4. Reglas para nuevos recursos
 
 - No alterar colores característicos.
