@@ -1,4 +1,4 @@
-// Flujo completo de los Sprints 1 a 4 en un dispositivo o emulador real.
+// Flujo completo de los Sprints 1 a 5 en un dispositivo o emulador real.
 //
 //   flutter test integration_test/app_flow_test.dart -d <dispositivo>
 //
@@ -32,6 +32,19 @@ void main() {
 
   setUp(reset);
 
+  // El teclado en pantalla puede tapar el botón siguiente; se cierra antes de
+  // cada toque para no depender de la configuración del dispositivo.
+  Future<void> hideKeyboard(WidgetTester tester) async {
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus != null && focus.context != null) {
+      focus.unfocus();
+      // El teclado se cierra con una animación del sistema; se espera a que
+      // la pantalla recupere su alto.
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    await tester.pumpAndSettle();
+  }
+
   String total(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('accounts-total'))).data!;
 
@@ -50,8 +63,18 @@ void main() {
     // Sprint 3: onboarding con Eco. Un ingreso y un compromiso; el resto se
     // omite.
     Future<void> tapOnboarding(String key) async {
-      await tester.ensureVisible(find.byKey(Key(key)));
-      await tester.tap(find.byKey(Key(key)));
+      await hideKeyboard(tester);
+      final finder = find.byKey(Key(key));
+      if (finder.evaluate().isEmpty) {
+        // Fuera de la lista: se construye al desplazarse.
+        await tester.scrollUntilVisible(
+          finder,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
       await tester.pumpAndSettle();
     }
 
@@ -91,6 +114,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('field-name')), name);
       await tester.enterText(find.byKey(const Key('field-balance')), balance);
+      await hideKeyboard(tester);
       await tester.tap(find.byKey(const Key('save-account')));
       await tester.pumpAndSettle();
     }
@@ -100,12 +124,14 @@ void main() {
     expect(total(tester), r'$1.235.000');
 
     Future<void> tapKey(String key) async {
+      await hideKeyboard(tester);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key(key)));
       await tester.pumpAndSettle();
     }
 
     Future<void> tapText(String text) async {
+      await hideKeyboard(tester);
       await tester.ensureVisible(find.text(text).last);
       await tester.tap(find.text(text).last);
       await tester.pumpAndSettle();
@@ -215,6 +241,84 @@ void main() {
     expect(keyText('summary-expense'), r'$300.000');
     expect(keyText('summary-fixed'), r'$300.000');
     expect(keyText('summary-balance'), r'$500.000');
+
+    // Sprint 5: las tarjetas del final de Inicio se construyen al desplazarse.
+    Future<void> tapOnHome(String key) async {
+      final finder = find.byKey(Key(key)).hitTestable();
+      if (finder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          finder,
+          300,
+          scrollable: find.descendant(
+            of: find.byKey(const Key('dashboard-list')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+      }
+      await tapKey(key);
+    }
+
+    // Presupuesto de Alimentación: el gasto se eliminó, queda todo.
+    await tapOnHome('open-budgets');
+    await tapKey('add-budget');
+    await tapKey('field-category');
+    await tapText('Alimentación');
+    await tester.enterText(find.byKey(const Key('field-limit')), '100.000');
+    await tapKey('save-budget');
+    expect(find.textContaining(r'$0 de $100.000 · 0 %'), findsOneWidget);
+    expect(find.text(r'Te quedan $100.000'), findsOneWidget);
+    // Botón Atrás del sistema, como en el teléfono.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    // Meta guardada en Efectivo; el aporte mueve $100.000 desde la cuenta
+    // corriente como transferencia, no como gasto.
+    await tapOnHome('open-goals');
+    await tapKey('add-goal');
+    await tester.enterText(find.byKey(const Key('field-name')), 'Viaje');
+    await tester.enterText(find.byKey(const Key('field-target')), '500.000');
+    await tapKey('field-account');
+    await tapText('Efectivo');
+    await tapKey('save-goal');
+    await tapText('Viaje');
+    await tapKey('goal-contribute');
+    await tester.enterText(find.byKey(const Key('field-amount')), '100000');
+    await tapKey('field-move');
+    await tapKey('field-from');
+    await tapText('Cuenta corriente');
+    await tapKey('save-contribution');
+    expect(text('goal-saved'), r'$100.000');
+    expect(text('goal-remaining'), r'Falta $400.000');
+
+    await tapKey('nav-accounts');
+    expect(total(tester), r'$1.800.000');
+    expect(find.text(r'$1.550.000'), findsOneWidget);
+    expect(find.text(r'$250.000'), findsOneWidget);
+
+    // La pestaña Inicio conserva su historial: Atrás solo mientras haya una
+    // pantalla encima de Inicio, para no cerrar la app.
+    await tapKey('nav-home');
+    final dashboard = find.byKey(const Key('dashboard-list'));
+    for (var i = 0; i < 3 && dashboard.hitTestable().evaluate().isEmpty; i++) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+    expect(dashboard.hitTestable(), findsOneWidget);
+    // La lista quedó abajo, en las tarjetas; se sube hasta el disponible.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('available-total')).hitTestable(),
+      -300,
+      scrollable: find.descendant(
+        of: dashboard,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(keyText('available-total'), r'$2.800.000');
+    expect(keyText('summary-expense'), r'$300.000');
+    expect(
+      keyText('available-reserved'),
+      r'De tus cuentas, $100.000 está apartado para metas.',
+    );
 
     await reset();
   });

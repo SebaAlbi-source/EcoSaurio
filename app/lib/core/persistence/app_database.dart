@@ -157,6 +157,84 @@ class CommitmentResolutions extends Table {
   ];
 }
 
+/// Presupuestos mensuales por categoría de gasto (schemaVersion 5).
+@DataClassName('BudgetRow')
+class Budgets extends Table {
+  TextColumn get id => text()();
+  TextColumn get categoryId => text().references(Categories, #id)();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Límite de un presupuesto vigente desde `from_month` (`YYYY-MM`).
+@DataClassName('BudgetLimitRow')
+class BudgetLimits extends Table {
+  TextColumn get id => text()();
+  TextColumn get budgetId => text().references(Budgets, #id)();
+  TextColumn get fromMonth => text()();
+  IntColumn get amount =>
+      integer().check(const CustomExpression<bool>('amount > 0'))();
+  TextColumn get currency => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {budgetId, fromMonth},
+  ];
+}
+
+/// Metas de ahorro (schemaVersion 5).
+@DataClassName('GoalRow')
+class Goals extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get targetAmount =>
+      integer().check(const CustomExpression<bool>('target_amount > 0'))();
+  TextColumn get currency => text()();
+  TextColumn get targetDate => text().nullable()();
+  TextColumn get accountId => text().nullable().references(Accounts, #id)();
+  TextColumn get status => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Aportes (positivos) y retiros (negativos) de una meta. No son gastos; si
+/// se movió dinero, `transfer_id` apunta a la transferencia propia.
+@DataClassName('GoalContributionRow')
+class GoalContributions extends Table {
+  TextColumn get id => text()();
+  TextColumn get goalId => text().references(Goals, #id)();
+  IntColumn get amount =>
+      integer().check(const CustomExpression<bool>('amount <> 0'))();
+  TextColumn get currency => text()();
+  TextColumn get date => text()();
+  TextColumn get note => text().nullable()();
+  TextColumn get transferId => text().nullable().references(Transfers, #id)();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     AppMetadata,
@@ -167,6 +245,10 @@ class CommitmentResolutions extends Table {
     ChangeLog,
     Commitments,
     CommitmentResolutions,
+    Budgets,
+    BudgetLimits,
+    Goals,
+    GoalContributions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -178,8 +260,10 @@ class AppDatabase extends _$AppDatabase {
   /// 3. `categories` con su lista base, `transfers`, `movements` y
   ///    `change_log` (Sprint 2).
   /// 4. `commitments` y `commitment_resolutions` (Sprint 3).
+  /// 5. `budgets`, `budget_limits`, `goals` y `goal_contributions`
+  ///    (Sprint 5).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -201,6 +285,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await m.createTable(commitments);
         await m.createTable(commitmentResolutions);
+      }
+      if (from < 5) {
+        await m.createTable(budgets);
+        await m.createTable(budgetLimits);
+        await m.createTable(goals);
+        await m.createTable(goalContributions);
       }
     },
     beforeOpen: (details) async {
