@@ -101,7 +101,7 @@ Reglas:
 | Tabla | Columnas principales |
 | --- | --- |
 | `categories` | `id`, `name`, `kind` (`income`, `expense`), `is_base`, `archived`, columnas de sincronización |
-| `movements` | `id`, `kind` (`income`, `expense`, `transfer_out`, `transfer_in`), `amount` INTEGER > 0, `currency`, `date` TEXT, `account_id`, `category_id` (nulo en transferencias), `description`, `transfer_id` (nulo salvo transferencias), `origin`, `status`, columnas de sincronización |
+| `movements` | `id`, `kind` (`income`, `expense`, `transferOut`, `transferIn`), `amount` INTEGER > 0, `currency`, `date` TEXT, `account_id`, `category_id` (nulo en transferencias), `description`, `transfer_id` (nulo salvo transferencias), `origin`, `status`, columnas de sincronización |
 | `transfers` | `id`, columnas de sincronización. Une sus dos `movements` |
 | `change_log` | `id`, `entity`, `entity_id`, `action` (`create`, `update`, `delete`), `before` y `after` (JSON), `at` |
 

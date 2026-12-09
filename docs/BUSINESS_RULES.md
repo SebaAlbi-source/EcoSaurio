@@ -33,6 +33,19 @@ Decisiones del 2026-12-08:
 - El saldo inicial puede ser positivo, cero o negativo.
 - El saldo inicial se guarda; el saldo actual siempre se calcula y no se guarda. Así, agregar movimientos no altera el saldo inicial ni el historial.
 - Mientras no existan movimientos (Sprint 1), saldo actual = saldo inicial.
+
+Decisiones del 2026-12-09 (Sprint 2, implementada en `AccountBalances`):
+
+- La fórmula completa se aplica solo a movimientos **confirmados** y no
+  eliminados. Los candidatos no afectan saldos.
+- Los montos de los movimientos son siempre positivos; el tipo (ingreso,
+  gasto, salida o entrada de transferencia) da el signo.
+- No se aceptan ingresos ni gastos con fecha futura (D1): lo futuro es un
+  compromiso (Sprint 3).
+- Una cuenta desactivada no recibe movimientos nuevos y sus movimientos no se
+  editan ni eliminan hasta reactivarla (D2).
+- Eliminar un movimiento es lógico (D3): deja de contar, se conserva la fila y
+  queda en el historial de cambios.
 - El total de cuentas suma solo cuentas activas. Las desactivadas conservan sus datos y no participan.
 
 ## RN-005 — Dinero disponible estimado
@@ -54,6 +67,14 @@ Los gastos fijos son compromisos relativamente estables, por ejemplo arriendo o 
 ## RN-007 — Transferencias propias
 
 Una transferencia entre cuentas propias no es ingreso ni gasto consolidado. Debe registrarse como una operación vinculada con dos lados: salida de la cuenta origen y entrada a la cuenta destino.
+
+Decisiones del 2026-12-09 (Sprint 2):
+
+- Ambos lados tienen el mismo monto (> 0) y fecha, y se guardan en una sola
+  transacción: o quedan los dos o ninguno.
+- Origen y destino distintos, activos y en la misma moneda.
+- No llevan categoría y no suman a los totales de ingresos ni gastos.
+- Editar o eliminar una transferencia afecta a ambos lados a la vez.
 
 ## RN-008 — Recurrencias
 
