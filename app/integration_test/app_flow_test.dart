@@ -252,7 +252,8 @@ void main() {
     await tapKey('save-budget');
     expect(find.textContaining(r'$0 de $100.000 · 0 %'), findsOneWidget);
     expect(find.text(r'Te quedan $100.000'), findsOneWidget);
-    await tester.pageBack();
+    // Botón Atrás del sistema, como en el teléfono.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     // Meta guardada en Efectivo; el aporte mueve $100.000 desde la cuenta
