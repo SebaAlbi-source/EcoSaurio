@@ -1,4 +1,4 @@
-// Flujo completo de los Sprints 1 y 2 en un dispositivo o emulador real.
+// Flujo completo de los Sprints 1, 2 y 3 en un dispositivo o emulador real.
 //
 //   flutter test integration_test/app_flow_test.dart -d <dispositivo>
 //
@@ -35,7 +35,7 @@ void main() {
   String total(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('accounts-total'))).data!;
 
-  testWidgets('bienvenida, cuentas, movimientos y transferencias', (
+  testWidgets('bienvenida, onboarding, cuentas, movimientos y compromisos', (
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: EcosaurioApp()));
@@ -46,6 +46,34 @@ void main() {
     await tester.scrollUntilVisible(find.text('Comenzar'), 200);
     await tester.tap(find.text('Comenzar'));
     await tester.pumpAndSettle();
+
+    // Sprint 3: onboarding con Eco. Un ingreso y un compromiso; el resto se
+    // omite.
+    Future<void> tapOnboarding(String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> addOnboarding(String name, String amount) async {
+      await tester.enterText(find.byKey(const Key('onboarding-name')), name);
+      await tester.enterText(
+        find.byKey(const Key('onboarding-amount')),
+        amount,
+      );
+      await tapOnboarding('onboarding-add');
+    }
+
+    await tapOnboarding('onboarding-start');
+    await addOnboarding('Sueldo', '1.000.000');
+    await tapOnboarding('onboarding-next');
+    await addOnboarding('Arriendo', '300000');
+    await tapOnboarding('onboarding-finish-now');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('estimate-commitments'))).data,
+      r'$300.000',
+    );
+    await tapOnboarding('onboarding-done');
     expect(find.text('Mis cuentas'), findsOneWidget);
     expect(total(tester), r'$0');
 
@@ -156,6 +184,20 @@ void main() {
     expect(total(tester), r'$2.100.000');
     expect(find.text(r'$1.950.000'), findsOneWidget);
     expect(find.text(r'$150.000'), findsOneWidget);
+
+    // Sprint 3: el onboarding no cambió saldos. Confirmar el arriendo (vence
+    // hoy) crea el gasto y descuenta de la cuenta elegida.
+    await tapKey('nav-commitments');
+    expect(text('estimate-income'), r'$1.000.000');
+    expect(text('estimate-commitments'), r'$300.000');
+    await tester.tap(find.text('Arriendo').first);
+    await tester.pumpAndSettle();
+    await tapKey('field-account');
+    await tapText('Cuenta corriente');
+    await tapKey('confirm-payment');
+    await tapKey('nav-accounts');
+    expect(total(tester), r'$1.800.000');
+    expect(find.text(r'$1.650.000'), findsOneWidget);
 
     await reset();
   });

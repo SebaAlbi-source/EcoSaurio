@@ -8,7 +8,7 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 | 0 | Esqueleto técnico | — | Terminado en código; falta validar cifrado en Android e iOS |
 | **1** | **Bienvenida y cuentas** (en revisión por PR; ver [REPORT](sprint-01/REPORT.md)) | US-01, US-02, US-03, US-04, US-05 | Recortes aprobados; falta la validación en Android que ejecuta el propietario |
 | **2** | **Movimientos y transferencias** (en revisión por PR; ver [REPORT](sprint-02/REPORT.md)) | US-06, US-07, US-08, US-09, US-10, US-11 | D1 a D5 aprobadas; falta validación en Android |
-| 3 | Onboarding financiero y compromisos | US-12, US-13, US-14, US-15, US-16 | Sueldo líquido o bruto; pagos parciales y atrasados (BUSINESS_RULES) |
+| **3** | **Onboarding financiero y compromisos** (en revisión por PR; ver [REPORT](sprint-03/REPORT.md)) | US-12, US-13, US-14, US-15, US-16 | D1 a D7 aprobadas; validado en Android el 2026-12-09 |
 | 4 | Dashboard | US-17, US-18, US-19 | Fórmula de dinero disponible y "dinero para gustos" aprobadas |
 | 5 | Presupuestos y metas | US-20, US-21 | Cómo se representa dinero reservado para una meta |
 | 6 | Eco, Saurio y privacidad | US-22, US-23, US-24, US-25, US-26, US-27, US-28 | Formato de exportación; textos de privacidad |
@@ -16,7 +16,7 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 ## Deuda y tareas técnicas abiertas
 
 - Ejecutar `integration_test/encryption_test.dart` y
-  `integration_test/accounts_flow_test.dart` en Android (los ejecuta el
+  `integration_test/app_flow_test.dart` en Android (los ejecuta el
   propietario con [sprint-01/VALIDATION.md](sprint-01/VALIDATION.md)). iOS
   pendiente hasta contar con macOS y Xcode.
 - Decidir si se excluye el archivo de la base del respaldo de iCloud.

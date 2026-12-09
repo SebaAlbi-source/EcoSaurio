@@ -5,6 +5,7 @@ import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/database_provider.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show CircularProgressIndicator, Size, SizedBox;
@@ -17,8 +18,13 @@ AppDatabase memoryDatabase() {
 }
 
 /// Monta la app completa sobre [db], con las animaciones desactivadas para
-/// que `pumpAndSettle` termine.
-Future<void> pumpEcosaurio(WidgetTester tester, AppDatabase db) async {
+/// que `pumpAndSettle` termine. [overrides] permite fijar, por ejemplo, el
+/// reloj.
+Future<void> pumpEcosaurio(
+  WidgetTester tester,
+  AppDatabase db, {
+  List<Override> overrides = const [],
+}) async {
   // Pantalla de teléfono: 412 × 915 puntos.
   tester.view.physicalSize = const Size(1236, 2745);
   tester.view.devicePixelRatio = 3;
@@ -28,7 +34,10 @@ Future<void> pumpEcosaurio(WidgetTester tester, AppDatabase db) async {
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWith((ref) async => db)],
+      overrides: [
+        appDatabaseProvider.overrideWith((ref) async => db),
+        ...overrides,
+      ],
       child: const EcosaurioApp(),
     ),
   );

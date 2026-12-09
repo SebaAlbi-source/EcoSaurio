@@ -20,6 +20,8 @@ class AccountsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mis cuentas')),
       floatingActionButton: FloatingActionButton.extended(
+        // Cada pestaña tiene su botón: etiqueta propia para las transiciones.
+        heroTag: 'fab-accounts',
         onPressed: () => context.push('/accounts/new'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva cuenta'),

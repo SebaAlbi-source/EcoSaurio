@@ -1,6 +1,6 @@
 # ECOSAURIO — Esquema de datos
 
-**Código:** ECO-DOC-009 · **Versión:** 0.2
+**Código:** ECO-DOC-009 · **Versión:** 0.3
 
 ## 1. Convenciones
 
@@ -16,7 +16,7 @@
   `status` (`confirmed`, `candidate`).
 - Cada cambio de esquema sube `schemaVersion` y trae una migración con prueba.
 
-## 2. Tablas actuales (schemaVersion 3)
+## 2. Tablas actuales (schemaVersion 4)
 
 | Tabla | Columnas | Uso |
 | --- | --- | --- |
@@ -24,7 +24,9 @@
 | `categories` | `id TEXT PK`, `name`, `kind` (`income`, `expense`), `is_base`, `archived` + columnas de sincronización | Lista base con ids fijos (`base-in-*`, `base-ex-*`) y categorías propias (Sprint 2) |
 | `transfers` | `id TEXT PK` + columnas de sincronización | Une los dos lados de una transferencia (Sprint 2) |
 | `movements` | `id TEXT PK`, `kind` (`income`, `expense`, `transferOut`, `transferIn`), `amount INTEGER CHECK > 0`, `currency`, `date TEXT YYYY-MM-DD`, `account_id → accounts`, `category_id → categories` (nulo en transferencias), `description`, `transfer_id → transfers`, `origin`, `status` + columnas de sincronización | Ingresos, gastos y lados de transferencias (Sprint 2). Borrado lógico con `deleted_at` |
-| `change_log` | `id INTEGER PK`, `entity`, `entity_id`, `action` (`create`, `update`, `delete`), `before` y `after` (JSON), `at` | Historial de cambios de movimientos (Sprint 2). Sin interfaz por ahora |
+| `commitments` | `id TEXT PK`, `kind` (`income`, `expense`), `name`, `category_id → categories`, `estimated_amount INTEGER CHECK > 0`, `currency`, `frequency`, `interval_count`, `interval_unit` (`day`, `week`, `month`), `first_due TEXT`, `account_id → accounts` (nulo), `status` (`active`, `paused`, `ended`), `active_from TEXT` + columnas de sincronización | Compromisos e ingresos esperados (Sprint 3). No afectan saldos. Los vencimientos se calculan en `finance_core` |
+| `commitment_resolutions` | `id TEXT PK`, `commitment_id → commitments`, `due_date TEXT`, `status` (`paid`, `skipped`), `movement_id → movements` (nulo si se omitió; único) + columnas de sincronización. Único por (`commitment_id`, `due_date`) | Vencimientos resueltos (Sprint 3). Un pago cuyo movimiento se eliminó deja de contar y el vencimiento vuelve a pendiente o atrasado |
+| `change_log` | `id INTEGER PK`, `entity`, `entity_id`, `action` (`create`, `update`, `delete`), `before` y `after` (JSON), `at` | Historial de cambios de movimientos, compromisos y vencimientos resueltos (Sprints 2 y 3). Sin interfaz por ahora |
 | `accounts` | `id TEXT PK` (UUID v7), `name TEXT`, `type TEXT` (`checking`, `demand`, `savings`, `cash`, `other`), `currency TEXT` (`CLP`), `initial_balance INTEGER` (puede ser negativo), `status TEXT` (`active`, `inactive`), `created_at`, `updated_at`, `version INTEGER` (parte en 1, sube en cada edición), `deleted_at` (nulo; sin uso en el Sprint 1) | Cuentas del usuario (Sprint 1). Sin columna de saldo actual: se calcula en `finance_core` |
 
 ### Historial de versiones
@@ -34,6 +36,7 @@
 | 1 | 0 | `app_metadata` | `encrypted_database_test.dart` |
 | 3 | 2 | crea `categories` (con lista base), `transfers`, `movements` y `change_log` | `migration_test.dart`: base v2 cifrada con cuentas → v3; conserva datos, lista base presente, sigue cifrada |
 | 2 | 1 | crea `accounts` | `migration_test.dart`: abre una base v1 cifrada con registros, migra a v2, conserva los datos y sigue cifrada |
+| 4 | 3 | crea `commitments` y `commitment_resolutions` | `migration_test.dart`: base v3 cifrada con cuentas y movimientos → v4; conserva datos, tablas nuevas vacías, sigue cifrada |
 
 ## 3. Entidades previstas para el MVP 1
 
@@ -45,8 +48,8 @@ Borrador. Cada tabla se define y aprueba en el sprint que la usa.
 | `categories` | 2 | Implementada; ver sección 2 |
 | `movements` | 2 | Implementada; ver sección 2 |
 | `transfers` | 2 | Implementada; ver sección 2 |
-| `commitments` | 3 | compromiso o ingreso esperado; frecuencia, vencimiento, cuenta prevista |
-| `commitment_occurrences` | 3 | cada vencimiento; se enlaza al movimiento que lo paga |
+| `commitments` | 3 | Implementada; ver sección 2 |
+| `commitment_resolutions` | 3 | Implementada; ver sección 2. Reemplaza a `commitment_occurrences`: solo se guardan los vencimientos resueltos |
 | `budgets` | 5 | categoría, período, límite |
 | `goals` | 5 | nombre, monto objetivo, fecha, cuenta opcional |
 | `change_log` | 2 | Implementada; ver sección 2 |

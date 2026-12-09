@@ -60,7 +60,7 @@ class WelcomePage extends ConsumerWidget {
                   FilledButton(
                     onPressed: () async {
                       await ref.read(welcomeRepositoryProvider).markSeen();
-                      if (context.mounted) context.go('/accounts');
+                      if (context.mounted) context.go('/onboarding');
                     },
                     child: const Text('Comenzar'),
                   ),

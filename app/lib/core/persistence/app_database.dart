@@ -107,8 +107,67 @@ class ChangeLog extends Table {
   IntColumn get at => integer()();
 }
 
+/// Ingresos esperados y compromisos (schemaVersion 4). No afectan saldos.
+@DataClassName('CommitmentRow')
+class Commitments extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get name => text()();
+  TextColumn get categoryId => text().references(Categories, #id)();
+  IntColumn get estimatedAmount =>
+      integer().check(const CustomExpression<bool>('estimated_amount > 0'))();
+  TextColumn get currency => text()();
+  TextColumn get frequency => text()();
+  IntColumn get intervalCount => integer()();
+  TextColumn get intervalUnit => text()();
+  TextColumn get firstDue => text()();
+  TextColumn get activeFrom => text()();
+  TextColumn get accountId => text().nullable().references(Accounts, #id)();
+  TextColumn get status => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Vencimientos resueltos: pagados (con su movimiento) u omitidos. Los
+/// pendientes no se guardan; se calculan.
+@DataClassName('ResolutionRow')
+class CommitmentResolutions extends Table {
+  TextColumn get id => text()();
+  TextColumn get commitmentId => text().references(Commitments, #id)();
+  TextColumn get dueDate => text()();
+  TextColumn get status => text()();
+  TextColumn get movementId =>
+      text().nullable().unique().references(Movements, #id)();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {commitmentId, dueDate},
+  ];
+}
+
 @DriftDatabase(
-  tables: [AppMetadata, Accounts, Categories, Transfers, Movements, ChangeLog],
+  tables: [
+    AppMetadata,
+    Accounts,
+    Categories,
+    Transfers,
+    Movements,
+    ChangeLog,
+    Commitments,
+    CommitmentResolutions,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -118,8 +177,9 @@ class AppDatabase extends _$AppDatabase {
   /// 2. `accounts` (Sprint 1).
   /// 3. `categories` con su lista base, `transfers`, `movements` y
   ///    `change_log` (Sprint 2).
+  /// 4. `commitments` y `commitment_resolutions` (Sprint 3).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,6 +197,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(movements);
         await m.createTable(changeLog);
         await _insertBaseCategories();
+      }
+      if (from < 4) {
+        await m.createTable(commitments);
+        await m.createTable(commitmentResolutions);
       }
     },
     beforeOpen: (details) async {

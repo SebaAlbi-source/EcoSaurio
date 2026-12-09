@@ -1,6 +1,8 @@
 import 'package:ecosaurio/core/persistence/app_database.dart';
+import 'package:ecosaurio/features/onboarding/presentation/onboarding_page.dart';
 import 'package:ecosaurio/features/welcome/data/welcome_repository.dart';
 import 'package:ecosaurio/features/welcome/presentation/welcome_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/test_app.dart';
@@ -25,11 +27,15 @@ void main() {
     await disposeEcosaurio(tester, db);
   });
 
-  testWidgets('Comenzar guarda la bandera y lleva a las cuentas', (
+  testWidgets('Comenzar guarda la bandera, pasa por Eco y se puede omitir', (
     tester,
   ) async {
     await pumpEcosaurio(tester, db);
     await tester.tap(find.text('Comenzar'));
+    await settle(tester);
+
+    expect(find.text(OnboardingPage.intro), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding-skip')));
     await settle(tester);
 
     expect(find.text('Mis cuentas'), findsOneWidget);

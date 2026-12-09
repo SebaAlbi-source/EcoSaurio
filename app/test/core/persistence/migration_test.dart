@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/encrypted_executor.dart';
 import 'package:ecosaurio/features/accounts/data/drift_account_repository.dart';
 import 'package:ecosaurio/features/categories/data/drift_category_repository.dart';
+import 'package:ecosaurio/features/commitments/data/drift_commitment_repository.dart';
 import 'package:ecosaurio/features/movements/data/drift_movement_repository.dart';
 import 'package:finance_core/finance_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +60,47 @@ void createVersion2Database(File file, String key) {
     ..close();
 }
 
+/// Crea una base cifrada en schemaVersion 3 (Sprint 2) con cuentas y
+/// movimientos. Las tablas de la v3 no cambiaron en la v4, así que su DDL se
+/// toma de una base nueva; las tablas de la v4 no se crean.
+Future<void> createVersion3Database(File file, String key) async {
+  final scratch = AppDatabase(NativeDatabase.memory());
+  final ddl = await scratch
+      .customSelect(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name IN "
+        "('app_metadata', 'accounts', 'categories', 'transfers', 'movements', "
+        "'change_log') ORDER BY CASE name WHEN 'movements' THEN 1 ELSE 0 END",
+      )
+      .map((row) => row.read<String>('sql'))
+      .get();
+  await scratch.close();
+
+  final db = sqlite3.open(file.path);
+  applyEncryption(db, key);
+  for (final statement in ddl) {
+    db.execute(statement);
+  }
+  db
+    ..execute("INSERT INTO app_metadata VALUES ('welcome_seen', 'true');")
+    ..execute(
+      "INSERT INTO accounts VALUES ('a1', 'Cuenta RUT', 'demand', 'CLP', "
+      "150000, 'active', 1, 1, 1, NULL);",
+    )
+    ..execute(
+      "INSERT INTO categories (id, name, kind, is_base, archived, created_at, "
+      "updated_at) VALUES ('base-ex-food', 'Alimentación', 'expense', 1, 0, "
+      "1, 1);",
+    )
+    ..execute(
+      "INSERT INTO movements (id, kind, amount, currency, date, account_id, "
+      "category_id, description, origin, status, created_at, updated_at) "
+      "VALUES ('m1', 'expense', 20000, 'CLP', '2026-12-01', 'a1', "
+      "'base-ex-food', 'Gasto antiguo', 'manual', 'confirmed', 2, 2);",
+    )
+    ..execute('PRAGMA user_version = 3;')
+    ..close();
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -98,7 +141,7 @@ void main() {
     );
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 3);
+    expect(version.read<int>('user_version'), 4);
     expect(
       await DriftCategoryRepository(db, clock: () => 0).getAll(),
       hasLength(BaseCategories.all.length),
@@ -121,62 +164,110 @@ void main() {
     await reopened.close();
   });
 
-  test('una base nueva se crea en la versión 3 con la lista base', () async {
-    final db = open(keyA);
-    await db.putMetadata('x', '1');
-    final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 3);
-    expect(
-      await DriftCategoryRepository(db, clock: () => 0).getAll(),
-      BaseCategories.all,
-    );
-    await db.close();
-  });
+  test(
+    'una base nueva se crea en la versión actual con la lista base',
+    () async {
+      final db = open(keyA);
+      await db.putMetadata('x', '1');
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 4);
+      expect(
+        await DriftCategoryRepository(db, clock: () => 0).getAll(),
+        BaseCategories.all,
+      );
+      await db.close();
+    },
+  );
 
-  test('migra de 2 a 3 conservando cuentas, metadatos y cifrado', () async {
-    createVersion2Database(file, keyA);
+  test(
+    'migra de 2 a la versión actual conservando cuentas y cifrado',
+    () async {
+      createVersion2Database(file, keyA);
+      expect(fileLooksEncrypted(file), isTrue);
+
+      final db = open(keyA);
+      final accounts = DriftAccountRepository(db, clock: () => 10);
+      final all = await accounts.getAll();
+      expect(all.map((a) => a.name), ['Cuenta RUT', 'Efectivo']);
+      expect(all.last.initialBalance, const Money.clp(-20000));
+      expect(all.last.isActive, isFalse);
+      expect(await db.readMetadata('welcome_seen'), 'true');
+
+      // CA11.1: la lista base queda disponible en una base migrada.
+      expect(
+        await DriftCategoryRepository(db, clock: () => 10).getAll(),
+        BaseCategories.all,
+      );
+
+      // Las tablas nuevas funcionan con las cuentas existentes.
+      final movements = DriftMovementRepository(db, clock: () => 10);
+      await movements.save(
+        Movement(
+          id: 'm1',
+          kind: MovementKind.expense,
+          amount: const Money.clp(5000),
+          date: LocalDate(2026, 12, 9),
+          accountId: 'a1',
+          categoryId: 'base-ex-food',
+          description: 'Gasto secreto',
+        ),
+      );
+      expect(
+        AccountBalances.currentBalance(all.first, await movements.getAll()),
+        const Money.clp(145000),
+      );
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 4);
+      await db.close();
+
+      expect(fileLooksEncrypted(file), isTrue);
+      expect(fileContains(file, 'Gasto secreto'), isFalse);
+      expect(fileContains(file, 'Cuenta RUT'), isFalse);
+      final wrong = open(keyB);
+      await expectLater(wrong.readMetadata('welcome_seen'), throwsA(anything));
+      await wrong.close();
+    },
+  );
+
+  test('migra de 3 a 4 conservando movimientos y cifrado', () async {
+    await createVersion3Database(file, keyA);
     expect(fileLooksEncrypted(file), isTrue);
 
     final db = open(keyA);
-    final accounts = DriftAccountRepository(db, clock: () => 10);
-    final all = await accounts.getAll();
-    expect(all.map((a) => a.name), ['Cuenta RUT', 'Efectivo']);
-    expect(all.last.initialBalance, const Money.clp(-20000));
-    expect(all.last.isActive, isFalse);
-    expect(await db.readMetadata('welcome_seen'), 'true');
-
-    // CA11.1: la lista base queda disponible en una base migrada.
+    final movements = await DriftMovementRepository(
+      db,
+      clock: () => 10,
+    ).getAll();
+    expect(movements.single.amount, const Money.clp(20000));
+    final account = (await DriftAccountRepository(
+      db,
+      clock: () => 10,
+    ).getAll()).single;
     expect(
-      await DriftCategoryRepository(db, clock: () => 10).getAll(),
-      BaseCategories.all,
+      AccountBalances.currentBalance(account, movements),
+      const Money.clp(130000),
     );
 
-    // Las tablas nuevas funcionan con las cuentas existentes.
-    final movements = DriftMovementRepository(db, clock: () => 10);
-    await movements.save(
-      Movement(
-        id: 'm1',
-        kind: MovementKind.expense,
-        amount: const Money.clp(5000),
-        date: LocalDate(2026, 12, 9),
-        accountId: 'a1',
+    // Las tablas nuevas funcionan.
+    final commitments = DriftCommitmentRepository(db, clock: () => 10);
+    await commitments.save(
+      Commitment(
+        id: 'c1',
+        kind: CommitmentKind.expense,
+        name: 'Arriendo secreto',
         categoryId: 'base-ex-food',
-        description: 'Gasto secreto',
+        estimatedAmount: const Money.clp(400000),
+        schedule: Schedule(LocalDate(2026, 12, 5), Frequency.monthly),
+        activeFrom: LocalDate(2026, 12, 5),
       ),
     );
-    expect(
-      AccountBalances.currentBalance(all.first, await movements.getAll()),
-      const Money.clp(145000),
-    );
+    expect(await commitments.getAll(), hasLength(1));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 3);
+    expect(version.read<int>('user_version'), 4);
     await db.close();
 
     expect(fileLooksEncrypted(file), isTrue);
-    expect(fileContains(file, 'Gasto secreto'), isFalse);
-    expect(fileContains(file, 'Cuenta RUT'), isFalse);
-    final wrong = open(keyB);
-    await expectLater(wrong.readMetadata('welcome_seen'), throwsA(anything));
-    await wrong.close();
+    expect(fileContains(file, 'Arriendo secreto'), isFalse);
+    expect(fileContains(file, 'Gasto antiguo'), isFalse);
   });
 }

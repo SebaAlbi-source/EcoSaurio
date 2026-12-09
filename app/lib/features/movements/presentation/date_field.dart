@@ -3,18 +3,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formatting/date_format.dart';
 
-/// Campo de fecha que no permite fechas futuras (D1).
+/// Campo de fecha. Por defecto no permite fechas futuras (D1 del Sprint 2);
+/// los vencimientos de compromisos sí ([allowFuture]).
 class DateField extends StatelessWidget {
   const DateField({
     super.key,
     required this.value,
     required this.today,
     required this.onChanged,
+    this.label = 'Fecha',
+    this.allowFuture = false,
   });
 
   final LocalDate value;
   final LocalDate today;
   final ValueChanged<LocalDate> onChanged;
+  final String label;
+  final bool allowFuture;
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +29,14 @@ class DateField extends StatelessWidget {
           context: context,
           initialDate: value.toDateTime(),
           firstDate: DateTime(2000),
-          lastDate: today.toDateTime(),
+          lastDate: allowFuture ? DateTime(2100) : today.toDateTime(),
         );
         if (picked != null) onChanged(LocalDate.fromDateTime(picked));
       },
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Fecha',
-          suffixIcon: Icon(Icons.event),
+        decoration: InputDecoration(
+          labelText: label,
+          suffixIcon: const Icon(Icons.event),
         ),
         child: Text(
           value == today
