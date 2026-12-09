@@ -1,4 +1,4 @@
-// Flujo completo de los Sprints 1 a 4 en un dispositivo o emulador real.
+// Flujo completo de los Sprints 1 a 5 en un dispositivo o emulador real.
 //
 //   flutter test integration_test/app_flow_test.dart -d <dispositivo>
 //
@@ -215,6 +215,66 @@ void main() {
     expect(keyText('summary-expense'), r'$300.000');
     expect(keyText('summary-fixed'), r'$300.000');
     expect(keyText('summary-balance'), r'$500.000');
+
+    // Sprint 5: las tarjetas del final de Inicio se construyen al desplazarse.
+    Future<void> tapOnHome(String key) async {
+      final finder = find.byKey(Key(key)).hitTestable();
+      if (finder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          finder,
+          300,
+          scrollable: find.descendant(
+            of: find.byKey(const Key('dashboard-list')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+      }
+      await tapKey(key);
+    }
+
+    // Presupuesto de Alimentación: el gasto se eliminó, queda todo.
+    await tapOnHome('open-budgets');
+    await tapKey('add-budget');
+    await tapKey('field-category');
+    await tapText('Alimentación');
+    await tester.enterText(find.byKey(const Key('field-limit')), '100.000');
+    await tapKey('save-budget');
+    expect(find.textContaining(r'$0 de $100.000 · 0 %'), findsOneWidget);
+    expect(find.text(r'Te quedan $100.000'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Meta guardada en Efectivo; el aporte mueve $100.000 desde la cuenta
+    // corriente como transferencia, no como gasto.
+    await tapOnHome('open-goals');
+    await tapKey('add-goal');
+    await tester.enterText(find.byKey(const Key('field-name')), 'Viaje');
+    await tester.enterText(find.byKey(const Key('field-target')), '500.000');
+    await tapKey('field-account');
+    await tapText('Efectivo');
+    await tapKey('save-goal');
+    await tapText('Viaje');
+    await tapKey('goal-contribute');
+    await tester.enterText(find.byKey(const Key('field-amount')), '100000');
+    await tapKey('field-move');
+    await tapKey('field-from');
+    await tapText('Cuenta corriente');
+    await tapKey('save-contribution');
+    expect(text('goal-saved'), r'$100.000');
+    expect(text('goal-remaining'), r'Falta $400.000');
+
+    await tapKey('nav-accounts');
+    expect(total(tester), r'$1.800.000');
+    expect(find.text(r'$1.550.000'), findsOneWidget);
+    expect(find.text(r'$250.000'), findsOneWidget);
+
+    await tapKey('nav-home');
+    expect(keyText('available-total'), r'$2.800.000');
+    expect(keyText('summary-expense'), r'$300.000');
+    expect(
+      keyText('available-reserved'),
+      r'De tus cuentas, $100.000 está apartado para metas.',
+    );
 
     await reset();
   });

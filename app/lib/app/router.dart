@@ -6,11 +6,17 @@ import 'package:material_ui/material_ui.dart';
 import '../features/accounts/presentation/account_detail_page.dart';
 import '../features/accounts/presentation/account_form_page.dart';
 import '../features/accounts/presentation/accounts_page.dart';
+import '../features/budgets/presentation/budget_form_page.dart';
+import '../features/budgets/presentation/budgets_page.dart';
 import '../features/categories/presentation/categories_page.dart';
 import '../features/commitments/presentation/commitment_form_page.dart';
 import '../features/commitments/presentation/commitments_page.dart';
 import '../features/commitments/presentation/payment_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/goals/presentation/contribution_page.dart';
+import '../features/goals/presentation/goal_detail_page.dart';
+import '../features/goals/presentation/goal_form_page.dart';
+import '../features/goals/presentation/goals_page.dart';
 import '../features/movements/presentation/movement_form_page.dart';
 import '../features/movements/presentation/movements_page.dart';
 import '../features/movements/presentation/transfer_form_page.dart';
@@ -51,6 +57,61 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => const DashboardPage(),
+                routes: [
+                  GoRoute(
+                    path: 'budgets',
+                    builder: (context, state) => const BudgetsPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const BudgetFormPage(),
+                      ),
+                      GoRoute(
+                        path: ':id/edit',
+                        builder: (context, state) => BudgetFormPage(
+                          budgetId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'goals',
+                    builder: (context, state) => const GoalsPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const GoalFormPage(),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) =>
+                            GoalDetailPage(goalId: state.pathParameters['id']!),
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            builder: (context, state) => GoalFormPage(
+                              goalId: state.pathParameters['id'],
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'contribute',
+                            builder: (context, state) => ContributionPage(
+                              goalId: state.pathParameters['id']!,
+                              withdraw: false,
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'withdraw',
+                            builder: (context, state) => ContributionPage(
+                              goalId: state.pathParameters['id']!,
+                              withdraw: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

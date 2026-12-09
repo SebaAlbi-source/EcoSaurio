@@ -106,6 +106,9 @@ Disponible estimado =
   candidato (D6 del Sprint 3).
 - "Dinero para gustos" no forma parte de esta regla (Sprint 6, con Saurio).
 
+- Lo apartado para metas no se resta (D5 del Sprint 5): Inicio lo muestra
+  como línea informativa bajo el disponible.
+
 ## RN-006 — Gastos fijos y variables
 
 Los gastos fijos son compromisos relativamente estables, por ejemplo arriendo o suscripciones. Los variables fluctúan, por ejemplo alimentación y transporte. El usuario podrá ajustar la clasificación.
@@ -157,6 +160,40 @@ El sistema deberá revisar coincidencias entre movimientos manuales y detectados
 
 Los reportes mensuales y anuales deben utilizar límites de período consistentes y documentados. La zona horaria y el tratamiento de fechas deberán definirse en arquitectura.
 
+## RN-011 — Presupuestos por categoría
+
+Decisiones del 2026-12-09 (Sprint 5, implementadas en `BudgetReport`):
+
+- Un presupuesto por categoría de gasto, con límite mensual en pesos enteros
+  mayor que cero. Se repite cada mes. Cambiar el límite rige desde el mes en
+  curso; los meses anteriores conservan el límite que tenían (D1).
+- Consumo = gastos confirmados de la categoría en el mes calendario. Las
+  transferencias y los compromisos pendientes no cuentan; lo pendiente se
+  muestra aparte como "por pagar" (D2).
+- Restante = límite − consumo; puede ser negativo ("Te pasaste por $X").
+- Porcentaje usado = consumo × 100 ÷ límite, entero hacia abajo; puede pasar
+  de 100. Estados: cerca del límite desde el 80 %, excedido sobre el 100 %,
+  solo dentro de la app (D3).
+
+## RN-012 — Metas de ahorro
+
+Decisiones del 2026-12-09 (Sprint 5, implementadas en `GoalProgress` y
+`GoalRules`):
+
+- Lo ahorrado en una meta es la suma de sus aportes; un retiro es un aporte
+  negativo y lo ahorrado no puede quedar bajo cero (D4).
+- Un aporte no es ingreso ni gasto. Si la meta tiene cuenta asociada, se puede
+  mover el dinero desde otra cuenta: se crea una transferencia propia
+  (RN-007) enlazada al aporte, en una sola transacción. Eliminar el aporte
+  elimina su transferencia; si la transferencia se elimina desde
+  Movimientos, el aporte deja de contar.
+- Avance = ahorrado × 100 ÷ objetivo, entero hacia abajo, hasta 100. Falta =
+  objetivo − ahorrado, mínimo $0.
+- Con fecha deseada, aporte mensual sugerido = lo que falta ÷ meses que
+  quedan (del mes en curso al de la fecha, ambos incluidos), redondeado hacia
+  arriba al peso.
+- Una meta se marca cumplida por decisión de la persona y se puede reabrir.
+
 ## Casos que requieren definición
 
 - ¿Cómo se distribuye un gasto pagado parcialmente? (Sprint 3: no hay pagos
@@ -166,7 +203,8 @@ Los reportes mensuales y anuales deben utilizar límites de período consistente
 - ¿Qué ocurre cuando un compromiso se paga tarde? (Sprint 3: queda atrasado
   hasta pagarse u omitirse; el pago usa la fecha real.)
 - ¿Cómo se tratan ingresos variables?
-- ¿Cómo se representa dinero reservado para una meta?
+- ¿Cómo se representa dinero reservado para una meta? (Sprint 5: con aportes
+  registrados en la meta; ver RN-012.)
 - ¿Cómo se resuelven operaciones offline simultáneas en dos dispositivos?
 - ¿Cómo se tratan reembolsos y devoluciones?
 - ¿Cómo se registran ajustes de saldo?

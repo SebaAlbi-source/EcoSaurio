@@ -13,6 +13,7 @@ class DateField extends StatelessWidget {
     required this.onChanged,
     this.label = 'Fecha',
     this.allowFuture = false,
+    this.notBefore,
   });
 
   final LocalDate value;
@@ -21,6 +22,9 @@ class DateField extends StatelessWidget {
   final String label;
   final bool allowFuture;
 
+  /// Primera fecha que se puede elegir (por ejemplo, hoy para una meta).
+  final LocalDate? notBefore;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -28,7 +32,7 @@ class DateField extends StatelessWidget {
         final picked = await showDatePicker(
           context: context,
           initialDate: value.toDateTime(),
-          firstDate: DateTime(2000),
+          firstDate: notBefore?.toDateTime() ?? DateTime(2000),
           lastDate: allowFuture ? DateTime(2100) : today.toDateTime(),
         );
         if (picked != null) onChanged(LocalDate.fromDateTime(picked));

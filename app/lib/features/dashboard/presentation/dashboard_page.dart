@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/money_format.dart';
 import '../../../core/widgets/sprite_animation.dart';
+import '../../budgets/application/budgets_providers.dart';
+import '../../budgets/presentation/budget_tile.dart';
+import '../../goals/application/goals_providers.dart';
+import '../../goals/presentation/goal_progress_tile.dart';
 import '../application/dashboard_providers.dart';
 
 /// Inicio: cómo va el mes (US-17), dinero disponible estimado (US-18) y
@@ -45,6 +49,7 @@ class DashboardPage extends ConsumerWidget {
         error: (_, _) =>
             const Center(child: Text('No se pudo cargar el resumen.')),
         data: (data) => ListView(
+          key: const Key('dashboard-list'),
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Row(
@@ -70,11 +75,16 @@ class DashboardPage extends ConsumerWidget {
               ],
             ),
             if (data.available case final available?)
-              _AvailableCard(available: available),
+              _AvailableCard(
+                available: available,
+                reserved: ref.watch(goalsViewProvider).value?.reserved,
+              ),
             for (final hint in data.hints) _HintTile(hint: hint),
             _SummaryCard(view: data),
             if (data.upcoming.isNotEmpty) _UpcomingCard(view: data),
             _CategoriesCard(view: data),
+            const _BudgetsCard(),
+            const _GoalsCard(),
           ],
         ),
       ),
@@ -108,9 +118,12 @@ class _Line extends StatelessWidget {
 }
 
 class _AvailableCard extends StatelessWidget {
-  const _AvailableCard({required this.available});
+  const _AvailableCard({required this.available, this.reserved});
 
   final AvailableMoney available;
+
+  /// Apartado en metas activas: se informa, no se resta (D5 del Sprint 5).
+  final Money? reserved;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +168,15 @@ class _AvailableCard extends StatelessWidget {
               available.pendingCommitments,
               const Key('available-commitments'),
             ),
+            if (reserved case final r? when r.isPositive)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'De tus cuentas, ${MoneyFormat.format(r)} está apartado '
+                  'para metas.',
+                  key: const Key('available-reserved'),
+                ),
+              ),
             const SizedBox(height: 8),
             Text(
               'Es una estimación hasta fin de mes. Cambia cuando confirmas '
@@ -389,6 +411,95 @@ class _CategoriesCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    required this.title,
+    required this.openKey,
+    required this.route,
+    required this.children,
+  });
+
+  final String title;
+  final Key openKey;
+  final String route;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+        ),
+        ...children,
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: openKey,
+            onPressed: () => context.push(route),
+            child: const Text('Ver todo'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Los 3 presupuestos más usados del mes elegido (D6 del Sprint 5).
+class _BudgetsCard extends ConsumerWidget {
+  const _BudgetsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(budgetsViewProvider).value;
+    final statuses = view?.statuses ?? const [];
+    return _SectionCard(
+      title: 'Presupuestos',
+      openKey: const Key('open-budgets'),
+      route: '/home/budgets',
+      children: [
+        if (statuses.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text('Ponle un límite mensual a una categoría.'),
+          ),
+        for (final s in statuses.take(3))
+          BudgetTile(
+            status: s,
+            categoryName: view!.categoryNames[s.budget.categoryId] ?? '',
+            dense: true,
+          ),
+      ],
+    );
+  }
+}
+
+/// Metas activas con su avance (D6 del Sprint 5).
+class _GoalsCard extends ConsumerWidget {
+  const _GoalsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(goalsViewProvider).value?.active ?? const [];
+    return _SectionCard(
+      title: 'Metas de ahorro',
+      openKey: const Key('open-goals'),
+      route: '/home/goals',
+      children: [
+        if (active.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text('Crea una meta para ir apartando dinero.'),
+          ),
+        for (final p in active) GoalProgressTile(progress: p),
+      ],
     );
   }
 }

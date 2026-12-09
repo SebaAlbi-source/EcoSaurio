@@ -108,6 +108,9 @@ Criterios detallados de US-17 a US-19 y decisiones D1 a D7:
 **US-21 Meta de ahorro (P1, RF-010).** CA: crear, editar, aportar, completar;
 los aportes entre cuentas propias no son gasto.
 
+Criterios detallados de US-20 y US-21 y decisiones D1 a D6:
+[sprints/sprint-05/PLAN.md](sprints/sprint-05/PLAN.md).
+
 ## Eco y Saurio
 
 **US-22 Eco acompaña el registro (P2, RF-011).** CA: mensajes por reglas, sin IA.
