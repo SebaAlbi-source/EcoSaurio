@@ -34,12 +34,21 @@ presupuestos, metas, reportes anuales y comparaciones entre períodos.
 | Prueba | Estado |
 | --- | --- |
 | Dominio: 100 pruebas (19 nuevas: fórmula con todos los casos límite del plan, resumen del mes, fijos y variables, compromisos sin resolver por mes, categorías y porcentajes) | Aprobada en local; CI en el PR |
-| App: 93 pruebas (7 nuevas de Inicio: sin datos, CA18.1, CA18.2, negativo, sugerencia de asociar, resumen y categorías, cambio de mes) | Aprobada en local; CI en el PR |
+| App: 93 pruebas (7 nuevas de Inicio, y una verificación más de "Venció el": sin datos, CA18.1, CA18.2, negativo, sugerencia de asociar, resumen y categorías, cambio de mes) | Aprobada en local; CI en el PR |
 | Formato, análisis, límites, codegen, originales, cuadros | Aprobada en local; CI en el PR |
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
 
-Pendiente: se ejecuta cuando el propietario lo indique.
+Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, commit `7782356`, solo por adb.
+
+| Prueba | Estado |
+| --- | --- |
+| Dominio y app (100 + 93) en Windows | Aprobada |
+| `integration_test/encryption_test.dart` (4) | Aprobada |
+| `integration_test/app_flow_test.dart` | Aprobada (los dos primeros intentos no cargaron por un puerto de depuración viejo del emulador; se limpió con `adb forward --remove-all`, sin cambios en el código) |
+| Actualización sobre datos del Sprint 3 | Aprobada: abre en Inicio, datos iguales |
+| Revisión manual, 13 puntos | Aprobada (incluye porcentajes 83/11/6 que suman 100) |
 
 ### 3.3 iOS
 
@@ -49,6 +58,18 @@ Pendiente (sin entorno macOS).
 
 - Las pruebas de pantallas de los sprints anteriores se ajustaron: la app
   abre en Inicio, así que primero abren la pestaña Cuentas.
+- Revisión manual en Android, corregido después:
+  - Con montos de 7 dígitos, el texto y el monto del desglose quedaban
+    pegados. Ahora tienen separación.
+  - El cuadro de Compromisos ("Estimación de este mes") sumaba lo pagado y
+    lo omitido sin decirlo, y podía confundirse con lo pendiente de Inicio.
+    Se mantiene el cálculo (D7 del Sprint 3), pero ahora se llama "Lo que
+    vence este mes" y explica que incluye lo pagado y que lo pendiente está
+    en Inicio.
+  - Un vencimiento atrasado decía "Vence el" en su detalle. Ahora dice
+    "Venció el" (o "Se esperaba el" para ingresos).
+- Se mantiene a propósito: los próximos vencimientos de Inicio no muestran
+  los atrasados (están en el desglose del disponible y en Compromisos).
 
 ## 5. Decisiones pendientes
 
@@ -57,6 +78,5 @@ Pendiente (sin entorno macOS).
 
 ## 6. Siguientes pasos
 
-1. Validar en Android cuando lo indiques.
-2. Revisar y fusionar los PR en orden.
-3. Aprobar el plan del Sprint 5 (presupuestos y metas).
+1. Revisar y fusionar los PR en orden.
+2. Aprobar el plan del Sprint 5 (presupuestos y metas).

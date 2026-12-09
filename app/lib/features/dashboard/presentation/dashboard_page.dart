@@ -99,6 +99,7 @@ class _Line extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: style)),
+          const SizedBox(width: 12),
           Text(MoneyFormat.format(value), key: valueKey, style: style),
         ],
       ),

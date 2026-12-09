@@ -161,7 +161,12 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              '${isIncome ? 'Esperado' : 'Vence'} el '
+              '${switch ((isIncome, widget.dueDate.isBefore(today))) {
+                (true, false) => 'Esperado',
+                (true, true) => 'Se esperaba',
+                (false, false) => 'Vence',
+                (false, true) => 'Venció',
+              }} el '
               '${DateText.short(widget.dueDate)} · estimado '
               '${MoneyFormat.format(c.estimatedAmount)}',
               style: textTheme.titleSmall,

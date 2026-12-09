@@ -131,6 +131,7 @@ void main() {
 
       expect(find.text('Atrasados'), findsOneWidget);
       await tap(tester, find.byKey(const Key('occurrence-rent-2026-12-05')));
+      expect(find.textContaining('Venció el 5 dic 2026'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('field-amount')), '310000');
       await tap(tester, find.byKey(const Key('confirm-payment')));
 
