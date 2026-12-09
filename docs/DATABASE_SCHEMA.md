@@ -28,7 +28,7 @@ Borrador. Cada tabla se define y aprueba en el sprint que la usa.
 
 | Entidad | Sprint previsto | Notas |
 | --- | --- | --- |
-| `accounts` | 1 | nombre, tipo, saldo inicial, activa |
+| `accounts` | 1 | `name`, `type` (`checking`, `demand`, `savings`, `cash`, `other`), `currency` (`CLP`), `initial_balance` INTEGER, `status` (`active`, `inactive`) + columnas de sincronización. Sin columna de saldo actual: se calcula |
 | `categories` | 2 | lista base + propias del usuario; grupo y tipo (ingreso/gasto) |
 | `movements` | 2 | ingreso o gasto confirmado; cuenta, categoría, monto, fecha, origen |
 | `transfers` | 2 | une dos movimientos (salida y entrada) creados en una sola transacción |

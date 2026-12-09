@@ -21,21 +21,24 @@ registrarme ni tener internet.
 
 ## Cuentas
 
-**US-03 Crear cuenta (P1, RF-003).** Quiero crear una cuenta con nombre, tipo y
-saldo inicial para reflejar dónde tengo mi dinero.
-- CA1: Tipos: efectivo, cuenta corriente, cuenta vista, ahorro, cuenta digital,
-  personalizada.
-- CA2: El saldo inicial acepta solo pesos enteros; puede ser 0 o negativo.
-- CA3: El nombre es obligatorio y no se repite entre cuentas activas.
+**US-03 Crear cuenta (P1, RF-003).** Quiero crear una cuenta con nombre, tipo,
+moneda, saldo inicial y estado para reflejar dónde tengo mi dinero.
+- CA1: Tipos: cuenta corriente, cuenta vista, cuenta de ahorro, efectivo, otra.
+  Tarjetas de crédito fuera del MVP.
+- CA2: Moneda CLP por defecto (única disponible en el MVP 1).
+- CA3: El saldo inicial acepta pesos enteros positivos, cero o negativos.
+- CA4: El nombre es obligatorio y no se repite entre cuentas activas.
+- Detalle y criterios definitivos en `sprints/sprint-01/PLAN.md`.
 
 **US-04 Editar y desactivar cuenta (P1, RF-003).**
-- CA1: Puedo cambiar nombre y tipo.
-- CA2: Una cuenta desactivada no aparece para nuevos movimientos y conserva su
-  historial.
+- CA1: Puedo cambiar nombre, tipo, saldo inicial y estado.
+- CA2: Una cuenta desactivada conserva sus datos, no participa en el total ni
+  se ofrece para operaciones nuevas, y se puede reactivar.
 
 **US-05 Ver saldos (P1, RF-003, RN-004).**
-- CA1: Cada cuenta muestra su saldo actual según RN-004.
-- CA2: Se muestra el total de cuentas activas.
+- CA1: Cada cuenta muestra su saldo actual, calculado (no guardado). Sin
+  movimientos, es igual al saldo inicial.
+- CA2: El total suma solo las cuentas activas.
 
 **US-06 Transferir entre cuentas propias (P1, RN-007).**
 - CA1: Baja la cuenta origen y sube la destino por el mismo monto.
