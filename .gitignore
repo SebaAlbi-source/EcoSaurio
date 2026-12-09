@@ -1,0 +1,30 @@
+# Secretos: nunca se versionan
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+**/GoogleService-Info.plist
+**/google-services.json
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.fvm/flutter_sdk
+
+# Sistemas operativos
+.DS_Store
+Thumbs.db
+
+# Bases de datos locales de prueba
+*.db
+*.db-journal

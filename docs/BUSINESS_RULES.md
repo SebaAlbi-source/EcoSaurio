@@ -1,0 +1,72 @@
+# ECOSAURIO — Reglas de Negocio
+
+**Código:** ECO-DOC-003  
+**Versión:** 0.2  
+**Estado:** Borrador; requiere casos de prueba y aprobación antes de implementar.
+
+## RN-001 — Moneda
+
+La moneda inicial será CLP (peso chileno). La presentación utilizará formato local, por ejemplo `$1.250.000`.
+
+Los importes deben almacenarse y calcularse con representación decimal exacta o unidades monetarias enteras apropiadas. No utilizar `float` o `double` para cálculos financieros sin una estrategia explícita de precisión.
+
+## RN-002 — Ingresos recibidos y esperados
+
+Un ingreso esperado no es un ingreso recibido. Solo los ingresos confirmados deben incrementar el saldo real de una cuenta.
+
+## RN-003 — Gastos pagados y compromisos
+
+Un compromiso pendiente no es un gasto pagado. Solo una transacción confirmada reduce el saldo real de la cuenta.
+
+Los compromisos pendientes pueden descontarse en el indicador de dinero disponible estimado, pero deben mostrarse separadamente.
+
+## RN-004 — Saldo de cuenta
+
+Regla conceptual:
+
+`Saldo actual = saldo inicial + ingresos recibidos - gastos pagados + transferencias recibidas - transferencias enviadas`
+
+Los ajustes manuales de saldo, si se incorporan, deberán tener trazabilidad y una regla explícita.
+
+## RN-005 — Dinero disponible estimado
+
+La decisión de producto es mostrar el dinero que queda después de considerar ingresos, gastos realizados y compromisos pendientes.
+
+Regla conceptual para un período:
+
+`Disponible estimado = saldo disponible de partida + ingresos recibidos del período - gastos pagados del período - compromisos pendientes del período`
+
+Esta fórmula requiere cuidado para no restar nuevamente compromisos que ya fueron pagados y para definir cómo se tratan gastos vencidos, ingresos variables, saldos de varias cuentas y compromisos sin cuenta asignada.
+
+No implementar el cálculo definitivo hasta documentar y probar esos casos.
+
+## RN-006 — Gastos fijos y variables
+
+Los gastos fijos son compromisos relativamente estables, por ejemplo arriendo o suscripciones. Los variables fluctúan, por ejemplo alimentación y transporte. El usuario podrá ajustar la clasificación.
+
+## RN-007 — Transferencias propias
+
+Una transferencia entre cuentas propias no es ingreso ni gasto consolidado. Debe registrarse como una operación vinculada con dos lados: salida de la cuenta origen y entrada a la cuenta destino.
+
+## RN-008 — Recurrencias
+
+La recurrencia define un compromiso esperado. La ocurrencia pagada debe tener una transacción efectiva asociada. No duplicar el gasto si el usuario registró el pago antes de confirmar el recordatorio.
+
+## RN-009 — Duplicados
+
+El sistema deberá revisar coincidencias entre movimientos manuales y detectados automáticamente. La coincidencia no debe depender exclusivamente del monto: considerar fecha, cuenta, descripción/comercio y origen, con posibilidad de revisión del usuario.
+
+## RN-010 — Períodos
+
+Los reportes mensuales y anuales deben utilizar límites de período consistentes y documentados. La zona horaria y el tratamiento de fechas deberán definirse en arquitectura.
+
+## Casos que requieren definición
+
+- ¿Cómo se distribuye un gasto pagado parcialmente?
+- ¿Cómo se registra un compromiso cuyo monto cambia cada mes?
+- ¿Qué ocurre cuando un compromiso se paga tarde?
+- ¿Cómo se tratan ingresos variables?
+- ¿Cómo se representa dinero reservado para una meta?
+- ¿Cómo se resuelven operaciones offline simultáneas en dos dispositivos?
+- ¿Cómo se tratan reembolsos y devoluciones?
+- ¿Cómo se registran ajustes de saldo?

@@ -1,0 +1,118 @@
+# ECOSAURIO — Historias de usuario del MVP 1
+
+**Código:** ECO-DOC-010 · **Versión:** 0.1 · **Estado:** Borrador. Cada
+historia se refina y aprueba en la planificación de su sprint.
+
+Formato: *Como usuario, quiero… para…* + criterios de aceptación (CA).
+Prioridad: P1 imprescindible para el MVP 1, P2 deseable.
+
+## Bienvenida y perfil local
+
+**US-01 Bienvenida (P1, RF-002).** Como usuario nuevo, quiero ver una
+bienvenida con Eco y Saurio para entender qué hace cada uno.
+- CA1: Eco y Saurio aparecen en pixel art, recortados de sus hojas oficiales.
+- CA2: Cada uno se presenta con su rol en una frase.
+- CA3: Un botón lleva al siguiente paso; la bienvenida no vuelve a mostrarse.
+
+**US-02 Empezar sin cuenta (P1, RF-001).** Como usuario, quiero usar la app sin
+registrarme ni tener internet.
+- CA1: No se pide correo ni contraseña.
+- CA2: Con el teléfono en modo avión, todo el flujo funciona.
+
+## Cuentas
+
+**US-03 Crear cuenta (P1, RF-003).** Quiero crear una cuenta con nombre, tipo y
+saldo inicial para reflejar dónde tengo mi dinero.
+- CA1: Tipos: efectivo, cuenta corriente, cuenta vista, ahorro, cuenta digital,
+  personalizada.
+- CA2: El saldo inicial acepta solo pesos enteros; puede ser 0 o negativo.
+- CA3: El nombre es obligatorio y no se repite entre cuentas activas.
+
+**US-04 Editar y desactivar cuenta (P1, RF-003).**
+- CA1: Puedo cambiar nombre y tipo.
+- CA2: Una cuenta desactivada no aparece para nuevos movimientos y conserva su
+  historial.
+
+**US-05 Ver saldos (P1, RF-003, RN-004).**
+- CA1: Cada cuenta muestra su saldo actual según RN-004.
+- CA2: Se muestra el total de cuentas activas.
+
+**US-06 Transferir entre cuentas propias (P1, RN-007).**
+- CA1: Baja la cuenta origen y sube la destino por el mismo monto.
+- CA2: No cuenta como ingreso ni gasto en estadísticas.
+- CA3: Si falla a mitad, no queda ningún lado guardado.
+
+## Movimientos
+
+**US-07 Registrar ingreso (P1, RF-004).** CA: monto, fecha, categoría, cuenta,
+descripción opcional; actualiza el saldo; origen `manual`.
+
+**US-08 Registrar gasto (P1, RF-005).** CA: igual que US-07; valida monto > 0.
+
+**US-09 Historial, búsqueda y filtros (P1, RF-005).** CA: por fecha, categoría y
+cuenta; más recientes primero.
+
+**US-10 Editar y eliminar movimiento (P1).** CA: el saldo se recalcula; queda
+registro en el historial de cambios.
+
+**US-11 Categorías (P1).** CA: lista base del PRD; el usuario agrega las suyas.
+
+## Onboarding financiero y compromisos
+
+**US-12 Registrar ingresos habituales con Eco (P1, RF-002).** CA: nombre, monto,
+frecuencia, fecha estimada, cuenta; se guardan como ingresos **esperados**.
+
+**US-13 Registrar gastos habituales con Eco (P1, RF-002).** CA: preguntas por
+grupo del PRD §4; se pueden omitir y completar después; quedan como
+**compromisos**, nunca como gastos pagados.
+
+**US-14 Resumen inicial (P1, RF-002).** CA: ingresos esperados, compromisos
+mensuales y próximos vencimientos, marcados como estimaciones.
+
+**US-15 Compromisos recurrentes (P1, RF-006, RN-008).** CA: crear, editar,
+pausar, finalizar; frecuencias del RF-006.
+
+**US-16 Confirmar pago de un compromiso (P1, RF-006).** CA: crea el gasto y lo
+enlaza; si ya existía el gasto, se asocia sin duplicar.
+
+## Dashboard
+
+**US-17 Resumen del mes (P1, RF-007).** CA: ingresos recibidos, gastos pagados,
+compromisos pendientes por separado; cambio de período.
+
+**US-18 Dinero disponible estimado (P1, RN-005).** Bloqueada hasta aprobar la
+fórmula en `BUSINESS_RULES.md`.
+
+**US-19 Gastos por categoría (P1, RF-008).** CA: gráfico simple con explicación
+en texto; solo transacciones confirmadas.
+
+## Presupuestos y metas
+
+**US-20 Presupuesto por categoría (P1, RF-009).** CA: ejemplo del RF-009
+($200.000 − $150.000 = $50.000 restantes).
+
+**US-21 Meta de ahorro (P1, RF-010).** CA: crear, editar, aportar, completar;
+los aportes entre cuentas propias no son gasto.
+
+## Eco y Saurio
+
+**US-22 Eco acompaña el registro (P2, RF-011).** CA: mensajes por reglas, sin IA.
+
+**US-23 Saurio explica el mes (P2, RF-012).** CA: identifica la categoría de
+mayor gasto y compara con el mes anterior; distingue datos de estimaciones.
+
+**US-24 Animaciones y expresiones (P2).** CA: solo cuadros de las hojas
+oficiales.
+
+## Privacidad y ajustes
+
+**US-25 Exportar mis datos (P1, Ley 21.719).** CA: un archivo con todos mis
+datos; formato a definir (CSV y/o JSON).
+
+**US-26 Borrar todos mis datos (P1, Ley 21.719).** CA: confirmación doble; borra
+base y clave; la app vuelve a la bienvenida.
+
+**US-27 Aviso si falta la clave de la base (P1, ADR 0004).** CA: mensaje claro y
+opciones; nunca borrar en silencio.
+
+**US-28 Política de privacidad en la app (P1).**

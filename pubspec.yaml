@@ -1,0 +1,21 @@
+# Workspace raíz de Ecosaurio. Agrupa la app y los paquetes para resolver
+# dependencias una sola vez y compartir la configuración de hooks nativos.
+name: ecosaurio_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+
+workspace:
+  - app
+  - packages/finance_core
+
+dev_dependencies:
+  lints: ^6.0.0
+
+# SQLite con cifrado: SQLite3 Multiple Ciphers (sqlite3mc), configurado en
+# modo compatible con SQLCipher. Ver docs/adr/0004-cifrado-base-local.md.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
