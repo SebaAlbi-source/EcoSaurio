@@ -142,6 +142,33 @@ abstract final class CommitmentAgenda {
     );
   }
 
+  /// Suma estimada de los vencimientos del tipo [kind] en el mes de
+  /// [anyDay] que siguen sin resolver (pendientes o atrasados) a la fecha
+  /// [today]. Lo pagado u omitido no cuenta.
+  static Money unresolvedInMonth(
+    Iterable<Commitment> commitments,
+    Iterable<Resolution> resolutions,
+    LocalDate anyDay,
+    LocalDate today,
+    CommitmentKind kind,
+    Currency currency,
+  ) => Money.sum(
+    between(
+          commitments.where((c) => c.kind == kind),
+          resolutions,
+          anyDay.firstOfMonth,
+          anyDay.lastOfMonth,
+          today,
+        )
+        .where(
+          (o) =>
+              o.status == OccurrenceStatus.pending ||
+              o.status == OccurrenceStatus.overdue,
+        )
+        .map((o) => o.commitment.estimatedAmount),
+    currency,
+  );
+
   /// Movimientos que se pueden asociar a un vencimiento (D6): confirmados,
   /// del mismo tipo, sin enlace, a [maxDays] días o menos. Los de la misma
   /// categoría primero, luego los más cercanos a la fecha.

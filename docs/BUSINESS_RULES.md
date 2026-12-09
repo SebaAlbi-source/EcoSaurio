@@ -1,7 +1,7 @@
 # ECOSAURIO — Reglas de Negocio
 
 **Código:** ECO-DOC-003  
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** Borrador; requiere casos de prueba y aprobación antes de implementar.
 
 ## RN-001 — Moneda
@@ -76,6 +76,35 @@ Regla conceptual para un período:
 Esta fórmula requiere cuidado para no restar nuevamente compromisos que ya fueron pagados y para definir cómo se tratan gastos vencidos, ingresos variables, saldos de varias cuentas y compromisos sin cuenta asignada.
 
 No implementar el cálculo definitivo hasta documentar y probar esos casos.
+
+**Fórmula aprobada el 2026-12-09 (Sprint 4, `AvailableMoney` en
+`finance_core`).** Para el mes en curso, con la fecha de hoy:
+
+```
+Disponible estimado =
+    saldo actual de las cuentas activas (RN-004)                        A
+  + ingresos esperados pendientes desde hoy hasta fin de mes            B
+  − compromisos de gasto atrasados y pendientes hasta fin de mes        C
+```
+
+- A ya contiene todo lo real (saldo inicial, ingresos recibidos, gastos
+  pagados y transferencias). Los movimientos del mes no se vuelven a sumar
+  ni restar, así nada se descuenta dos veces.
+- B y C usan el monto estimado de cada vencimiento sin resolver. Un
+  vencimiento pagado u omitido no cuenta; si se pagó, su monto real ya está
+  en A.
+- Los ingresos esperados atrasados (debían llegar y no llegaron) no cuentan
+  en B.
+- Compromisos o ingresos sin cuenta prevista cuentan igual. Cuentas
+  desactivadas, compromisos pausados o finalizados y vencimientos omitidos
+  no cuentan.
+- Un resultado negativo se muestra tal cual, con un texto neutro.
+- Se calcula solo para el mes en curso (D4) y siempre se muestra como
+  estimación, con su desglose A, B y C.
+- Riesgo conocido: un gasto anotado a mano y no asociado a su compromiso se
+  descuenta en A y en C. La pantalla sugiere asociarlo cuando hay un
+  candidato (D6 del Sprint 3).
+- "Dinero para gustos" no forma parte de esta regla (Sprint 6, con Saurio).
 
 ## RN-006 — Gastos fijos y variables
 

@@ -1,8 +1,8 @@
 # Sprint 4 — Dashboard y dinero disponible estimado
 
-**Versión:** 0.1 · **Fecha:** 2026-12-09
-**Estado:** Propuesto. Requiere aprobación del propietario, incluida la
-fórmula de dinero disponible (regla 14 de CLAUDE.md, RN-005).
+**Versión:** 1.0 · **Fecha:** 2026-12-09
+**Estado:** Aprobado por el propietario el 2026-12-09, tal cual, con la
+fórmula de dinero disponible (RN-005) y las decisiones D1 a D7.
 
 ## 1. Objetivo
 
@@ -21,7 +21,7 @@ presupuestos y metas (Sprint 5), reportes anuales y comparación entre
 períodos (RF-008 completo, después del MVP 1 salvo que se apruebe),
 notificaciones, tarjetas y cuotas.
 
-## 3. Fórmula propuesta de dinero disponible (RN-005)
+## 3. Fórmula de dinero disponible (RN-005, aprobada)
 
 Para el **mes en curso**, con fecha de hoy:
 
@@ -127,7 +127,7 @@ movimientos, compromisos y vencimientos resueltos.
 
 ## 10. Decisiones
 
-| # | Pregunta | Propuesta |
+| # | Pregunta | Opción aprobada |
 | --- | --- | --- |
 | D1 | ¿Dónde va el dashboard? | Nueva pestaña Inicio, primera; la app abre ahí |
 | D2 | ¿Se suman los ingresos esperados que aún no llegan? | Sí, los que vencen desde hoy a fin de mes, mostrados aparte en el desglose |
