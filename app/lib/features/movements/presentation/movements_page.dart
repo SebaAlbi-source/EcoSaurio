@@ -35,6 +35,8 @@ class MovementsPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        // Cada pestaña tiene su botón: etiqueta propia para las transiciones.
+        heroTag: 'fab-movements',
         key: const Key('add-movement'),
         onPressed: () => _chooseKind(context),
         icon: const Icon(Icons.add),

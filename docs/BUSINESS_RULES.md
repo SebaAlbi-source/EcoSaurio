@@ -1,7 +1,7 @@
 # ECOSAURIO — Reglas de Negocio
 
 **Código:** ECO-DOC-003  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** Borrador; requiere casos de prueba y aprobación antes de implementar.
 
 ## RN-001 — Moneda
@@ -14,11 +14,28 @@ Los importes deben almacenarse y calcularse con representación decimal exacta o
 
 Un ingreso esperado no es un ingreso recibido. Solo los ingresos confirmados deben incrementar el saldo real de una cuenta.
 
+Decisiones del 2026-12-09 (Sprint 3, implementadas en `finance_core/commitments`):
+
+- El sueldo se registra **líquido**, lo que llega a la cuenta (D1).
+- Un ingreso esperado usa el mismo modelo que un compromiso, con tipo
+  `income`. No suma a saldos ni a totales de ingresos hasta que se confirma
+  que llegó, lo que crea un ingreso con origen `recurrence`.
+
 ## RN-003 — Gastos pagados y compromisos
 
 Un compromiso pendiente no es un gasto pagado. Solo una transacción confirmada reduce el saldo real de la cuenta.
 
 Los compromisos pendientes pueden descontarse en el indicador de dinero disponible estimado, pero deben mostrarse separadamente.
+
+Decisiones del 2026-12-09 (Sprint 3):
+
+- Un compromiso tiene nombre (1 a 40), categoría del tipo correcto, monto
+  estimado entero > 0, frecuencia, primer vencimiento y cuenta prevista
+  opcional (activa). Estados: activo, pausado y finalizado.
+- Ni crear, ni editar, ni pausar un compromiso cambia saldos o totales.
+- El resumen del mes suma lo que **vence en el mes calendario actual**, sin
+  prorratear frecuencias (D7), y se muestra como estimación. No es dinero
+  disponible (RN-005 sigue pendiente).
 
 ## RN-004 — Saldo de cuenta
 
@@ -80,6 +97,29 @@ Decisiones del 2026-12-09 (Sprint 2):
 
 La recurrencia define un compromiso esperado. La ocurrencia pagada debe tener una transacción efectiva asociada. No duplicar el gasto si el usuario registró el pago antes de confirmar el recordatorio.
 
+Decisiones del 2026-12-09 (Sprint 3, implementadas en `Schedule` y
+`CommitmentAgenda`):
+
+- Frecuencias: única vez, semanal, quincenal (cada 2 semanas), mensual,
+  bimestral, trimestral, semestral, anual y personalizada = cada N días,
+  semanas o meses, con N de 1 a 99 (D4).
+- Los vencimientos se calculan desde el primer vencimiento; no se guardan por
+  adelantado. Solo se guarda lo que el usuario resuelve: pagado u omitido.
+- Fin de mes: un vencimiento del 31 cae el último día de los meses cortos y
+  vuelve al 31 cuando el mes lo tiene (D5). Lo mismo para el 29 de febrero
+  en años no bisiestos.
+- Estados de un vencimiento: pendiente (hoy o futuro), atrasado (pasado sin
+  resolver), pagado u omitido. Los atrasados quedan visibles hasta pagarse u
+  omitirse (D3). Al reanudar un compromiso pausado, lo anterior a la
+  reanudación no aparece como atrasado.
+- Un pago por vencimiento; el monto real puede ser distinto del estimado (D2).
+  Confirmar crea el movimiento y lo enlaza en una sola transacción.
+- Asociar enlaza un movimiento existente sin crear otro. Candidatos: del
+  mismo tipo, confirmados, sin enlace y a 7 días o menos del vencimiento,
+  primero los de la misma categoría. Sin enlace automático (D6).
+- Un movimiento se enlaza a un solo vencimiento. Si se elimina, el
+  vencimiento vuelve a pendiente o atrasado.
+
 ## RN-009 — Duplicados
 
 El sistema deberá revisar coincidencias entre movimientos manuales y detectados automáticamente. La coincidencia no debe depender exclusivamente del monto: considerar fecha, cuenta, descripción/comercio y origen, con posibilidad de revisión del usuario.
@@ -90,9 +130,12 @@ Los reportes mensuales y anuales deben utilizar límites de período consistente
 
 ## Casos que requieren definición
 
-- ¿Cómo se distribuye un gasto pagado parcialmente?
-- ¿Cómo se registra un compromiso cuyo monto cambia cada mes?
-- ¿Qué ocurre cuando un compromiso se paga tarde?
+- ¿Cómo se distribuye un gasto pagado parcialmente? (Sprint 3: no hay pagos
+  parciales en el MVP; un pago por vencimiento con monto libre.)
+- ¿Cómo se registra un compromiso cuyo monto cambia cada mes? (Sprint 3: el
+  monto es una estimación; cada pago guarda su monto real.)
+- ¿Qué ocurre cuando un compromiso se paga tarde? (Sprint 3: queda atrasado
+  hasta pagarse u omitirse; el pago usa la fecha real.)
 - ¿Cómo se tratan ingresos variables?
 - ¿Cómo se representa dinero reservado para una meta?
 - ¿Cómo se resuelven operaciones offline simultáneas en dos dispositivos?

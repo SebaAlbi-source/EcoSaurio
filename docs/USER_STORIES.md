@@ -81,6 +81,9 @@ pausar, finalizar; frecuencias del RF-006.
 **US-16 Confirmar pago de un compromiso (P1, RF-006).** CA: crea el gasto y lo
 enlaza; si ya existía el gasto, se asocia sin duplicar.
 
+Criterios detallados de US-12 a US-16 y decisiones D1 a D7:
+[sprints/sprint-03/PLAN.md](sprints/sprint-03/PLAN.md).
+
 ## Dashboard
 
 **US-17 Resumen del mes (P1, RF-007).** CA: ingresos recibidos, gastos pagados,

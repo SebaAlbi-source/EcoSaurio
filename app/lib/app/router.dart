@@ -7,16 +7,20 @@ import '../features/accounts/presentation/account_detail_page.dart';
 import '../features/accounts/presentation/account_form_page.dart';
 import '../features/accounts/presentation/accounts_page.dart';
 import '../features/categories/presentation/categories_page.dart';
+import '../features/commitments/presentation/commitment_form_page.dart';
+import '../features/commitments/presentation/commitments_page.dart';
+import '../features/commitments/presentation/payment_page.dart';
 import '../features/movements/presentation/movement_form_page.dart';
 import '../features/movements/presentation/movements_page.dart';
 import '../features/movements/presentation/transfer_form_page.dart';
+import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/welcome/presentation/welcome_page.dart';
 import 'startup.dart';
 
 /// Rutas de la app. Empieza en la bienvenida solo si no se ha visto.
 ///
-/// Después de la bienvenida hay dos secciones con navegación inferior:
-/// Cuentas y Movimientos.
+/// La bienvenida lleva al onboarding con Eco (que se puede saltar). Luego hay
+/// tres secciones con navegación inferior: Cuentas, Movimientos y Compromisos.
 final routerProvider = Provider<GoRouter>((ref) {
   final startup = ref.watch(startupProvider).requireValue;
   final router = GoRouter(
@@ -25,6 +29,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomePage(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingPage(fromWelcome: true),
+        routes: [
+          GoRoute(
+            path: 'steps',
+            builder: (context, state) =>
+                const OnboardingPage(fromWelcome: false),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
@@ -95,6 +110,37 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/commitments',
+                builder: (context, state) => const CommitmentsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'new/:kind',
+                    builder: (context, state) => CommitmentFormPage(
+                      kind: state.pathParameters['kind'] == 'income'
+                          ? CommitmentKind.income
+                          : CommitmentKind.expense,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id/edit',
+                    builder: (context, state) => CommitmentFormPage(
+                      commitmentId: state.pathParameters['id'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id/pay/:due',
+                    builder: (context, state) => PaymentPage(
+                      commitmentId: state.pathParameters['id']!,
+                      dueDate: LocalDate.parse(state.pathParameters['due']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -125,6 +171,11 @@ class _HomeShell extends StatelessWidget {
           key: Key('nav-movements'),
           icon: Icon(Icons.receipt_long_outlined),
           label: 'Movimientos',
+        ),
+        NavigationDestination(
+          key: Key('nav-commitments'),
+          icon: Icon(Icons.event_repeat_outlined),
+          label: 'Compromisos',
         ),
       ],
     ),
