@@ -154,6 +154,9 @@ proyecto.
 
 ¡Toda idea puede convertirse en una nueva aventura jurásica!
 
+> Al enviar un aporte (código, diseño o texto), aceptas que se incorpore al
+> proyecto bajo los mismos términos de la [licencia](LICENSE).
+
 ## 🛠️ Para desarrolladores
 
 Stack: Flutter, Drift (SQLite cifrado), Riverpod, go_router y el paquete de
@@ -213,6 +216,15 @@ y pruebas del dominio y de la app.
 Empieza por [docs/README.md](docs/README.md) y la hoja de ruta en
 [docs/ROADMAP.md](docs/ROADMAP.md). Las reglas permanentes del proyecto están en
 [CLAUDE.md](CLAUDE.md).
+
+## 📜 Licencia
+
+Copyright © 2026 SebaAlbi. **Todos los derechos reservados.**
+
+El código es público para que cualquiera pueda conocer el proyecto, pero no es
+de código abierto: no está permitido copiarlo, modificarlo, redistribuirlo ni
+usarlo sin permiso. Esto incluye a Eco, a Saurio y la marca EcoSaurio. Detalles
+en [LICENSE](LICENSE).
 
 ---
 
