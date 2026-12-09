@@ -55,7 +55,7 @@ Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
 | --- | --- |
 | Dominio y app (25 + 37) en Windows | Aprobada |
 | `integration_test/accounts_flow_test.dart` | Aprobada |
-| `integration_test/encryption_test.dart` | 3 de 4 aprobadas. Falló "si falta la clave, no se crea una nueva" por un error de la prueba: no escribía nada, Drift no llegaba a crear el archivo y por eso se generaba una clave nueva (comportamiento correcto). Prueba corregida; **pendiente de volver a ejecutar** |
+| `integration_test/encryption_test.dart` | Aprobada (4 de 4) tras corregir la prueba "si falta la clave, no se crea una nueva": no escribía nada, Drift no llegaba a crear el archivo y por eso se generaba una clave nueva (comportamiento correcto). Primera ejecución: 3 de 4 |
 | Revisión manual, puntos 2 a 11 | Aprobada |
 | Revisión manual, punto 1 (nitidez del pixel art) | Requiere tu validación: los contornos se ven algo suaves y con un leve halo |
 | Revisión manual, punto 12 (respaldo de Google) | Requiere tu validación en un teléfono real con cuenta de Google. `allowBackup="false"` confirmado en el manifiesto |
