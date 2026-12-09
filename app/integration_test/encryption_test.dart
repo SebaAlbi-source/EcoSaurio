@@ -90,9 +90,14 @@ void main() {
   testWidgets('si falta la clave, no se crea una nueva sobre la base', (
     _,
   ) async {
+    // Drift crea el archivo con la primera consulta: se escribe algo para
+    // que la base exista de verdad antes de borrar la clave.
     final container = ProviderContainer();
-    await container.read(appDatabaseProvider.future);
+    final db = await container.read(appDatabaseProvider.future);
+    await db.putMetadata('x', '1');
     container.dispose();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect((await databaseFile()).existsSync(), isTrue);
     await const FlutterSecureStorage().delete(
       key: DatabaseKeyStore.keyName,
       iOptions: DatabaseKeyStore.storageOptions.iOptions,

@@ -25,6 +25,11 @@ jobs:
       - name: Originales de personajes intactos
         run: cd assets && sha256sum -c ORIGINALS.sha256
 
+      - name: Cuadros de la app recortados de las hojas oficiales
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tool/sprites/extract_frames.py --check
+
       - name: Límites de arquitectura
         run: ./tool/check_boundaries.sh
 

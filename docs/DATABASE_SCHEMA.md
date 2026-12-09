@@ -1,6 +1,6 @@
 # ECOSAURIO — Esquema de datos
 
-**Código:** ECO-DOC-009 · **Versión:** 0.1
+**Código:** ECO-DOC-009 · **Versión:** 0.2
 
 ## 1. Convenciones
 
@@ -16,11 +16,19 @@
   `status` (`confirmed`, `candidate`).
 - Cada cambio de esquema sube `schemaVersion` y trae una migración con prueba.
 
-## 2. Tablas actuales (schemaVersion 1)
+## 2. Tablas actuales (schemaVersion 2)
 
 | Tabla | Columnas | Uso |
 | --- | --- | --- |
-| `app_metadata` | `key TEXT PK`, `value TEXT` | Datos técnicos de la app. Sin datos financieros |
+| `app_metadata` | `key TEXT PK`, `value TEXT` | Datos técnicos de la app, como `welcome_seen`. Sin datos financieros |
+| `accounts` | `id TEXT PK` (UUID v7), `name TEXT`, `type TEXT` (`checking`, `demand`, `savings`, `cash`, `other`), `currency TEXT` (`CLP`), `initial_balance INTEGER` (puede ser negativo), `status TEXT` (`active`, `inactive`), `created_at`, `updated_at`, `version INTEGER` (parte en 1, sube en cada edición), `deleted_at` (nulo; sin uso en el Sprint 1) | Cuentas del usuario (Sprint 1). Sin columna de saldo actual: se calcula en `finance_core` |
+
+### Historial de versiones
+
+| Versión | Sprint | Cambio | Prueba |
+| --- | --- | --- | --- |
+| 1 | 0 | `app_metadata` | `encrypted_database_test.dart` |
+| 2 | 1 | crea `accounts` | `migration_test.dart`: abre una base v1 cifrada con registros, migra a v2, conserva los datos y sigue cifrada |
 
 ## 3. Entidades previstas para el MVP 1
 
@@ -28,7 +36,7 @@ Borrador. Cada tabla se define y aprueba en el sprint que la usa.
 
 | Entidad | Sprint previsto | Notas |
 | --- | --- | --- |
-| `accounts` | 1 | `name`, `type` (`checking`, `demand`, `savings`, `cash`, `other`), `currency` (`CLP`), `initial_balance` INTEGER, `status` (`active`, `inactive`) + columnas de sincronización. Sin columna de saldo actual: se calcula |
+| `accounts` | 1 | Implementada; ver sección 2 |
 | `categories` | 2 | lista base + propias del usuario; grupo y tipo (ingreso/gasto) |
 | `movements` | 2 | ingreso o gasto confirmado; cuenta, categoría, monto, fecha, origen |
 | `transfers` | 2 | une dos movimientos (salida y entrada) creados en una sola transacción |
