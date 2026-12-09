@@ -1,8 +1,7 @@
 # Sprint 1 — Bienvenida y cuentas
 
-**Versión:** 2.0 (definitiva para aprobación) · **Fecha:** 2026-12-08
-**Estado:** Alcance y orden aprobados con ajustes el 2026-12-08. **Inicio
-pendiente de aprobación.**
+**Versión:** 2.1 · **Fecha:** 2026-12-08
+**Estado:** Aprobado por el propietario el 2026-12-08. En ejecución.
 
 ## 1. Objetivo
 
@@ -25,11 +24,11 @@ aprobación.
 
 | Campo | Regla |
 | --- | --- |
-| Nombre | Obligatorio, 1 a 40 caracteres sin espacios al inicio ni al final. No se repite entre cuentas activas (sin distinguir mayúsculas) |
+| Nombre | Obligatorio, 1 a 40 caracteres. Se guardan sin espacios exteriores. No se repite entre cuentas activas: la comparación ignora mayúsculas y minúsculas y los espacios exteriores (`" Ahorro "` = `"ahorro"`) |
 | Tipo | Cuenta corriente, cuenta vista, cuenta de ahorro, efectivo u otra |
 | Moneda | CLP por defecto. Es la única moneda disponible en este sprint; el campo se muestra y se guarda |
 | Saldo inicial | Pesos enteros. Puede ser positivo, cero o negativo |
-| Estado | Activa o desactivada. Una cuenta nueva nace activa |
+| Estado | Activa o desactivada. Una cuenta nueva **siempre** nace activa: el formulario de creación no muestra el estado. Activar y desactivar se hace solo al editar una cuenta existente |
 
 ### Saldos
 
@@ -40,7 +39,8 @@ aprobación.
   saldo inicial ni el historial.
 - El **total** suma solo los saldos actuales de las cuentas activas.
 - Una cuenta desactivada conserva todos sus datos, no participa en el total y
-  no se ofrece para operaciones nuevas. Se puede reactivar.
+  no se ofrece para operaciones nuevas. Se puede reactivar, salvo que exista
+  otra cuenta activa con el mismo nombre (misma regla de comparación).
 - Cambiar el saldo inicial de una cuenta cambia su saldo actual y el total.
 
 ### Bienvenida
@@ -50,6 +50,9 @@ aprobación.
 
 ### Personajes
 
+- Eco se presenta como el encargado de registrar y organizar ingresos y
+  gastos. Saurio, como el encargado de analizar los gastos y encontrar
+  oportunidades de ahorro.
 - Solo se usan cuadros recortados de las hojas oficiales de Eco y Saurio, sin
   redibujar ni cambiar colores, proporciones ni contornos.
 - **Antes de integrarlos**, los recortes se presentan al propietario para su
@@ -62,7 +65,9 @@ aprobación.
 - CA1.1: Al abrir la app por primera vez se muestra la bienvenida.
 - CA1.2: Eco y Saurio aparecen en pixel art con cuadros aprobados de sus hojas
   oficiales.
-- CA1.3: Cada uno se presenta con su rol en una frase.
+- CA1.3: Eco se presenta como el encargado de registrar y organizar ingresos y
+  gastos; Saurio, como el encargado de analizar los gastos y encontrar
+  oportunidades de ahorro.
 - CA1.4: El botón "Comenzar" lleva a la lista de cuentas y guarda la bandera.
 - CA1.5: Al volver a abrir la app, la bienvenida no aparece.
 
@@ -71,19 +76,24 @@ aprobación.
 - CA2.2: Todo el sprint funciona en modo avión.
 
 **US-03 Crear cuenta**
-- CA3.1: El formulario pide nombre, tipo, moneda (CLP preseleccionado), saldo
-  inicial y estado (activa por defecto).
+- CA3.1: El formulario de creación pide nombre, tipo, moneda (CLP
+  preseleccionado) y saldo inicial. No muestra el estado: toda cuenta nueva
+  queda activa.
 - CA3.2: Los tipos disponibles son exactamente los cinco de la sección 3.
 - CA3.3: El saldo inicial acepta enteros positivos, cero y negativos; rechaza
   decimales y texto con un mensaje claro.
 - CA3.4: Un nombre vacío o repetido entre cuentas activas se rechaza con un
-  mensaje claro.
+  mensaje claro, ignorando mayúsculas, minúsculas y espacios exteriores.
 
 **US-04 Editar y desactivar cuenta**
 - CA4.1: Se pueden editar nombre, tipo, saldo inicial y estado.
 - CA4.2: Al desactivar, la cuenta sale del total y se muestra en una sección
   "Desactivadas" con todos sus datos.
 - CA4.3: Una cuenta desactivada se puede reactivar y vuelve al total.
+- CA4.5: No se puede reactivar una cuenta si existe otra cuenta activa con el
+  mismo nombre (ignorando mayúsculas, minúsculas y espacios exteriores); se
+  muestra un mensaje claro.
+- CA4.6: Activar y desactivar solo está disponible al editar una cuenta.
 - CA4.4: Editar el saldo inicial actualiza el saldo actual y el total.
 
 **US-05 Ver saldos**
@@ -126,13 +136,28 @@ aprobación.
 | Total solo de cuentas activas | Unitaria | CI |
 | Cuentas desactivadas excluidas del total; reactivación las incluye | Unitaria | CI |
 | Modificar el saldo inicial cambia el saldo actual y el total | Unitaria | CI |
-| Nombre repetido entre activas rechazado; permitido si la otra está desactivada | Unitaria | CI |
+| Nombre repetido entre activas rechazado (mayúsculas y espacios exteriores incluidos); permitido si la otra está desactivada | Unitaria | CI |
+| Una cuenta desactivada no se reactiva si existe otra activa con el mismo nombre (`"Ahorro"` vs `" ahorro "`) | Unitaria | CI |
+| Toda cuenta creada queda activa; el formulario de creación no ofrece estado | Unitaria y widget | CI |
 | **Migración 1 → 2 sobre base cifrada con registros existentes** en `app_metadata`: los datos sobreviven, la tabla nueva existe, la base sigue cifrada | Persistencia | CI |
 | Repositorio de cuentas contra SQLite cifrada real: crear, editar, desactivar, reactivar, listar | Persistencia | CI |
 | Bandera de bienvenida: se guarda y se lee tras reabrir la base | Persistencia | CI |
 | Bienvenida, lista de cuentas y formulario (incluidos mensajes de error) | Widget | CI |
 | Flujo: bienvenida → crear → editar → desactivar → reactivar | Integración | Android, PC del propietario |
 | Cifrado (`encryption_test.dart`) | Integración | Android, PC del propietario |
+
+### Cómo se reportan las pruebas
+
+El informe del sprint separa los resultados en tres grupos:
+
+| Grupo | Quién ejecuta | Estados posibles |
+| --- | --- | --- |
+| CI (GitHub Actions, Linux) | Automático en cada PR | Aprobada · Fallida |
+| Android local | El propietario, con `VALIDATION.md` | Pendiente de tu validación · Aprobada por ti · Fallida |
+| iOS | Pendiente de entorno macOS | Pendiente (sin entorno) |
+
+Una prueba local no se marca aprobada hasta recibir el resultado del
+propietario.
 
 iOS: la implementación es multiplataforma, pero la validación en simulador o
 dispositivo iOS queda pendiente hasta contar con macOS y Xcode.
