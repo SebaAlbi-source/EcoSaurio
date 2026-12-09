@@ -51,7 +51,7 @@ con una nueva entrada versionada (`.v2`).
   datos) es la forma oficial de respaldar y de llevarse los datos. Es un zip
   sin contraseña con JSON, CSV y LEEME; se avisa antes de crearlo y el
   archivo temporal se borra después de compartir
-  ([ADR 0008](adr/0008-exportacion-de-datos.md)). La importación queda para
+  ([ADR 0009](adr/0009-exportacion-de-datos.md)). La importación queda para
   más adelante.
 
 ## 4. Ley 21.719 (Chile)

@@ -23,11 +23,11 @@ plan). Eco y Saurio pasan al Sprint 7 (D1). Sin cambios en la base.
   `DatabaseKeyStore.delete`.
 - App: `ecosaurio_app.dart` (clave faltante y carga durante el borrado),
   `router.dart`, `core/app_info.dart`.
-- Dependencias: `share_plus` y `archive` ([ADR 0008](../../adr/0008-exportacion-de-datos.md)).
+- Dependencias: `share_plus` y `archive` ([ADR 0009](../../adr/0009-exportacion-de-datos.md)).
 - Pruebas: `app/test/features/settings/`, `app/test/core/app_info_test.dart`,
   `integration_test/app_flow_test.dart`.
 - Documentación: PLAN, VALIDATION, este informe, PRIVACY_POLICY,
-  SECURITY_PRIVACY, ADR 0008, BUSINESS_RULES (texto de RN-011),
+  SECURITY_PRIVACY, ADR 0009, BUSINESS_RULES (texto de RN-011),
   USER_STORIES, BACKLOG.
 
 ## 3. Pruebas
