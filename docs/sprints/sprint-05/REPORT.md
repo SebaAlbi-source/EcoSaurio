@@ -44,8 +44,16 @@ notificaciones, presupuestos de ingresos, metas compartidas e intereses.
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
 
-Pendiente: se ejecuta cuando el propietario lo indique. La parte nueva de
-`app_flow_test.dart` aún no se ha ejecutado en un dispositivo.
+Ejecutadas el 2026-12-09 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, solo por terminal y adb.
+
+| Prueba | Estado |
+| --- | --- |
+| Dominio y app (126 + 121) en Windows | Aprobada (commit `fe29b0a`; después solo cambiaron el tema y `app_flow_test`, y la app volvió a pasar completa en local y en CI) |
+| `integration_test/encryption_test.dart` (4) | Aprobada |
+| `integration_test/app_flow_test.dart` | Aprobada 3 veces seguidas en `f9fb77f`, después de los ajustes de la sección 4 |
+| Actualización sobre datos del Sprint 4 (v4 → v5) | Aprobada: abre en Inicio, datos iguales, tarjetas nuevas vacías |
+| Revisión manual, 14 puntos | 13 aprobados, incluido el modo avión. El punto 4 (noviembre conserva su límite) no se puede probar a mano en el primer mes de uso, porque un presupuesto nuevo parte en el mes en curso; lo cubre la prueba de pantalla CA20.3 |
 
 ### 3.3 iOS
 
@@ -57,6 +65,20 @@ Pendiente (sin entorno macOS).
   su propia categoría ya figuraba como ocupada. Ahora se conserva.
 - Con montos largos, las filas de presupuestos y metas se desbordaban. Ahora
   usan dos líneas.
+- Revisión en Android, corregido después:
+  - Los botones de texto y con borde usaban turquesa como color de letra y se
+    leían con poco contraste sobre el fondo claro (por ejemplo "Ver todo",
+    "Retirar"). Ahora el tema les da texto oscuro; el turquesa queda como
+    fondo de la acción principal y como borde.
+  - "Eliminar meta" y "Eliminar presupuesto" ahora se ven en rojo.
+  - `app_flow_test` dependía del dispositivo: el teclado en pantalla tapaba
+    botones del onboarding, `pageBack()` no reconocía el botón Atrás de la
+    app y la vuelta a Inicio no consideraba el historial de la pestaña. Ahora
+    cierra el teclado y espera, usa el Atrás del sistema y vuelve solo
+    mientras haya una pantalla encima de Inicio.
+- Anotado, sin cambio: retirar de una meta no ofrece mover dinero de vuelta
+  (D4 solo lo contempla al aportar), y tocar la pestaña activa no vuelve a
+  su raíz (cada pestaña guarda su historial).
 
 ## 5. Decisiones pendientes
 
