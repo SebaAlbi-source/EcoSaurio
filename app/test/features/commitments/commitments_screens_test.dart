@@ -175,6 +175,10 @@ void main() {
     expect(find.byKey(const Key('occurrence-rent-2026-12-05')), findsNothing);
     expect(await movements(tester), hasLength(1));
 
+    // El historial muestra a qué compromiso quedó enlazado.
+    await goTo(tester, 'nav-movements');
+    expect(find.textContaining('Compromiso: Arriendo'), findsOneWidget);
+
     await disposeEcosaurio(tester, db);
   });
 
@@ -211,6 +215,24 @@ void main() {
     await tap(tester, find.byKey(const Key('commitment-rent')));
     await tap(tester, find.byKey(const Key('resume-commitment')));
     expect(find.byKey(const Key('occurrence-rent-2026-12-20')), findsOneWidget);
+
+    await disposeEcosaurio(tester, db);
+  });
+
+  testWidgets('finalizar pide confirmación', (tester) async {
+    await onDb(tester, () => seedRent(firstDue: '2026-12-20'));
+    await pump(tester);
+    await goTo(tester, 'nav-commitments');
+
+    await tap(tester, find.byKey(const Key('commitment-rent')));
+    await tap(tester, find.byKey(const Key('end-commitment')));
+    await tap(tester, find.text('Cancelar'));
+    expect(find.text('Estado: Activo'), findsOneWidget);
+
+    await tap(tester, find.byKey(const Key('end-commitment')));
+    await tap(tester, find.byKey(const Key('confirm-end')));
+    expect(find.byKey(const Key('occurrence-rent-2026-12-20')), findsNothing);
+    expect(find.textContaining('Finalizado'), findsOneWidget);
 
     await disposeEcosaurio(tester, db);
   });

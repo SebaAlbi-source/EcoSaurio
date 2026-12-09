@@ -134,6 +134,34 @@ class _CommitmentFormPageState extends ConsumerState<CommitmentFormPage> {
     }
   }
 
+  /// Finalizar no se deshace desde la lista de vencimientos: se pide
+  /// confirmación. Pausar no la pide porque se reanuda con un toque.
+  Future<void> _confirmEnd() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('¿Finalizar ${_original!.name}?'),
+        content: const Text(
+          'Dejará de generar vencimientos. Lo que ya pagaste se conserva.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            key: const Key('confirm-end'),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Finalizar'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await _status(ref.read(commitmentsServiceProvider).end);
+    }
+  }
+
   Future<void> _status(
     Future<CommitmentCommandResult> Function(String id) action,
   ) async => _handle(await action(widget.commitmentId!));
@@ -329,7 +357,7 @@ class _CommitmentFormPageState extends ConsumerState<CommitmentFormPage> {
                         if (_original!.status != CommitmentStatus.ended)
                           OutlinedButton(
                             key: const Key('end-commitment'),
-                            onPressed: () => _status(service.end),
+                            onPressed: _confirmEnd,
                             child: const Text('Finalizar'),
                           ),
                       ],

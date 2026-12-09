@@ -40,7 +40,7 @@ notificaciones, mensajes de Eco fuera del onboarding, presupuestos y metas.
 | Prueba | Estado |
 | --- | --- |
 | Dominio: 81 pruebas (21 nuevas: calendario por frecuencia, día 31 y 29 de febrero, personalizada, estados, atrasados, pausa y reanudación, resumen del mes, candidatos, reglas) | Aprobada en local; CI en el PR |
-| App: 85 pruebas (23 nuevas: migración v3→v4 cifrada, servicio y repositorio sobre base cifrada, confirmar atómico, asociar sin duplicar, un movimiento por vencimiento, eliminar el movimiento reabre el vencimiento, 7 de pantallas de compromisos y 4 del onboarding) | Aprobada en local; CI en el PR |
+| App: 86 pruebas (24 nuevas: migración v3→v4 cifrada, servicio y repositorio sobre base cifrada, confirmar atómico, asociar sin duplicar, un movimiento por vencimiento, eliminar el movimiento reabre el vencimiento, 8 de pantallas de compromisos y 4 del onboarding) | Aprobada en local; CI en el PR |
 | Formato, análisis, límites, codegen, originales, cuadros | Aprobada en local; CI en el PR |
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
@@ -70,14 +70,17 @@ Pendiente (sin entorno macOS).
 
 ## 5. Decisiones pendientes
 
-Observaciones de la revisión manual (ninguna bloquea):
+Observaciones de la revisión manual y qué se hizo:
 
-- "Pausar" y "Finalizar" se aplican sin pedir confirmación.
-- En Movimientos, un gasto asociado a un compromiso no muestra el vínculo
-  (el creado con "Confirmar pago" sí lleva el nombre en la descripción).
+- "Finalizar" se aplicaba sin confirmación. **Corregido:** ahora pide
+  confirmación. "Pausar" no la pide porque se deshace con "Reanudar".
+- En Movimientos, un gasto asociado no mostraba el vínculo. **Corregido:**
+  todo movimiento enlazado muestra "Compromiso: <nombre>".
 - Los ingresos esperados sin confirmar se acumulan en "Atrasados", uno por
-  vencimiento, si la app no se usa por meses.
-- Al confirmar un vencimiento futuro se propone la fecha de hoy.
+  vencimiento, si la app no se usa por meses. Se mantiene: es la decisión D3.
+  Si molesta, se puede proponer agruparlos en un sprint futuro.
+- Al confirmar un vencimiento futuro se propone la fecha de hoy. Se mantiene:
+  un movimiento no puede tener fecha futura (D1 del Sprint 2).
 
 Otras:
 

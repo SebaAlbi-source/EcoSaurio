@@ -21,7 +21,7 @@ cd packages/finance_core; dart test; cd ../..
 cd app; flutter test
 ```
 
-Esperado: `All tests passed!` (81 del dominio, 85 de la app).
+Esperado: `All tests passed!` (81 del dominio, 86 de la app).
 
 ## 3. Pruebas en el dispositivo
 
@@ -60,11 +60,11 @@ Con la app recién instalada (sin datos):
 | 8 | Compromiso mensual con primer vencimiento el 31 de enero | En la lista aparece el 28 o 29 de febrero, luego el 31 de marzo |
 | 9 | Vencimiento pasado | Aparece en "Atrasados" (CA16.5) |
 | 10 | Confirmar pago de $52.000 de un compromiso de $50.000 | Se crea un gasto de $52.000; el saldo baja $52.000; el vencimiento desaparece (CA16.1) |
-| 11 | Asociar un gasto que ya anotaste | No se crea otro gasto; el saldo no cambia dos veces (CA16.2) |
+| 11 | Asociar un gasto que ya anotaste | No se crea otro gasto; el saldo no cambia dos veces; en Movimientos muestra "Compromiso: <nombre>" (CA16.2) |
 | 12 | Eliminar el gasto asociado en Movimientos | El vencimiento vuelve a aparecer como pendiente o atrasado (CA16.4) |
 | 13 | Omitir un vencimiento | Desaparece sin crear movimientos |
 | 14 | Pausar y reanudar un compromiso | Pausado no muestra vencimientos; al reanudar vuelven, sin atrasados del tiempo en pausa (CA15.2) |
-| 15 | Finalizar un compromiso | Deja de generar vencimientos; sigue en la lista como finalizado |
+| 15 | Finalizar un compromiso | Pide confirmación; deja de generar vencimientos; sigue en la lista como finalizado |
 | 16 | Modo avión | Todo funciona igual |
 
 ## iOS

@@ -73,3 +73,16 @@ final commitmentsViewProvider = Provider<AsyncValue<CommitmentsView>>((ref) {
     ),
   );
 });
+
+/// Nombre del compromiso al que quedó enlazado cada movimiento, por id del
+/// movimiento. Sirve para mostrar el vínculo en el historial.
+final linkedCommitmentNamesProvider = Provider<Map<String, String>>((ref) {
+  final commitments = ref.watch(commitmentsStreamProvider).value ?? const [];
+  final resolutions = ref.watch(resolutionsStreamProvider).value ?? const [];
+  final names = {for (final c in commitments) c.id: c.name};
+  return {
+    for (final r in resolutions)
+      if (r.movementId != null && names[r.commitmentId] != null)
+        r.movementId!: names[r.commitmentId]!,
+  };
+});
