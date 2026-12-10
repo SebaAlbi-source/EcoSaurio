@@ -136,3 +136,22 @@ class FakeAccessibilityFeatures implements AccessibilityFeatures {
   @override
   bool get deterministicCursor => false;
 }
+
+/// Abre Movimientos › Pagos pendientes (desde el Sprint 7 ya no es pestaña
+/// propia).
+Future<void> openPayments(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('nav-movements')));
+  await settle(tester);
+  await tester.tap(find.byKey(const Key('tab-payments')));
+  await settle(tester);
+}
+
+/// Abre la pestaña Metas y ahorro, en Metas o en Presupuestos.
+Future<void> openSavings(WidgetTester tester, {bool budgets = false}) async {
+  await tester.tap(find.byKey(const Key('nav-savings')));
+  await settle(tester);
+  if (budgets) {
+    await tester.tap(find.byKey(const Key('tab-budgets')));
+    await settle(tester);
+  }
+}

@@ -10,6 +10,8 @@ import '../../movements/presentation/date_field.dart';
 import '../application/goals_providers.dart';
 import '../application/goals_service.dart';
 import 'goal_labels.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Crear o editar una meta de ahorro.
 class GoalFormPage extends ConsumerStatefulWidget {
@@ -54,7 +56,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
     }
     setState(() {
       _name.text = g.name;
-      _amount.text = g.targetAmount.minorUnits.toString();
+      _amount.text = MoneyInputFormatter.format(g.targetAmount.minorUnits);
       _hasDate = g.targetDate != null;
       if (g.targetDate != null) _date = g.targetDate!;
       _accountId = g.accountId;
@@ -106,97 +108,116 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
     final today = ref.watch(todayProvider)();
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Editar meta' : 'Nueva meta')),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        key: const Key('form-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+      body: Column(
+        children: [
+          EcoFormHeader(
+            situation: _isEditing
+                ? CompanionSituation.edit
+                : CompanionSituation.goalNew,
+          ),
+          Expanded(
+            child: !_loaded
+                ? const Center(child: CircularProgressIndicator())
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _error!,
+                              key: const Key('form-error'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        TextFormField(
+                          key: const Key('field-name'),
+                          controller: _name,
+                          decoration: const InputDecoration(
+                            labelText: 'Nombre',
+                          ),
+                          maxLength: GoalRules.maxNameLength,
+                          textCapitalization: TextCapitalization.sentences,
+                          validator: (v) => (v ?? '').trim().isEmpty
+                              ? GoalLabels.violation(
+                                  GoalRuleViolation.emptyName,
+                                )
+                              : null,
                         ),
-                      ),
+                        TextFormField(
+                          key: const Key('field-target'),
+                          controller: _amount,
+                          decoration: const InputDecoration(
+                            labelText: 'Monto objetivo',
+                            prefixText: r'$ ',
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [MoneyInputFormatter()],
+                          validator: (v) {
+                            final value = MoneyInput.parseClp(v ?? '');
+                            return value == null || value <= 0
+                                ? GoalLabels.violation(
+                                    GoalRuleViolation.nonPositiveAmount,
+                                  )
+                                : null;
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        SwitchListTile(
+                          key: const Key('field-has-date'),
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Con fecha deseada'),
+                          value: _hasDate,
+                          onChanged: (v) => setState(() => _hasDate = v),
+                        ),
+                        if (_hasDate)
+                          DateField(
+                            key: const Key('field-target-date'),
+                            label: 'Fecha deseada',
+                            value: _date,
+                            today: today,
+                            allowFuture: true,
+                            notBefore: today,
+                            onChanged: (d) => setState(() => _date = d),
+                          ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String?>(
+                          key: const Key('field-account'),
+                          initialValue: _accountId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Cuenta donde ahorras (opcional)',
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Sin cuenta'),
+                            ),
+                            for (final a in accounts)
+                              if (a.isActive || a.id == _accountId)
+                                DropdownMenuItem(
+                                  value: a.id,
+                                  child: Text(a.name),
+                                ),
+                          ],
+                          onChanged: (id) => setState(() => _accountId = id),
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('save-goal'),
+                          onPressed: _saving ? null : _submit,
+                          child: const Text('Guardar'),
+                        ),
+                      ],
                     ),
-                  TextFormField(
-                    key: const Key('field-name'),
-                    controller: _name,
-                    decoration: const InputDecoration(labelText: 'Nombre'),
-                    maxLength: GoalRules.maxNameLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (v) => (v ?? '').trim().isEmpty
-                        ? GoalLabels.violation(GoalRuleViolation.emptyName)
-                        : null,
                   ),
-                  TextFormField(
-                    key: const Key('field-target'),
-                    controller: _amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Monto objetivo',
-                      prefixText: r'$ ',
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      final value = MoneyInput.parseClp(v ?? '');
-                      return value == null || value <= 0
-                          ? GoalLabels.violation(
-                              GoalRuleViolation.nonPositiveAmount,
-                            )
-                          : null;
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    key: const Key('field-has-date'),
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Con fecha deseada'),
-                    value: _hasDate,
-                    onChanged: (v) => setState(() => _hasDate = v),
-                  ),
-                  if (_hasDate)
-                    DateField(
-                      key: const Key('field-target-date'),
-                      label: 'Fecha deseada',
-                      value: _date,
-                      today: today,
-                      allowFuture: true,
-                      notBefore: today,
-                      onChanged: (d) => setState(() => _date = d),
-                    ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String?>(
-                    key: const Key('field-account'),
-                    initialValue: _accountId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Cuenta donde ahorras (opcional)',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Sin cuenta'),
-                      ),
-                      for (final a in accounts)
-                        if (a.isActive || a.id == _accountId)
-                          DropdownMenuItem(value: a.id, child: Text(a.name)),
-                    ],
-                    onChanged: (id) => setState(() => _accountId = id),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-goal'),
-                    onPressed: _saving ? null : _submit,
-                    child: const Text('Guardar'),
-                  ),
-                ],
-              ),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

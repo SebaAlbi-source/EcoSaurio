@@ -23,17 +23,6 @@ class MovementsPage extends ConsumerWidget {
     final view = ref.watch(movementsViewProvider);
     final filter = ref.watch(movementFilterProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Movimientos'),
-        actions: [
-          IconButton(
-            key: const Key('open-categories'),
-            tooltip: 'Categorías',
-            icon: const Icon(Icons.label_outline),
-            onPressed: () => context.push('/movements/categories'),
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         // Cada pestaña tiene su botón: etiqueta propia para las transiciones.
         heroTag: 'fab-movements',

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../movements/presentation/movement_labels.dart';
 import '../application/categories_providers.dart';
 import '../application/categories_service.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Categorías de ingreso y gasto (US-11). Las base no cambian; las propias se
 /// crean, renombran y archivan.
@@ -142,6 +144,12 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          EcoFormHeader(
+            situation: widget.existing == null
+                ? CompanionSituation.categoryNew
+                : CompanionSituation.edit,
+            compact: true,
+          ),
           TextField(
             key: const Key('field-category-name'),
             controller: _name,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/companions/character_pose.dart';
 import '../../../core/widgets/sprite_animation.dart';
 import '../application/welcome_providers.dart';
 
@@ -34,7 +35,7 @@ class WelcomePage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   SpriteAnimation(
-                    frames: MascotFrames.ecoCoins,
+                    frames: CharacterPose.ecoCoins.frames,
                     semanticLabel: 'Eco',
                     animate: animate,
                   ),
@@ -46,7 +47,7 @@ class WelcomePage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 32),
                   SpriteAnimation(
-                    frames: MascotFrames.saurioCalculator,
+                    frames: CharacterPose.saurioCalculator.frames,
                     semanticLabel: 'Saurio',
                     animate: animate,
                   ),

@@ -128,7 +128,7 @@ void main() {
     await onDb(tester, seedCommitments);
     await pump(tester);
 
-    await tap(tester, find.byKey(const Key('nav-commitments')));
+    await openPayments(tester);
     await tap(tester, find.byKey(const Key('occurrence-rent-2026-12-05')));
     await tester.enterText(find.byKey(const Key('field-amount')), '310000');
     await tap(tester, find.byKey(const Key('confirm-payment')));
@@ -162,7 +162,7 @@ void main() {
     expect(text(tester, 'available-total'), r'-$200.000');
     expect(
       text(tester, 'available-short'),
-      r'Te faltarían $200.000 para cubrir los compromisos del mes.',
+      r'Te faltarían $200.000 para cubrir los pagos pendientes del mes.',
     );
 
     await disposeEcosaurio(tester, db);

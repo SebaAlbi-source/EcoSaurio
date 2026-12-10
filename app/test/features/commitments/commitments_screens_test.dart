@@ -76,7 +76,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
 
     expect(find.text(CommitmentsPage.emptyMessage), findsOneWidget);
     expect(text(tester, 'estimate-commitments'), r'$0');
@@ -89,7 +89,7 @@ void main() {
     'US-15, CA13.2: crear un compromiso lo muestra y no cambia el saldo',
     (tester) async {
       await pump(tester);
-      await goTo(tester, 'nav-commitments');
+      await openPayments(tester);
       await tap(tester, find.byKey(const Key('add-commitment')));
       await tap(tester, find.byKey(const Key('add-commitment-expense')));
 
@@ -111,7 +111,7 @@ void main() {
 
   testWidgets('crear valida nombre, monto y categoría', (tester) async {
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
     await tap(tester, find.byKey(const Key('add-commitment')));
     await tap(tester, find.byKey(const Key('add-commitment-income')));
     await tap(tester, find.byKey(const Key('save-commitment')));
@@ -127,7 +127,7 @@ void main() {
     (tester) async {
       await onDb(tester, seedRent);
       await pump(tester);
-      await goTo(tester, 'nav-commitments');
+      await openPayments(tester);
 
       expect(find.text('Atrasados'), findsOneWidget);
       await tap(tester, find.byKey(const Key('occurrence-rent-2026-12-05')));
@@ -167,7 +167,7 @@ void main() {
       ),
     );
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
     await tap(tester, find.byKey(const Key('occurrence-rent-2026-12-05')));
 
     expect(find.byKey(const Key('candidate-m1')), findsOneWidget);
@@ -176,9 +176,9 @@ void main() {
     expect(find.byKey(const Key('occurrence-rent-2026-12-05')), findsNothing);
     expect(await movements(tester), hasLength(1));
 
-    // El historial muestra a qué compromiso quedó enlazado.
-    await goTo(tester, 'nav-movements');
-    expect(find.textContaining('Compromiso: Arriendo'), findsOneWidget);
+    // El historial muestra a qué pago pendiente quedó enlazado.
+    await goTo(tester, 'tab-registered');
+    expect(find.textContaining('Pago pendiente: Arriendo'), findsOneWidget);
 
     await disposeEcosaurio(tester, db);
   });
@@ -188,7 +188,7 @@ void main() {
   ) async {
     await onDb(tester, seedRent);
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
     await tap(tester, find.byKey(const Key('occurrence-rent-2026-12-05')));
 
     expect(find.byKey(const Key('no-candidates')), findsOneWidget);
@@ -205,7 +205,7 @@ void main() {
   ) async {
     await onDb(tester, () => seedRent(firstDue: '2026-12-20'));
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
     expect(find.byKey(const Key('occurrence-rent-2026-12-20')), findsOneWidget);
 
     await tap(tester, find.byKey(const Key('commitment-rent')));
@@ -223,7 +223,7 @@ void main() {
   testWidgets('finalizar pide confirmación', (tester) async {
     await onDb(tester, () => seedRent(firstDue: '2026-12-20'));
     await pump(tester);
-    await goTo(tester, 'nav-commitments');
+    await openPayments(tester);
 
     await tap(tester, find.byKey(const Key('commitment-rent')));
     await tap(tester, find.byKey(const Key('end-commitment')));

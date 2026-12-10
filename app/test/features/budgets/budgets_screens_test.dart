@@ -183,10 +183,7 @@ void main() {
     await pump(tester);
     await openBudgets(tester);
     expect(text(tester, 'budget-used-b1'), r'$0 de $200.000 · 0 %');
-    expect(
-      text(tester, 'budget-pending-b1'),
-      r'y $80.000 por pagar en compromisos',
-    );
+    expect(text(tester, 'budget-pending-b1'), r'y $80.000 en pagos pendientes');
     await disposeEcosaurio(tester, db);
   });
 

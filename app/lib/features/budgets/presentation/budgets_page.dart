@@ -22,11 +22,10 @@ class BudgetsPage extends ConsumerWidget {
     final notifier = ref.read(selectedMonthProvider.notifier);
     final isCurrent = ref.watch(dashboardViewProvider).value?.isCurrentMonth;
     return Scaffold(
-      appBar: AppBar(title: const Text('Presupuestos')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-budgets',
         key: const Key('add-budget'),
-        onPressed: () => context.push('/home/budgets/new'),
+        onPressed: () => context.push('/savings/budgets/new'),
         icon: const Icon(Icons.add),
         label: const Text('Nuevo'),
       ),
@@ -75,7 +74,7 @@ class BudgetsPage extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   'Cuenta solo lo que ya gastaste (movimientos confirmados). '
-                  'Los compromisos sin pagar se muestran aparte.',
+                  'Los pagos pendientes se muestran aparte.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

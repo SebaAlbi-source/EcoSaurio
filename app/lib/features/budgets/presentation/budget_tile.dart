@@ -34,7 +34,7 @@ class BudgetTile extends StatelessWidget {
         : 'Te quedan ${MoneyFormat.format(s.remaining)}';
     return InkWell(
       key: Key('budget-${s.budget.id}'),
-      onTap: () => context.push('/home/budgets/${s.budget.id}/edit'),
+      onTap: () => context.push('/savings/budgets/${s.budget.id}/edit'),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: dense ? 6 : 10),
         child: Column(
@@ -93,8 +93,8 @@ class BudgetTile extends StatelessWidget {
             ),
             if (s.pendingCommitments.isPositive && !dense)
               Text(
-                'y ${MoneyFormat.format(s.pendingCommitments)} por pagar en '
-                'compromisos',
+                'y ${MoneyFormat.format(s.pendingCommitments)} en pagos '
+                'pendientes',
                 key: Key('budget-pending-${s.budget.id}'),
                 style: textTheme.bodySmall,
               ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/money_format.dart';
+import '../../../core/companions/character_pose.dart';
 import '../../../core/widgets/sprite_animation.dart';
 import '../../budgets/application/budgets_providers.dart';
 import '../../budgets/presentation/budget_tile.dart';
@@ -158,7 +159,7 @@ class _AvailableCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Te faltarían ${MoneyFormat.format(total.abs())} para '
-                  'cubrir los compromisos del mes.',
+                  'cubrir los pagos pendientes del mes.',
                   key: const Key('available-short'),
                 ),
               ),
@@ -174,7 +175,7 @@ class _AvailableCard extends StatelessWidget {
               const Key('available-income'),
             ),
             _Line(
-              '− Compromisos por pagar (con atrasados)',
+              '− Pagos pendientes (con atrasados)',
               available.pendingCommitments,
               const Key('available-commitments'),
             ),
@@ -217,7 +218,7 @@ class _HintTile extends StatelessWidget {
         'veces.',
       ),
       onTap: () => context.push(
-        '/commitments/${o.commitment.id}/pay/${o.dueDate.toIso()}',
+        '/movements/payments/${o.commitment.id}/pay/${o.dueDate.toIso()}',
       ),
     );
   }
@@ -265,12 +266,12 @@ class _SummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _Line(
-              'Compromisos sin pagar (estimado)',
+              'Pagos pendientes sin pagar (estimado)',
               view.pendingCommitments,
               const Key('summary-pending'),
             ),
             Text(
-              'Fijos son los gastos asociados a un compromiso. Las '
+              'Fijos son los gastos asociados a un pago pendiente. Las '
               'transferencias entre tus cuentas no cuentan.',
               style: textTheme.bodySmall,
             ),
@@ -310,8 +311,8 @@ class _UpcomingCard extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton(
             key: const Key('open-commitments'),
-            onPressed: () => context.go('/commitments'),
-            child: const Text('Ver compromisos'),
+            onPressed: () => context.go('/movements?tab=payments'),
+            child: const Text('Ver pagos pendientes'),
           ),
         ),
       ],
@@ -351,7 +352,7 @@ class _CategoriesCard extends StatelessWidget {
             Row(
               children: [
                 SpriteAnimation(
-                  frames: MascotFrames.saurioCalculator,
+                  frames: CharacterPose.saurioCalculator.frames,
                   semanticLabel: 'Saurio',
                   height: 56,
                   animate: animate,
@@ -453,7 +454,7 @@ class _SectionCard extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton(
             key: openKey,
-            onPressed: () => context.push(route),
+            onPressed: () => context.go(route),
             child: const Text('Ver todo'),
           ),
         ),
@@ -473,7 +474,7 @@ class _BudgetsCard extends ConsumerWidget {
     return _SectionCard(
       title: 'Presupuestos',
       openKey: const Key('open-budgets'),
-      route: '/home/budgets',
+      route: '/savings?tab=budgets',
       children: [
         if (statuses.isEmpty)
           const Padding(
@@ -501,7 +502,7 @@ class _GoalsCard extends ConsumerWidget {
     return _SectionCard(
       title: 'Metas de ahorro',
       openKey: const Key('open-goals'),
-      route: '/home/goals',
+      route: '/savings',
       children: [
         if (active.isEmpty)
           const Padding(

@@ -6,8 +6,8 @@ abstract final class MovementLabels {
     MovementRuleViolation.nonPositiveAmount =>
       'El monto debe ser mayor que cero.',
     MovementRuleViolation.futureDate =>
-      'La fecha no puede ser futura. Los pagos futuros se registran como '
-          'compromisos.',
+      'La fecha no puede ser futura. Los pagos futuros se registran en '
+          'Pagos pendientes.',
     MovementRuleViolation.inactiveAccount =>
       'La cuenta está desactivada. Reactívala para registrar o editar sus '
           'movimientos.',

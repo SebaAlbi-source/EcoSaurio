@@ -42,7 +42,7 @@ Future<bool> confirmEraseIntent(BuildContext context) => confirmDialog(
   context,
   title: '¿Borrar todos tus datos?',
   body:
-      'Se borrarán de este teléfono tus cuentas, movimientos, compromisos, '
+      'Se borrarán de este teléfono tus cuentas, movimientos, pagos pendientes, '
       'presupuestos y metas, junto con la clave que los protege. No se puede '
       'deshacer.',
   action: 'Continuar',

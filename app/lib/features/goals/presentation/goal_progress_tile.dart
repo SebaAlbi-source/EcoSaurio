@@ -26,7 +26,7 @@ class GoalProgressTile extends StatelessWidget {
     final hint = suggestion(p);
     return InkWell(
       key: Key('goal-${p.goal.id}'),
-      onTap: () => context.push('/home/goals/${p.goal.id}'),
+      onTap: () => context.push('/savings/goals/${p.goal.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Column(

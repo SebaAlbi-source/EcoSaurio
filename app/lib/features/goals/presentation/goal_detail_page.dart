@@ -68,7 +68,7 @@ class GoalDetailPage extends ConsumerWidget {
             key: const Key('edit-goal'),
             tooltip: 'Editar',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => context.push('/home/goals/$goalId/edit'),
+            onPressed: () => context.push('/savings/goals/$goalId/edit'),
           ),
         ],
       ),
@@ -125,13 +125,13 @@ class GoalDetailPage extends ConsumerWidget {
                   FilledButton(
                     key: const Key('goal-contribute'),
                     onPressed: () =>
-                        context.push('/home/goals/$goalId/contribute'),
+                        context.push('/savings/goals/$goalId/contribute'),
                     child: const Text('Aportar'),
                   ),
                   OutlinedButton(
                     key: const Key('goal-withdraw'),
                     onPressed: p.saved.isPositive
-                        ? () => context.push('/home/goals/$goalId/withdraw')
+                        ? () => context.push('/savings/goals/$goalId/withdraw')
                         : null,
                     child: const Text('Retirar'),
                   ),

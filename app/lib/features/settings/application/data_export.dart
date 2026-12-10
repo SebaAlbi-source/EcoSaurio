@@ -147,7 +147,7 @@ class DataExport {
     'categories': 'Categorías',
     'transfers': 'Transferencias',
     'movements': 'Movimientos',
-    'commitments': 'Compromisos',
+    'commitments': 'Pagos pendientes',
     'commitment_resolutions': 'Vencimientos resueltos',
     'budgets': 'Presupuestos',
     'budget_limits': 'Límites de presupuestos',
@@ -175,7 +175,7 @@ Este archivo no está protegido con contraseña. Guárdalo en un lugar seguro.
 
 Qué contiene:
 - ecosaurio.json: todos tus datos (cuentas, categorías, movimientos,
-  transferencias, compromisos, presupuestos y metas). Sirve como respaldo y
+  transferencias, pagos pendientes, presupuestos y metas). Sirve como respaldo y
   para llevar tus datos a otra app.
 - movimientos.csv: tus ingresos, gastos y transferencias confirmados, para
   abrir en Excel u otra planilla.

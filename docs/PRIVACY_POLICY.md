@@ -1,10 +1,10 @@
 # Política de privacidad de Ecosaurio
 
-Versión del 9 de diciembre de 2026.
+Versión del 10 de diciembre de 2026.
 
 ## Qué datos guarda
 
-Solo lo que tú registras: cuentas y saldos iniciales, ingresos, gastos y transferencias, compromisos, presupuestos y metas de ahorro. Ecosaurio no te pide nombre, correo, RUT ni claves de tu banco.
+Solo lo que tú registras: cuentas y saldos iniciales, ingresos, gastos y transferencias, pagos pendientes, presupuestos y metas de ahorro. Ecosaurio no te pide nombre, correo, RUT ni claves de tu banco.
 
 ## Dónde quedan
 
