@@ -9,6 +9,8 @@ import '../../accounts/application/accounts_providers.dart';
 import '../../categories/application/categories_providers.dart';
 import '../application/movements_providers.dart';
 import 'movement_tile.dart';
+import '../../../core/companions/character_pose.dart';
+import '../../../core/companions/companion_empty_state.dart';
 
 /// Historial de movimientos con búsqueda y filtros (US-09).
 class MovementsPage extends ConsumerWidget {
@@ -40,13 +42,16 @@ class MovementsPage extends ConsumerWidget {
           children: [
             const _FilterBar(),
             _TotalsRow(totals: data.totals),
-            if (data.entries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  filter.isEmpty ? emptyMessage : noResultsMessage,
-                  textAlign: TextAlign.center,
-                ),
+            if (data.entries.isEmpty && filter.isEmpty)
+              const CompanionEmptyState(
+                key: Key('empty-movements'),
+                pose: CharacterPose.ecoNotebook,
+                text: emptyMessage,
+              )
+            else if (data.entries.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(noResultsMessage, textAlign: TextAlign.center),
               ),
             for (final entry in data.entries) MovementTile(entry: entry),
           ],

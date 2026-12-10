@@ -66,6 +66,7 @@ void main() {
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     // Las tarjetas del final de Inicio se construyen al desplazarse.
+    await revealOnHome(tester, finder);
     final onHome = find.byKey(const Key('dashboard-list')).evaluate();
     if (onHome.isNotEmpty && finder.hitTestable().evaluate().isEmpty) {
       await tester.scrollUntilVisible(
@@ -127,7 +128,8 @@ void main() {
     await onDb(tester, seedBudget);
     await onDb(tester, () => spend(230000, '2026-12-02'));
     await pump(tester);
-    // Inicio también lo muestra.
+    // Inicio también lo muestra, bajo «Ver más».
+    await revealOnHome(tester, find.byKey(const Key('budget-remaining-b1')));
     expect(
       text(tester, 'budget-remaining-b1'),
       r'Superaste el límite por $30.000',

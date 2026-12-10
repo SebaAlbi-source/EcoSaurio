@@ -3,18 +3,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/money_format.dart';
 import '../../../core/companions/character_pose.dart';
 import '../../../core/widgets/sprite_animation.dart';
+import '../../../core/companions/companion_header.dart';
 import '../../budgets/application/budgets_providers.dart';
 import '../../budgets/presentation/budget_tile.dart';
 import '../../goals/application/goals_providers.dart';
+import '../../commitments/presentation/commitments_page.dart';
 import '../../goals/presentation/goal_progress_tile.dart';
 import '../application/dashboard_providers.dart';
+import 'home_alert_labels.dart';
 
-/// Inicio: cómo va el mes (US-17), dinero disponible estimado (US-18) y
-/// gastos por categoría (US-19).
+/// Si «Ver más» de Inicio está abierto. Se recuerda al cambiar de pestaña.
+final dashboardMoreProvider = NotifierProvider<_MoreNotifier, bool>(
+  _MoreNotifier.new,
+);
+
+class _MoreNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+/// Inicio: dinero disponible estimado (US-18), lo que comenta Saurio, los
+/// próximos pagos con «Ya lo pagué» y cómo va el mes (US-17). Categorías
+/// (US-19), presupuestos y metas quedan bajo «Ver más» (Sprint 9, D4).
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
@@ -43,6 +58,7 @@ class DashboardPage extends ConsumerWidget {
     final view = ref.watch(dashboardViewProvider);
     final month = ref.watch(selectedMonthProvider);
     final notifier = ref.read(selectedMonthProvider.notifier);
+    final more = ref.watch(dashboardMoreProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Inicio'),
@@ -59,44 +75,61 @@ class DashboardPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) =>
             const Center(child: Text('No se pudo cargar el resumen.')),
-        data: (data) => ListView(
+        // Columna sin construcción diferida: Inicio es corto y así todo lo
+        // de la pantalla existe para lectores de pantalla y pruebas.
+        data: (data) => SingleChildScrollView(
           key: const Key('dashboard-list'),
           padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  key: const Key('month-prev'),
-                  tooltip: 'Mes anterior',
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: notifier.previous,
-                ),
-                Text(
-                  monthLabel(month),
-                  key: const Key('month-label'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                IconButton(
-                  key: const Key('month-next'),
-                  tooltip: 'Mes siguiente',
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: data.isCurrentMonth ? null : notifier.next,
-                ),
-              ],
-            ),
-            if (data.available case final available?)
-              _AvailableCard(
-                available: available,
-                reserved: ref.watch(goalsViewProvider).value?.reserved,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    key: const Key('month-prev'),
+                    tooltip: 'Mes anterior',
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: notifier.previous,
+                  ),
+                  Text(
+                    monthLabel(month),
+                    key: const Key('month-label'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  IconButton(
+                    key: const Key('month-next'),
+                    tooltip: 'Mes siguiente',
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: data.isCurrentMonth ? null : notifier.next,
+                  ),
+                ],
               ),
-            for (final hint in data.hints) _HintTile(hint: hint),
-            _SummaryCard(view: data),
-            if (data.upcoming.isNotEmpty) _UpcomingCard(view: data),
-            _CategoriesCard(view: data),
-            const _BudgetsCard(),
-            const _GoalsCard(),
-          ],
+              if (data.available case final available?)
+                _AvailableCard(
+                  available: available,
+                  reserved: ref.watch(goalsViewProvider).value?.reserved,
+                ),
+              if (ref.watch(homeAlertProvider) case final alert?)
+                _SaurioCard(alert: alert),
+              for (final hint in data.hints) _HintTile(hint: hint),
+              if (data.payments.isNotEmpty) _PaymentsSection(view: data),
+              _SummaryCard(view: data),
+              Center(
+                child: TextButton.icon(
+                  key: const Key('dashboard-more'),
+                  onPressed: ref.read(dashboardMoreProvider.notifier).toggle,
+                  icon: Icon(more ? Icons.expand_less : Icons.expand_more),
+                  label: Text(more ? 'Ver menos' : 'Ver más'),
+                ),
+              ),
+              if (more) ...[
+                _CategoriesCard(view: data),
+                const _BudgetsCard(),
+                const _GoalsCard(),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -282,42 +315,78 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-class _UpcomingCard extends StatelessWidget {
-  const _UpcomingCard({required this.view});
+/// Hasta tres pagos atrasados o próximos, con «Ya lo pagué» (Sprint 9, D4).
+class _PaymentsSection extends StatelessWidget {
+  const _PaymentsSection({required this.view});
 
   final DashboardView view;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Text(
-            'Próximos vencimientos',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+  Widget build(BuildContext context) => Column(
+    key: const Key('home-payments'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(
+          'Próximos pagos',
+          style: Theme.of(context).textTheme.titleSmall,
         ),
-        for (final o in view.upcoming)
-          ListTile(
-            dense: true,
-            title: Text(o.commitment.name),
-            subtitle: Text(DateText.short(o.dueDate)),
-            trailing: Text(MoneyFormat.format(o.commitment.estimatedAmount)),
-          ),
-        Align(
-          alignment: Alignment.centerRight,
+      ),
+      for (final o in view.payments)
+        PaymentCard(occurrence: o, today: view.today),
+      Align(
+        alignment: Alignment.centerRight,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 8),
           child: TextButton(
             key: const Key('open-commitments'),
             onPressed: () => context.go('/movements?tab=payments'),
             child: const Text('Ver pagos pendientes'),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
+}
+
+/// Un solo comentario de Saurio, el más importante (Sprint 9, D5).
+class _SaurioCard extends StatelessWidget {
+  const _SaurioCard({required this.alert});
+
+  final HomeAlert alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = HomeAlertLabels.action(alert);
+    return Card(
+      key: const Key('saurio-home'),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CompanionHeader(
+            pose: HomeAlertLabels.pose(alert),
+            text: HomeAlertLabels.text(alert),
+          ),
+          if (action case (final label, final route))
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 0, 8, 8),
+                child: TextButton(
+                  key: const Key('saurio-home-action'),
+                  onPressed: () => route.startsWith('/onboarding')
+                      ? context.push(route)
+                      : context.go(route),
+                  child: Text(label),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _CategoriesCard extends StatelessWidget {

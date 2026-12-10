@@ -85,38 +85,32 @@ void main() {
     await tester.tap(find.text('Comenzar'));
     await tester.pumpAndSettle();
 
-    // Sprint 3: onboarding con Eco. Un ingreso y un compromiso; el resto se
-    // omite.
+    // Sprint 9: onboarding en 3 pasos. Ingreso total y Vivienda como gasto
+    // habitual; ambos vencen hoy para que cuenten en el mes.
     Future<void> tapOnboarding(String key) async {
       await hideKeyboard(tester);
       final finder = find.byKey(Key(key));
-      if (finder.evaluate().isEmpty) {
-        // Fuera de la lista: se construye al desplazarse.
-        await tester.scrollUntilVisible(
-          finder,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-      }
       await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
       await tester.tap(finder);
       await tester.pumpAndSettle();
     }
 
-    Future<void> addOnboarding(String name, String amount) async {
-      await tester.enterText(find.byKey(const Key('onboarding-name')), name);
-      await tester.enterText(
-        find.byKey(const Key('onboarding-amount')),
-        amount,
-      );
-      await tapOnboarding('onboarding-add');
-    }
-
+    final today = '${DateTime.now().day}';
     await tapOnboarding('onboarding-start');
-    await addOnboarding('Sueldo', '1.000.000');
+    await tester.enterText(find.byKey(const Key('income-total')), '1.000.000');
+    await tester.enterText(find.byKey(const Key('income-day')), today);
     await tapOnboarding('onboarding-next');
-    await addOnboarding('Arriendo', '300000');
-    await tapOnboarding('onboarding-finish-now');
+    await tapOnboarding('usual-base-ex-housing');
+    await tester.enterText(
+      find.byKey(const Key('usual-amount-base-ex-housing')),
+      '300000',
+    );
+    await tester.enterText(
+      find.byKey(const Key('usual-day-base-ex-housing')),
+      today,
+    );
+    await tapOnboarding('onboarding-next');
     expect(
       tester.widget<Text>(find.byKey(const Key('estimate-commitments'))).data,
       r'$300.000',
@@ -124,7 +118,7 @@ void main() {
     await tapOnboarding('onboarding-done');
 
     // Sprint 4: la app llega a Inicio. Sin cuentas: disponible = sueldo por
-    // llegar − arriendo pendiente.
+    // llegar − vivienda pendiente.
     String keyText(String key) =>
         tester.widget<Text>(find.byKey(Key(key), skipOffstage: false)).data!;
     expect(keyText('available-total'), r'$700.000');
@@ -274,13 +268,13 @@ void main() {
     expect(find.text(r'$1.950.000'), findsOneWidget);
     expect(find.text(r'$150.000'), findsOneWidget);
 
-    // Sprint 3: el onboarding no cambió saldos. Confirmar el arriendo (vence
+    // Sprint 3: el onboarding no cambió saldos. Confirmar la vivienda (vence
     // hoy) crea el gasto y descuenta de la cuenta elegida.
     await tapKey('nav-movements');
     await tapKey('tab-payments');
     expect(text('estimate-income'), r'$1.000.000');
     expect(text('estimate-commitments'), r'$300.000');
-    await tester.tap(find.text('Arriendo').first);
+    await tester.tap(find.text('Vivienda').first);
     await tester.pumpAndSettle();
     await pick('field-account', 'Cuenta corriente');
     await tapKey('confirm-payment');
@@ -289,7 +283,7 @@ void main() {
     expect(find.text(r'$1.650.000'), findsOneWidget);
 
     // Sprint 4: Inicio. Saldo $1.800.000 + sueldo por llegar $1.000.000; el
-    // arriendo ya está pagado. Resumen: $800.000 − $300.000 (fijo).
+    // la vivienda ya está pagado. Resumen: $800.000 − $300.000 (fijo).
     await tapKey('nav-home');
     expect(keyText('available-total'), r'$2.800.000');
     expect(keyText('summary-income'), r'$800.000');

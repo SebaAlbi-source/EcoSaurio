@@ -3,22 +3,24 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/companions/character_pose.dart';
-import '../../../core/widgets/sprite_animation.dart';
+import '../../../core/companions/companion_header.dart';
 import '../application/welcome_providers.dart';
 
-/// Bienvenida (US-01). Se muestra solo la primera vez.
+/// Bienvenida (US-01). Se muestra solo la primera vez. Eco y Saurio se
+/// presentan juntos con los textos nuevos (D4 del Sprint 7, Sprint 9).
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
 
   static const ecoIntro =
-      'Soy Eco. Te ayudo a registrar y organizar tus ingresos y gastos.';
+      '¡Hola! Soy Eco. Voy a ayudarte a ordenar tus lucas y llevar tus '
+      'cuentas al día.';
   static const saurioIntro =
-      'Soy Saurio. Analizo tus gastos y encuentro oportunidades de ahorro.';
+      '¡Y yo soy Saurio! Me encargaré de analizar tus gastos y buscar '
+      'oportunidades para ahorrar. ¡Activando el dinoanálisis!';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final animate = !MediaQuery.of(context).disableAnimations;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -34,28 +36,12 @@ class WelcomePage extends ConsumerWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),
-                  SpriteAnimation(
-                    frames: CharacterPose.ecoCoins.frames,
-                    semanticLabel: 'Eco',
-                    animate: animate,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    ecoIntro,
-                    style: textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  SpriteAnimation(
-                    frames: CharacterPose.saurioCalculator.frames,
-                    semanticLabel: 'Saurio',
-                    animate: animate,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    saurioIntro,
-                    style: textTheme.titleMedium,
-                    textAlign: TextAlign.center,
+                  const CompanionScene(
+                    key: Key('welcome-scene'),
+                    ecoPose: CharacterPose.ecoWave,
+                    saurioPose: CharacterPose.saurioCalculator,
+                    ecoText: ecoIntro,
+                    saurioText: saurioIntro,
                   ),
                   const SizedBox(height: 40),
                   FilledButton(

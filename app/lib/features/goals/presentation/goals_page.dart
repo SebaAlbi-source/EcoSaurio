@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/goals_providers.dart';
 import 'goal_progress_tile.dart';
+import '../../../core/companions/character_pose.dart';
+import '../../../core/companions/companion_empty_state.dart';
 
 /// Metas de ahorro (US-21).
 class GoalsPage extends ConsumerWidget {
@@ -33,9 +35,10 @@ class GoalsPage extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 8, bottom: 96),
           children: [
             if (data.progress.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(emptyMessage, textAlign: TextAlign.center),
+              const CompanionEmptyState(
+                key: Key('empty-goals'),
+                pose: CharacterPose.saurioPiggyBank,
+                text: emptyMessage,
               ),
             for (final p in data.active) GoalProgressTile(progress: p),
             if (data.completed.isNotEmpty) ...[

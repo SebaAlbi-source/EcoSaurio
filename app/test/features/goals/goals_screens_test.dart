@@ -2,8 +2,11 @@ import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/clock.dart';
 import 'package:ecosaurio/features/accounts/data/drift_account_repository.dart';
 import 'package:ecosaurio/features/goals/data/drift_goal_repository.dart';
+import 'package:ecosaurio/features/goals/data/goal_celebration_repository.dart';
+import 'package:ecosaurio/features/goals/presentation/goal_detail_page.dart';
 import 'package:ecosaurio/features/goals/presentation/goals_page.dart';
 import 'package:ecosaurio/features/movements/data/drift_movement_repository.dart';
+import 'package:ecosaurio/features/movements/presentation/movements_page.dart';
 import 'package:ecosaurio/features/welcome/data/welcome_repository.dart';
 import 'package:finance_core/finance_core.dart';
 import 'package:flutter/widgets.dart';
@@ -52,6 +55,7 @@ void main() {
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     // Las tarjetas del final de Inicio se construyen al desplazarse.
+    await revealOnHome(tester, finder);
     final onHome = find.byKey(const Key('dashboard-list')).evaluate();
     if (onHome.isNotEmpty && finder.hitTestable().evaluate().isEmpty) {
       await tester.scrollUntilVisible(
@@ -207,4 +211,42 @@ void main() {
     expect(find.byKey(const Key('field-move')), findsNothing);
     await disposeEcosaurio(tester, db);
   });
+
+  testWidgets('CA9.11: la celebración aparece una sola vez', (tester) async {
+    await onDb(tester, seedGoal);
+    await pump(tester);
+    await tap(tester, find.byKey(const Key('goal-g1')));
+    expect(find.byKey(const Key('goal-celebration')), findsNothing);
+    await contribute(tester, '1000000');
+    expect(find.byKey(const Key('goal-celebration')), findsOneWidget);
+    expect(find.text(GoalDetailPage.celebrationSaurio), findsOneWidget);
+    expect(
+      await onDb(tester, () => GoalCelebrationRepository(db).celebrated('g1')),
+      isTrue,
+    );
+
+    // Se sale y se vuelve a entrar: ya no se repite.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('goal-g1')));
+    expect(find.byKey(const Key('goal-reached')), findsOneWidget);
+    expect(find.byKey(const Key('goal-celebration')), findsNothing);
+    await disposeEcosaurio(tester, db);
+  });
+
+  testWidgets(
+    'CA9.12: Metas, Presupuestos y Movimientos vacíos con personaje',
+    (tester) async {
+      await pump(tester);
+      await openSavings(tester);
+      expect(find.byKey(const Key('empty-goals')), findsOneWidget);
+      await openSavings(tester, budgets: true);
+      expect(find.byKey(const Key('empty-budgets')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav-movements')));
+      await settle(tester);
+      expect(find.byKey(const Key('empty-movements')), findsOneWidget);
+      expect(find.text(MovementsPage.emptyMessage), findsOneWidget);
+      await disposeEcosaurio(tester, db);
+    },
+  );
 }

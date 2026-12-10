@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/companions/character_pose.dart';
+import '../../../core/companions/companion_header.dart';
 import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/money_format.dart';
 import '../../accounts/application/accounts_providers.dart';
@@ -13,6 +15,9 @@ class GoalDetailPage extends ConsumerWidget {
   const GoalDetailPage({super.key, required this.goalId});
 
   final String goalId;
+
+  static const celebrationEco = '¡Lo lograste! Llegaste a tu meta.';
+  static const celebrationSaurio = '¡Dinoanálisis completo: objetivo cumplido!';
 
   Future<bool> _confirm(
     BuildContext context,
@@ -75,6 +80,10 @@ class GoalDetailPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          if (g.isActive &&
+              p.reached &&
+              ref.watch(goalCelebratedProvider(goalId)).value == false)
+            _Celebration(goalId: goalId),
           Card(
             margin: const EdgeInsets.all(16),
             child: Padding(
@@ -217,4 +226,36 @@ class GoalDetailPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Eco y Saurio celebran la meta alcanzada. Se marca como vista al
+/// mostrarse, para no repetirla (Sprint 9, D6).
+class _Celebration extends ConsumerStatefulWidget {
+  const _Celebration({required this.goalId});
+
+  final String goalId;
+
+  @override
+  ConsumerState<_Celebration> createState() => _CelebrationState();
+}
+
+class _CelebrationState extends ConsumerState<_Celebration> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(goalCelebrationRepositoryProvider).markCelebrated(widget.goalId);
+  }
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    key: Key('goal-celebration'),
+    padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: CompanionScene(
+      ecoPose: CharacterPose.ecoHappy,
+      saurioPose: CharacterPose.saurioCelebrate,
+      ecoText: GoalDetailPage.celebrationEco,
+      saurioText: GoalDetailPage.celebrationSaurio,
+      height: 96,
+    ),
+  );
 }

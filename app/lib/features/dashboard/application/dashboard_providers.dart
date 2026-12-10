@@ -5,7 +5,9 @@ import '../../../core/persistence/today.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../categories/application/categories_providers.dart';
 import '../../commitments/application/commitments_providers.dart';
+import '../../budgets/application/budgets_providers.dart';
 import '../../movements/application/movements_providers.dart';
+import '../../onboarding/application/onboarding_providers.dart';
 
 /// Mes que muestra Inicio: el primer día de ese mes. Parte en el actual.
 final selectedMonthProvider =
@@ -45,6 +47,13 @@ class DashboardView {
     required this.month,
     required this.today,
   }) : isCurrentMonth = month == today.firstOfMonth,
+       hasAccounts = accounts.isNotEmpty,
+       hasIncomeCommitments = commitments.any(
+         (c) => c.kind == CommitmentKind.income,
+       ),
+       hasMovementsThisMonth = movements.any(
+         (m) => m.date.firstOfMonth == today.firstOfMonth,
+       ),
        categoryNames = {for (final c in categories) c.id: c.name} {
     final linked = {
       for (final r in resolutions)
@@ -98,15 +107,18 @@ class DashboardView {
           ).isNotEmpty)
             AssociationHint(o),
       ];
-      upcoming = CommitmentAgenda.upcoming(
-        commitments,
-        resolutions,
-        today,
-      ).take(3).toList();
+      overdue = CommitmentAgenda.overdue(commitments, resolutions, today);
+      upcoming = CommitmentAgenda.upcoming(commitments, resolutions, today);
+      payments = DueStatus.sortForCards([
+        ...overdue,
+        ...upcoming.where((o) => o.status == OccurrenceStatus.pending),
+      ], today).take(paymentCards).toList();
     } else {
       available = null;
       hints = const [];
+      overdue = const [];
       upcoming = const [];
+      payments = const [];
     }
   }
 
@@ -121,7 +133,17 @@ class DashboardView {
   /// Solo en el mes en curso (D4).
   late final AvailableMoney? available;
   late final List<AssociationHint> hints;
+  late final List<Occurrence> overdue;
   late final List<Occurrence> upcoming;
+
+  /// Los pagos que Inicio muestra con «Ya lo pagué»: atrasados primero
+  /// (Sprint 9, D4).
+  late final List<Occurrence> payments;
+  static const paymentCards = 3;
+
+  final bool hasAccounts;
+  final bool hasIncomeCommitments;
+  final bool hasMovementsThisMonth;
 }
 
 final dashboardViewProvider = Provider<AsyncValue<DashboardView>>((ref) {
@@ -142,6 +164,27 @@ final dashboardViewProvider = Provider<AsyncValue<DashboardView>>((ref) {
       categories: categories.requireValue,
       month: month,
       today: today,
+    ),
+  );
+});
+
+/// Lo que comenta Saurio en Inicio (Sprint 9, D5). Solo en el mes en curso.
+final homeAlertProvider = Provider<HomeAlert?>((ref) {
+  final view = ref.watch(dashboardViewProvider).value;
+  if (view == null || !view.isCurrentMonth) return null;
+  final answered = ref.watch(incomeAnsweredProvider).value;
+  final budgets = ref.watch(budgetsViewProvider).value;
+  if (answered == null || budgets == null) return null;
+  return HomeAlert.choose(
+    today: view.today,
+    overdue: view.overdue,
+    upcoming: view.upcoming,
+    hasAccounts: view.hasAccounts,
+    // Quien ya tenía ingresos registrados no necesita responder de nuevo.
+    incomeAnswered: answered || view.hasIncomeCommitments,
+    hasMovementsThisMonth: view.hasMovementsThisMonth,
+    anyBudgetExceeded: budgets.statuses.any(
+      (s) => s.state == BudgetState.exceeded,
     ),
   );
 });

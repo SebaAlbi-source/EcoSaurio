@@ -80,6 +80,21 @@ final class Schedule {
 
   /// El vencimiento número [n] (0 = el primero). Los mensuales se calculan
   /// siempre desde el primero, así el 31 vuelve a ser 31 tras un febrero.
+  /// Próxima fecha con el día [day] del mes desde [today] (incluido); en
+  /// meses más cortos, el último día. Sirve para un primer vencimiento
+  /// mensual (onboarding, Sprint 9).
+  static LocalDate nextMonthlyDue(LocalDate today, int day) {
+    LocalDate dayIn(int year, int month) {
+      final last = LocalDate(year, month, 1).addMonths(1).addDays(-1).day;
+      return LocalDate(year, month, day > last ? last : day);
+    }
+
+    final thisMonth = dayIn(today.year, today.month);
+    if (!thisMonth.isBefore(today)) return thisMonth;
+    final next = LocalDate(today.year, today.month, 1).addMonths(1);
+    return dayIn(next.year, next.month);
+  }
+
   LocalDate dueAt(int n) => switch (unit) {
     ScheduleUnit.day => firstDue.addDays(n * every),
     ScheduleUnit.week => firstDue.addDays(n * every * 7),
