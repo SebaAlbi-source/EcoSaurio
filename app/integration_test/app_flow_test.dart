@@ -133,9 +133,14 @@ void main() {
 
     // Crear dos cuentas.
     Future<void> create(String name, String balance) async {
-      await tester.tap(find.text('Nueva cuenta'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('field-name')), name);
+      // En el dispositivo, un toque justo después de cambiar de pestaña
+      // puede perderse: se reintenta hasta que aparece el formulario.
+      final form = find.byKey(const Key('field-name'));
+      for (var i = 0; i < 3 && form.evaluate().isEmpty; i++) {
+        await tester.tap(find.text('Nueva cuenta').last);
+        await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      }
+      await tester.enterText(form, name);
       await tester.enterText(find.byKey(const Key('field-balance')), balance);
       await hideKeyboard(tester);
       await tester.tap(find.byKey(const Key('save-account')));
