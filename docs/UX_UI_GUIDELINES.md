@@ -109,6 +109,22 @@ Las poses y expresiones nuevas deben derivarse de las referencias oficiales y ma
 - **Primera cuenta**: sin cuentas, Eco señala el botón «Crear mi primera
   cuenta».
 
+## 5.4 Decisiones del 2026-12-10 (Sprint 9)
+
+- **Bienvenida**: Eco y Saurio juntos, cada uno con su frase.
+- **Onboarding en 3 pasos** con número de paso en el título: ingreso mensual
+  (obligatorio, acepta 0; «Desglosar» agrega partes y muestra la suma), gastos
+  habituales (fichas de categoría con monto y día; se puede omitir) y
+  resumen con Eco y Saurio. «Siguiente» y «Listo» van fijos abajo.
+- **Inicio**, en este orden: disponible estimado, el comentario de Saurio
+  (uno solo), hasta 3 pagos atrasados o próximos con «Ya lo pagué», y el
+  resumen del mes. Categorías, presupuestos y metas quedan en «Ver más»; la
+  pantalla recuerda si está abierto al cambiar de pestaña.
+- **Celebración de meta**: escena con Eco feliz y Saurio celebrando, una
+  sola vez por meta.
+- **Estados vacíos** con personaje y frase en Metas, Presupuestos y
+  Movimientos.
+
 ## 6. Pendientes
 
 - Confirmar valores HEX exactos.

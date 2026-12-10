@@ -11,9 +11,9 @@ import '../../../core/companions/companion_empty_state.dart';
 class GoalsPage extends ConsumerWidget {
   const GoalsPage({super.key});
 
+  /// `empty.goals.1` de CHARACTER_VOICE.
   static const emptyMessage =
-      'Aún no tienes metas. Crea una para ir apartando dinero para algo que '
-      'quieras.';
+      'Sin dinometas por ahora. Cuando quieras, armamos una.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +37,7 @@ class GoalsPage extends ConsumerWidget {
             if (data.progress.isEmpty)
               const CompanionEmptyState(
                 key: Key('empty-goals'),
-                pose: CharacterPose.saurioPiggyBank,
+                pose: CharacterPose.ecoCoins,
                 text: emptyMessage,
               ),
             for (final p in data.active) GoalProgressTile(progress: p),

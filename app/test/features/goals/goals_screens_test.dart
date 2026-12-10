@@ -3,7 +3,6 @@ import 'package:ecosaurio/core/persistence/clock.dart';
 import 'package:ecosaurio/features/accounts/data/drift_account_repository.dart';
 import 'package:ecosaurio/features/goals/data/drift_goal_repository.dart';
 import 'package:ecosaurio/features/goals/data/goal_celebration_repository.dart';
-import 'package:ecosaurio/features/goals/presentation/goal_detail_page.dart';
 import 'package:ecosaurio/features/goals/presentation/goals_page.dart';
 import 'package:ecosaurio/features/movements/data/drift_movement_repository.dart';
 import 'package:ecosaurio/features/movements/presentation/movements_page.dart';
@@ -219,7 +218,11 @@ void main() {
     expect(find.byKey(const Key('goal-celebration')), findsNothing);
     await contribute(tester, '1000000');
     expect(find.byKey(const Key('goal-celebration')), findsOneWidget);
-    expect(find.text(GoalDetailPage.celebrationSaurio), findsOneWidget);
+    expect(find.text('¡Dinoéxito! Cumpliste Viaje.'), findsOneWidget);
+    expect(
+      find.text(r'Juntaste $1.000.000. Lo calculé dos veces: es real.'),
+      findsOneWidget,
+    );
     expect(
       await onDb(tester, () => GoalCelebrationRepository(db).celebrated('g1')),
       isTrue,

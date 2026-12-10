@@ -1,9 +1,15 @@
 # ECOSAURIO — Personalidad y diálogos de Eco y Saurio
 
-**Código:** ECO-DOC-011 · **Versión:** 0.3 · **Estado:** Aprobado por el
+**Código:** ECO-DOC-011 · **Versión:** 0.4 · **Estado:** Aprobado por el
 propietario el 2026-12-10, con los cambios del Sprint 7 (decisiones D1 a D6
-del [plan](sprints/sprint-07/PLAN.md)) y del Sprint 8
-([plan](sprints/sprint-08/PLAN.md)).
+del [plan](sprints/sprint-07/PLAN.md)), del Sprint 8
+([plan](sprints/sprint-08/PLAN.md)) y del Sprint 9
+([plan](sprints/sprint-09/PLAN.md)).
+
+> **Cambios de la versión 0.4 (Sprint 9):** bienvenida nueva con Eco y
+> Saurio juntos (6.1), frases del onboarding en 3 pasos (6.1b), comentario
+> de Saurio en Inicio (6.4b), celebración de meta (6.7) y estados vacíos con
+> personaje (6.11).
 
 > **Cambios de la versión 0.3 (Sprint 8):** después de guardar, Eco confirma
 > con un aviso breve (`form.saved`, D2); si se intenta guardar con errores,
@@ -299,7 +305,7 @@ segundos en la pantalla de destino)
 Empecemos por tu primera cuenta: el banco, la cuenta RUT o la plata en
 efectivo.
 
-### 6.1 Bienvenida (Sprint 1, ya implementada)
+### 6.1 Bienvenida (Sprint 1; reemplazada en el Sprint 9)
 
 Disparador: primera apertura de la app. Cuadros: Eco 5, Saurio 4.
 
@@ -317,6 +323,20 @@ bienvenida y el onboarding (Sprint 9):
 - Saurio: «¡Y yo soy Saurio! Me encargaré de analizar tus gastos y buscar
   oportunidades para ahorrar. ¡Activando el dinoanálisis!».
 - Eco: «¡Vamos paso a paso! No necesitas saber de finanzas para empezar».
+
+**Implementado en el Sprint 9:** la bienvenida muestra a Eco (saludo) y
+Saurio (calculadora) juntos con las dos primeras frases; la tercera abre el
+onboarding.
+
+### 6.1b Onboarding en 3 pasos (Sprint 9)
+
+| Id | Paso | Personaje | Texto |
+| --- | --- | --- | --- |
+| `onboarding.intro` | Inicio | Eco | ¡Vamos paso a paso! No necesitas saber de finanzas para empezar. Son tres pasos cortos. |
+| `onboarding.income` | 1 de 3 | Eco | ¿Cuánto te llega al mes, dinoamigo? Anota lo líquido, lo que llega a tu cuenta. Si hoy no tienes ingresos, pon 0. |
+| `onboarding.expenses` | 2 de 3 | Eco | ¿Qué pagas todos los meses? Marca lo que aplique y anota cuánto. También puedes omitirlo. |
+| `onboarding.summary.eco` | 3 de 3 | Eco (feliz) | ¡Listo! Esto es lo que anotamos. Son estimaciones: tus saldos solo cambian cuando confirmas un pago. |
+| `onboarding.summary.saurio` | 3 de 3 | Saurio (destello) | ¡Con esto ya puedo empezar mi dinoanálisis! |
 
 ### 6.2 Registro de cuentas (Sprint 1 tiene las pantallas; mensajes en Sprint 6)
 
@@ -360,6 +380,20 @@ Sin comentarios sobre si un gasto fue "bueno" o "malo" (R-01).
 Sin juegos de palabras al lado de fechas o montos (R-06), salvo
 "Dinoalerta" como etiqueta inicial.
 
+### 6.4b Saurio en Inicio (Sprint 9, RN-002c)
+
+Un solo mensaje, elegido por `HomeAlert`. Lo entre llaves sale de los datos.
+
+| Id | Disparador | Pose | Texto |
+| --- | --- | --- | --- |
+| `home.overdue.1` | Un vencimiento atrasado | Calendario | {nombre} venció el {fecha}. Si ya lo resolviste, márcalo y lo saco de la cuenta. |
+| `home.overdue.n` | Varios atrasados | Calendario | Tienes {n} vencimientos atrasados; el más antiguo es {nombre}, del {fecha}. |
+| `home.soon` | Vence en 0 a 3 días | Calendario | {nombre} ({monto} estimado) vence hoy / mañana / en {n} días. |
+| `home.missing.accounts` | Sin cuentas | Idea | Agrega tus cuentas y calculo el disponible con tu saldo real. |
+| `home.missing.income` | Ingreso sin responder | Idea | Cuéntame cuánto te llega al mes y estimo mejor lo que te queda. |
+| `home.missing.movements` | Sin movimientos en el mes | Idea | Aún no anotas movimientos este mes. Cuando lo hagas, te digo cómo vas. |
+| `home.ontrack` | Todo al día | Destello | ¡Vas bien! Nada atrasado y tus presupuestos en regla. Dinoanálisis completo. |
+
 ### 6.5 Gastos inesperados (Sprint 4)
 
 Disparador: gasto en una categoría que no suele tener movimientos, o un monto
@@ -390,6 +424,10 @@ mucho mayor que su promedio (umbral por definir en BUSINESS_RULES).
 | `goal.done.eco` | Meta cumplida | Eco | ¡Dinoéxito! Cumpliste {meta}. | Eco 8 (corazones) |
 | `goal.done.saurio` | Meta cumplida | Saurio | Juntaste {monto}. Lo calculé dos veces: es real. | Saurio 8 |
 | `goal.paused.1` | Sin aportes en 30 días | Eco | {meta} sigue aquí cuando quieras retomarla. | Eco 1 |
+
+**Sprint 9:** `goal.done.eco` y `goal.done.saurio` se muestran juntos (Eco
+feliz y Saurio celebrando) en el detalle de la meta la primera vez que el
+ahorro llega al objetivo, una sola vez por meta.
 
 ### 6.8 Oportunidades de ahorro (Sprint 6)
 
@@ -427,9 +465,10 @@ Ver sección 7. Textos propuestos, **desactivados**:
 | Id | Pantalla | Sprint | Personaje | Texto | Cuadro |
 | --- | --- | --- | --- | --- | --- |
 | `empty.accounts.1` | Cuentas | 1 (texto actual) / 6 (con personaje) | Eco | Aún no tienes cuentas. Crea la primera para empezar. | Eco 4 |
-| `empty.movements.1` | Movimientos | 2 | Eco | Nada por aquí todavía. Tu primer movimiento te espera. | Eco 6 |
+| `empty.movements.1` | Movimientos | 2 (con personaje en el 9) | Eco | Nada por aquí todavía. Tu primer movimiento te espera. | Eco libreta |
 | `empty.commitments.1` | Compromisos | 3 | Eco | Sin compromisos registrados. ¿Agregamos el arriendo o las cuentas básicas? | Eco 4 |
-| `empty.goals.1` | Metas | 5 | Eco | Sin dinometas por ahora. Cuando quieras, armamos una. | Eco 6 |
+| `empty.goals.1` | Metas | 5 (con personaje en el 9) | Eco | Sin dinometas por ahora. Cuando quieras, armamos una. | Eco monedas |
+| `empty.budgets.1` | Presupuestos | 9 | Saurio | Aún no tienes presupuestos. Ponle un límite mensual a una categoría para ver cuánto te queda. | Saurio calculadora |
 | `empty.analysis.1` | Análisis | 6 | Saurio | Saurio está leyendo tus datos. Vuelve cuando haya más movimientos. | Saurio 7 |
 
 ### 6.12 Errores y confirmaciones

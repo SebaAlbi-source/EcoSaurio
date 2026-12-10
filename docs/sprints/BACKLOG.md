@@ -13,8 +13,8 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 | **5** | **Presupuestos y metas** (integrado en develop; ver [REPORT](sprint-05/REPORT.md)) | US-20, US-21 | D1 a D6 aprobadas; validado en Android el 2026-12-09 |
 | **6** | **Privacidad y ajustes** (integrado en develop; ver [REPORT](sprint-06/REPORT.md)) | US-25, US-26, US-27, US-28 | D1 a D7 aprobadas; validado en Android el 2026-12-10. Revisión legal de la política antes de publicar en tiendas |
 | **7** | **Eco y Saurio cobran vida** (integrado en develop; ver [PLAN](sprint-07/PLAN.md) y [REPORT](sprint-07/REPORT.md)) | US-22, US-23 (parte) | D1 a D6 aprobadas el 2026-12-10; validado en Android el 2026-12-10 |
-| **8** | **Formularios guiados y Pagos pendientes con estado** (en revisión por PR; ver [PLAN](sprint-08/PLAN.md) y [REPORT](sprint-08/REPORT.md)) | US-29, US-30, US-31, US-32 | D1 a D5 aprobadas el 2026-12-10; falta validación en Android |
-| 9 | Onboarding nuevo e Inicio más limpio | — | RN-002b aprobada; textos de bienvenida (D4 del Sprint 7) |
+| **8** | **Formularios guiados y Pagos pendientes con estado** (integrado en develop; ver [PLAN](sprint-08/PLAN.md) y [REPORT](sprint-08/REPORT.md)) | US-29, US-30, US-31, US-32 | D1 a D5 aprobadas el 2026-12-10; falta validación en Android |
+| **9** | **Onboarding nuevo e Inicio más limpio** (en revisión por PR; ver [PLAN](sprint-09/PLAN.md) y [REPORT](sprint-09/REPORT.md)) | US-33, US-34, US-35, US-36 | D1 a D6 aprobadas el 2026-12-10; falta validación en Android |
 | 10 | Dinoanálisis de Saurio | US-23 | Aprobar RN-013 y RN-014 |
 
 ## Deuda y tareas técnicas abiertas

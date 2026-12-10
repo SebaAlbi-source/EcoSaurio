@@ -21,12 +21,46 @@ Decisiones del 2026-12-09 (Sprint 3, implementadas en `finance_core/commitments`
   `income`. No suma a saldos ni a totales de ingresos hasta que se confirma
   que llegó, lo que crea un ingreso con origen `recurrence`.
 
-## RN-002b — Ingreso mensual estimado (aprobada, se implementa en el Sprint 9)
+## RN-002b — Ingreso mensual estimado (aprobada; implementada en el Sprint 9)
 
 Decisión D3 del 2026-12-10: el ingreso mensual estimado es obligatorio en el
 onboarding y acepta 0. Puede desglosarse opcionalmente en partes (sueldo,
 extras, etc.); si hay desglose, el total es la suma exacta de las partes, en
 `Money` entero. Es una estimación: no suma a saldos ni a ingresos recibidos.
+
+**Implementación del Sprint 9 (`MonthlyIncomePlan` en `finance_core`):**
+
+- Sin desglose, el total queda como un ingreso esperado mensual llamado
+  «Ingreso mensual». Con desglose, cada parte es su propio ingreso esperado
+  mensual y el total mostrado es la suma de las partes: no se guarda el total
+  aparte, así que no hay doble conteo.
+- Validación: total ≥ 0; cada parte > 0, con nombre de 1 a 40 caracteres y
+  sin repetir (sin distinguir mayúsculas); día de pago de 1 a 31.
+- Día de pago por defecto: 30 (D2). El primer vencimiento es ese día del mes
+  en curso o, si ya pasó, del mes siguiente; en meses cortos se usa el último
+  día (`Schedule.nextMonthlyDue`).
+- Total 0: no crea ingresos, pero queda registrado que se respondió
+  (metadato `monthly_income_answered`).
+- Los gastos habituales elegidos en el paso 2 son pagos pendientes mensuales
+  con su monto y día (por defecto 5) y la categoría como nombre. Nada de esto
+  crea movimientos ni cambia saldos.
+
+## RN-002c — Qué comenta Saurio en Inicio (Sprint 9, D5)
+
+`HomeAlert.choose` en `finance_core` elige un solo mensaje, en este orden:
+
+1. Vencimientos atrasados (cuántos y el más antiguo).
+2. Un vencimiento pendiente en los próximos 3 días (hoy, mañana o en N días),
+   con su monto estimado.
+3. Datos que faltan: cuentas, luego ingreso mensual (respondido en el
+   onboarding o con algún ingreso esperado registrado), luego movimientos del
+   mes.
+4. Si nada de lo anterior pasa y ningún presupuesto está excedido, «vas
+   bien». Con un presupuesto excedido y nada más, Saurio no dice nada: esa
+   tarjeta ya lo muestra.
+
+Solo se muestra en el mes en curso. Los nombres, fechas y montos salen de
+los datos; el texto no inventa cifras (CA9.10).
 
 ## RN-003 — Gastos pagados y compromisos
 

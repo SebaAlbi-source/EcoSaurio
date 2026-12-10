@@ -16,8 +16,9 @@ import '../../../core/companions/companion_empty_state.dart';
 class MovementsPage extends ConsumerWidget {
   const MovementsPage({super.key});
 
+  /// `empty.movements.1` de CHARACTER_VOICE.
   static const emptyMessage =
-      'Todavía no hay movimientos. Agrega tu primer ingreso o gasto.';
+      'Nada por aquí todavía. Tu primer movimiento te espera.';
   static const noResultsMessage = 'No hay movimientos con esos filtros.';
 
   @override

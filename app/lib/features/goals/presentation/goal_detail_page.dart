@@ -1,3 +1,4 @@
+import 'package:finance_core/finance_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,10 @@ class GoalDetailPage extends ConsumerWidget {
 
   final String goalId;
 
-  static const celebrationEco = '¡Lo lograste! Llegaste a tu meta.';
-  static const celebrationSaurio = '¡Dinoanálisis completo: objetivo cumplido!';
+  /// `goal.done.eco` y `goal.done.saurio` de CHARACTER_VOICE (6.7).
+  static String celebrationEco(String goal) => '¡Dinoéxito! Cumpliste $goal.';
+  static String celebrationSaurio(Money saved) =>
+      'Juntaste ${MoneyFormat.format(saved)}. Lo calculé dos veces: es real.';
 
   Future<bool> _confirm(
     BuildContext context,
@@ -83,7 +86,7 @@ class GoalDetailPage extends ConsumerWidget {
           if (g.isActive &&
               p.reached &&
               ref.watch(goalCelebratedProvider(goalId)).value == false)
-            _Celebration(goalId: goalId),
+            _Celebration(goalId: goalId, name: g.name, saved: p.saved),
           Card(
             margin: const EdgeInsets.all(16),
             child: Padding(
@@ -231,9 +234,15 @@ class GoalDetailPage extends ConsumerWidget {
 /// Eco y Saurio celebran la meta alcanzada. Se marca como vista al
 /// mostrarse, para no repetirla (Sprint 9, D6).
 class _Celebration extends ConsumerStatefulWidget {
-  const _Celebration({required this.goalId});
+  const _Celebration({
+    required this.goalId,
+    required this.name,
+    required this.saved,
+  });
 
   final String goalId;
+  final String name;
+  final Money saved;
 
   @override
   ConsumerState<_Celebration> createState() => _CelebrationState();
@@ -247,14 +256,14 @@ class _CelebrationState extends ConsumerState<_Celebration> {
   }
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    key: Key('goal-celebration'),
-    padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+  Widget build(BuildContext context) => Padding(
+    key: const Key('goal-celebration'),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
     child: CompanionScene(
       ecoPose: CharacterPose.ecoHappy,
       saurioPose: CharacterPose.saurioCelebrate,
-      ecoText: GoalDetailPage.celebrationEco,
-      saurioText: GoalDetailPage.celebrationSaurio,
+      ecoText: GoalDetailPage.celebrationEco(widget.name),
+      saurioText: GoalDetailPage.celebrationSaurio(widget.saved),
       height: 96,
     ),
   );
