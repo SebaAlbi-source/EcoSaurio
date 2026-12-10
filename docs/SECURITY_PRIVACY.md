@@ -50,7 +50,9 @@ con una nueva entrada versionada (`.v2`).
 - **Respaldo del usuario:** la exportación de datos (Ajustes, Exportar mis
   datos) es la forma oficial de respaldar y de llevarse los datos. Es un zip
   sin contraseña con JSON, CSV y LEEME; se avisa antes de crearlo y el
-  archivo temporal se borra después de compartir
+  archivo temporal se borra después de compartir; la copia que guarda la hoja
+  de compartir se borra al abrir la app, antes de exportar otra vez y al
+  borrar todos los datos
   ([ADR 0009](adr/0009-exportacion-de-datos.md)). La importación queda para
   más adelante.
 

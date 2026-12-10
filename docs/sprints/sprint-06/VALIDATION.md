@@ -21,7 +21,7 @@ cd packages/finance_core; dart test; cd ../..
 cd app; flutter test
 ```
 
-Esperado: `All tests passed!` (126 del dominio, 142 de la app).
+Esperado: `All tests passed!` (126 del dominio, 143 de la app).
 
 ## 3. Pruebas en el dispositivo
 
@@ -47,7 +47,7 @@ mismos datos y un engranaje de Ajustes arriba a la derecha.
 | 1 | Engranaje en Inicio | Abre Ajustes con Tus datos, Privacidad y Acerca de (versión 0.1.0); siguen 4 pestañas |
 | 2 | Exportar mis datos | Aviso de que el archivo no tiene contraseña; luego la hoja de compartir de Android con `ecosaurio-datos-AAAA-MM-DD.zip` |
 | 3 | Guardar el zip (por ejemplo en Descargas) y abrirlo | Trae `ecosaurio.json`, `movimientos.csv` y `LEEME.txt`; el CSV abre en Excel con columnas separadas y tildes bien (CA25.3) |
-| 4 | Cancelar la hoja de compartir | No aparece error; no queda el zip en la carpeta temporal de la app |
+| 4 | Cancelar la hoja de compartir | No aparece error. Al cerrar y volver a abrir la app no queda ningún `ecosaurio-datos-*.zip` en `cache/` ni en `cache/share_plus/` (`adb shell run-as <paquete> ls -R cache`) |
 | 5 | Borrar todos mis datos, Cancelar en el primer aviso | No se borra nada |
 | 6 | Continuar | Pantalla con "Exportar antes" y el campo para escribir BORRAR; el botón rojo sigue deshabilitado hasta escribirlo (CA26.1) |
 | 7 | Escribir BORRAR y confirmar | Carga breve y vuelve la bienvenida; al pasarla, no hay cuentas ni movimientos (CA26.2, CA26.3) |

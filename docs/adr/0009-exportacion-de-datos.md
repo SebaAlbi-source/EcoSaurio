@@ -16,6 +16,11 @@ forma oficial de respaldo (`SECURITY_PRIVACY.md`).
 - La clave de la base y el `change_log` técnico no se exportan.
 - El zip se escribe en la carpeta temporal, se entrega con la hoja de
   compartir del sistema y se borra al volver.
+- `share_plus` guarda su propia copia en `<temporal>/share_plus/` para que
+  la app elegida la lea; no se puede borrar al volver porque esa app puede
+  seguir leyéndola. Ecosaurio borra esas copias al abrir la app, antes de
+  cada exportación y al borrar todos los datos (`ExportLeftovers`).
+  Encontrado en la validación en Android del Sprint 6.
 
 ## Dependencias nuevas
 | Paquete | Para qué | Por qué este |
@@ -24,8 +29,10 @@ forma oficial de respaldo (`SECURITY_PRIVACY.md`).
 | `archive` | Armar el zip | Dart puro, sin código nativo; es la librería de compresión de referencia en Dart |
 
 `share_plus` trae como dependencias transitivas los plugins de
-`url_launcher` (usados solo en escritorio y web). En Android no agregan el
-permiso de internet; se revisa en la validación del Sprint 6.
+`url_launcher` (usados solo en escritorio y web). En la validación del
+Sprint 6, la app de depuración pidió los mismos permisos que antes más
+`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, un permiso interno de nivel firma
+que agrega AndroidX y que ninguna otra app puede usar.
 
 ## Consecuencias
 - La importación desde este archivo queda para más adelante; el formato

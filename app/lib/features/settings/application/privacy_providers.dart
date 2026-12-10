@@ -33,6 +33,39 @@ class ZipSharer {
   }
 }
 
+/// Borra las copias de exportaciones que quedan en la carpeta temporal.
+///
+/// La hoja de compartir de Android (`share_plus`) copia el archivo a
+/// `<temporal>/share_plus/` para que la app elegida lo lea, y esa copia no se
+/// puede borrar al volver porque la otra app puede seguir leyéndola. Se borra
+/// al abrir la app, antes de cada exportación y al borrar todos los datos.
+class ExportLeftovers {
+  ExportLeftovers(this._directory);
+
+  final Future<Directory> Function() _directory;
+
+  static final _pattern = RegExp(r'^ecosaurio-datos-.*\.zip$');
+
+  Future<int> clean() async {
+    final root = await _directory();
+    var deleted = 0;
+    for (final dir in [root, Directory(p.join(root.path, 'share_plus'))]) {
+      if (!dir.existsSync()) continue;
+      for (final entry in dir.listSync()) {
+        if (entry is File && _pattern.hasMatch(p.basename(entry.path))) {
+          await entry.delete();
+          deleted++;
+        }
+      }
+    }
+    return deleted;
+  }
+}
+
+final exportLeftoversProvider = Provider<ExportLeftovers>(
+  (ref) => ExportLeftovers(getTemporaryDirectory),
+);
+
 /// Entrega el zip exportado a la persona. Se reemplaza en las pruebas.
 typedef ExportSharer = Future<void> Function(Uint8List bytes, String fileName);
 
@@ -62,6 +95,7 @@ class ExportService {
       'ecosaurio-datos-${now.toIso8601String().substring(0, 10)}.zip';
 
   Future<void> exportAndShare() async {
+    await _ref.read(exportLeftoversProvider).clean();
     final db = await _ref.read(appDatabaseProvider.future);
     final clock = _ref.read(clockProvider);
     final now = DateTime.fromMillisecondsSinceEpoch(clock());
@@ -113,6 +147,7 @@ class DataEraser {
       if (open != null) await open.executor.close();
       await _ref.read(databaseFilesProvider).deleteAll();
       await _ref.read(databaseKeyStoreProvider).delete();
+      await _ref.read(exportLeftoversProvider).clean();
     } finally {
       // Siempre se vuelve a abrir: si algo falló a medio camino, la app
       // muestra lo que quedó (o el aviso de clave faltante), nunca un éxito

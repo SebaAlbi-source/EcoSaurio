@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:ecosaurio/app/ecosaurio_app.dart';
 import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/database_provider.dart';
+import 'package:ecosaurio/features/settings/application/privacy_providers.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -16,6 +19,11 @@ AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   return AppDatabase(NativeDatabase.memory());
 }
+
+/// Sin carpeta temporal real: no hay copias de exportaciones que borrar.
+final noExportLeftovers = exportLeftoversProvider.overrideWithValue(
+  ExportLeftovers(() async => Directory('/no-existe/ecosaurio-pruebas')),
+);
 
 /// Monta la app completa sobre [db], con las animaciones desactivadas para
 /// que `pumpAndSettle` termine. [overrides] permite fijar, por ejemplo, el
@@ -42,6 +50,7 @@ Future<void> pumpEcosaurio(
           final next = opened++ == 0 ? db : (reopen?.call() ?? db);
           return next;
         }),
+        noExportLeftovers,
         ...overrides,
       ],
       child: const EcosaurioApp(),

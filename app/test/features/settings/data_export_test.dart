@@ -209,6 +209,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWith((ref) async => db),
         clockProvider.overrideWithValue(() => now.millisecondsSinceEpoch),
+        noExportLeftovers,
         exportSharerProvider.overrideWithValue((bytes, fileName) async {
           shared = bytes;
           name = fileName;
@@ -249,4 +250,28 @@ void main() {
     );
     expect(dir.listSync(), isEmpty);
   });
+
+  test(
+    'borra las copias de exportaciones que dejó la hoja de compartir',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('eco-export');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final shareDir = Directory('${dir.path}/share_plus')..createSync();
+      final copy = File('${shareDir.path}/ecosaurio-datos-2026-12-10.zip')
+        ..writeAsStringSync('x');
+      final own = File('${dir.path}/ecosaurio-datos-2026-12-09.zip')
+        ..writeAsStringSync('x');
+      final other = File('${shareDir.path}/foto.jpg')..writeAsStringSync('x');
+      expect(await ExportLeftovers(() async => dir).clean(), 2);
+      expect(copy.existsSync(), isFalse);
+      expect(own.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      // Sin carpeta temporal, no falla.
+      expect(
+        await ExportLeftovers(() async => Directory('${dir.path}/nada'))
+            .clean(),
+        0,
+      );
+    },
+  );
 }

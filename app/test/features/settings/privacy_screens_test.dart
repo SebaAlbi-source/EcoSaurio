@@ -224,6 +224,7 @@ void main() {
         ProviderScope(
           overrides: [
             databaseFilesProvider.overrideWithValue(files),
+            noExportLeftovers,
             appDatabaseProvider.overrideWith((ref) async {
               final open = opens[i < opens.length ? i : opens.length - 1];
               i++;

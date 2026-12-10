@@ -26,6 +26,9 @@ void main() {
       overrides: [
         databaseFilesProvider.overrideWithValue(DatabaseFiles(() async => dir)),
         nextFrameProvider.overrideWithValue(() async {}),
+        exportLeftoversProvider.overrideWithValue(
+          ExportLeftovers(() async => dir),
+        ),
       ],
     );
   });
@@ -47,11 +50,15 @@ void main() {
       await db.putMetadata('welcome_seen', 'true');
       final oldKey = await storedKey();
       expect(baseFile().existsSync(), isTrue);
+      final shareDir = Directory('${dir.path}/share_plus')..createSync();
+      final leftover = File('${shareDir.path}/ecosaurio-datos-2026-12-09.zip')
+        ..writeAsStringSync('sin cifrar');
 
       await container.read(dataEraserProvider).eraseAll();
 
       // Lo viejo ya no está: ni archivo ni clave.
       expect(baseFile().existsSync(), isFalse);
+      expect(leftover.existsSync(), isFalse);
       expect(await storedKey(), isNull);
       final fresh = await open();
       expect(identical(fresh, db), isFalse);
