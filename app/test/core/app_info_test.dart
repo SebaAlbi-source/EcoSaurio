@@ -15,7 +15,10 @@ void main() {
   });
 
   test('docs/PRIVACY_POLICY.md repite el texto de la app', () {
-    final doc = File('../docs/PRIVACY_POLICY.md').readAsStringSync();
+    // En Windows, Git puede entregar el archivo con fin de línea CRLF.
+    final doc = File('../docs/PRIVACY_POLICY.md')
+        .readAsStringSync()
+        .replaceAll('\r\n', '\n');
     expect(doc, PrivacyPolicy.markdown());
   });
 }
