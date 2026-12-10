@@ -138,3 +138,26 @@ final movementsViewProvider = Provider<AsyncValue<MovementsView>>((ref) {
     ),
   );
 });
+
+/// Cuántos movimientos usan cada categoría, para mostrar primero las más
+/// usadas en las fichas (Sprint 8, D1). No es un cálculo de dinero.
+final categoryUsageProvider = Provider<Map<String, int>>((ref) {
+  final movements = ref.watch(movementsStreamProvider).value ?? const [];
+  final usage = <String, int>{};
+  for (final m in movements) {
+    final id = m.categoryId;
+    if (id != null) usage[id] = (usage[id] ?? 0) + 1;
+  }
+  return usage;
+});
+
+/// Ordena [categories] por uso, de más a menos; a igual uso, conserva el
+/// orden original.
+List<Category> byUsage(List<Category> categories, Map<String, int> usage) {
+  final indexed = categories.indexed.toList();
+  indexed.sort((a, b) {
+    final byCount = (usage[b.$2.id] ?? 0).compareTo(usage[a.$2.id] ?? 0);
+    return byCount != 0 ? byCount : a.$1.compareTo(b.$1);
+  });
+  return [for (final (_, c) in indexed) c];
+}

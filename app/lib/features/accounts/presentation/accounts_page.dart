@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/companions/character_pose.dart';
 import '../../../core/formatting/money_format.dart';
+import '../../../core/widgets/sprite_animation.dart';
 import '../application/accounts_providers.dart';
 import 'account_labels.dart';
 
@@ -13,6 +15,11 @@ class AccountsPage extends ConsumerWidget {
 
   static const emptyMessage =
       'Eco: todavía no tienes cuentas activas. Crea la primera para empezar.';
+
+  /// Sin ninguna cuenta (Sprint 8, T15).
+  static const firstAccountMessage =
+      '¡Hola, dinoamigo! Empecemos por tu primera cuenta: el banco, la '
+      'cuenta RUT o la plata en efectivo.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +42,9 @@ class AccountsPage extends ConsumerWidget {
           children: [
             _TotalCard(total: data.totalOfActive),
             const SizedBox(height: 16),
-            if (data.active.isEmpty)
+            if (data.active.isEmpty && data.inactive.isEmpty)
+              const _FirstAccount()
+            else if (data.active.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(emptyMessage, textAlign: TextAlign.center),
@@ -56,6 +65,42 @@ class AccountsPage extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Pantalla de primera cuenta: Eco señala el botón (Sprint 8, CA8.9).
+class _FirstAccount extends StatelessWidget {
+  const _FirstAccount();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('first-account'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: SpriteAnimation.pose(
+              CharacterPose.ecoPoint,
+              height: 120,
+              animate: !MediaQuery.of(context).disableAnimations,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            AccountsPage.firstAccountMessage,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('create-first-account'),
+            icon: const Icon(Icons.add),
+            label: const Text('Crear mi primera cuenta'),
+            onPressed: () => context.push('/accounts/new'),
+          ),
+        ],
       ),
     );
   }

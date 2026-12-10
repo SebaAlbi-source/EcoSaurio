@@ -48,6 +48,18 @@ Decisiones del 2026-12-09 (Sprint 3):
   prorratear frecuencias (D7), y se muestra como estimación. No es dinero
   disponible (RN-005 sigue pendiente).
 
+Decisiones del 2026-12-10 (Sprint 8, D3, implementadas en
+`finance_core/commitments` como `DueStatus`):
+
+- Estado visible de un vencimiento a la fecha de hoy: **Atrasado** (venció y
+  no se resolvió), **Vence hoy**, **Vence en N días** (de 1 a 7 días),
+  **Pagado** (o Recibido) y **Omitido**. Si falta más de 7 días, sin
+  etiqueta.
+- Orden de las tarjetas: atrasados, hoy, pronto, más adelante y al final los
+  resueltos; a igual estado, por fecha y nombre.
+- «Ya lo pagué» no registra nada por sí solo: abre la confirmación con el
+  monto estimado ya puesto, y solo al confirmar se crea el gasto (D4).
+
 ## RN-004 — Saldo de cuenta
 
 Regla conceptual:

@@ -39,6 +39,9 @@ final class MonthEstimate {
 
 /// Calendario de vencimientos (US-14, US-15, US-16).
 abstract final class CommitmentAgenda {
+  /// Días que cubre [upcoming] por defecto.
+  static const upcomingDays = 30;
+
   /// Vencimientos de compromisos **activos** entre [from] y [to], con su
   /// estado a la fecha [today]. Los resueltos se incluyen con su estado.
   static List<Occurrence> between(
@@ -108,7 +111,7 @@ abstract final class CommitmentAgenda {
     Iterable<Commitment> commitments,
     Iterable<Resolution> resolutions,
     LocalDate today, {
-    int days = 30,
+    int days = upcomingDays,
   }) => between(
     commitments,
     resolutions,
@@ -196,5 +199,88 @@ abstract final class CommitmentAgenda {
         dueDate.daysUntil(m.date).abs();
     result.sort((a, b) => score(a).compareTo(score(b)));
     return result;
+  }
+}
+
+/// Etiqueta de estado de un vencimiento para la tarjeta de pago pendiente
+/// (Sprint 8, D3).
+enum DueLabel {
+  /// Venció y no se resolvió.
+  overdue,
+
+  /// Vence hoy.
+  dueToday,
+
+  /// Vence dentro de [DueStatus.soonDays] días.
+  dueSoon,
+
+  /// Pagado o recibido.
+  paid,
+
+  /// Omitido.
+  skipped,
+
+  /// Falta más de [DueStatus.soonDays] días: sin etiqueta.
+  later,
+}
+
+/// Estado visible de un vencimiento a la fecha de hoy (D3).
+@immutable
+final class DueStatus {
+  const DueStatus._(this.label, this.daysLeft);
+
+  /// Días hasta el vencimiento que cuentan como «pronto».
+  static const soonDays = 7;
+
+  /// Calcula el estado de [occurrence] a la fecha [today].
+  factory DueStatus.of(Occurrence occurrence, LocalDate today) {
+    final days = today.daysUntil(occurrence.dueDate);
+    final label = switch (occurrence.status) {
+      OccurrenceStatus.paid => DueLabel.paid,
+      OccurrenceStatus.skipped => DueLabel.skipped,
+      OccurrenceStatus.overdue => DueLabel.overdue,
+      OccurrenceStatus.pending when days < 0 => DueLabel.overdue,
+      OccurrenceStatus.pending when days == 0 => DueLabel.dueToday,
+      OccurrenceStatus.pending when days <= soonDays => DueLabel.dueSoon,
+      OccurrenceStatus.pending => DueLabel.later,
+    };
+    return DueStatus._(label, days);
+  }
+
+  final DueLabel label;
+
+  /// Días hasta el vencimiento; negativo si ya pasó.
+  final int daysLeft;
+
+  /// Orden de las tarjetas: atrasados primero, luego hoy, pronto, más
+  /// adelante y al final los resueltos.
+  int get priority => switch (label) {
+    DueLabel.overdue => 0,
+    DueLabel.dueToday => 1,
+    DueLabel.dueSoon => 2,
+    DueLabel.later => 3,
+    DueLabel.paid => 4,
+    DueLabel.skipped => 5,
+  };
+
+  /// Ordena [occurrences] por [priority] y luego por fecha y nombre, sin
+  /// cambiar la lista original.
+  static List<Occurrence> sortForCards(
+    Iterable<Occurrence> occurrences,
+    LocalDate today,
+  ) {
+    final list = occurrences.toList();
+    list.sort((a, b) {
+      final byPriority = DueStatus.of(
+        a,
+        today,
+      ).priority.compareTo(DueStatus.of(b, today).priority);
+      if (byPriority != 0) return byPriority;
+      final byDate = a.dueDate.compareTo(b.dueDate);
+      return byDate != 0
+          ? byDate
+          : a.commitment.name.compareTo(b.commitment.name);
+    });
+    return list;
   }
 }

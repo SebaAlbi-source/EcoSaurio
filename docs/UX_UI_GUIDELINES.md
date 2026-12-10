@@ -86,6 +86,29 @@ Las poses y expresiones nuevas deben derivarse de las referencias oficiales y ma
   (`MoneyInputFormatter`). El saldo inicial de una cuenta empieza vacío y
   vacío vale 0.
 
+## 5.3 Decisiones del 2026-12-10 (Sprint 8)
+
+- **Fichas en lugar de listas desplegables** para categoría, cuenta y tipo de
+  cuenta (`ChoiceChipsField`). Categorías: las 6 más usadas del tipo y una
+  ficha «Más» con la lista completa; la elegida siempre se ve (D1).
+- **Fecha con fichas** «Hoy», «Ayer» y «Otra fecha» en movimientos y
+  transferencias. Los vencimientos y fechas de metas siguen con calendario.
+- **Nota plegada**: «Agregar nota» o «Agregar descripción» la abre; al editar
+  con texto, se ve abierta.
+- **Guardar fijo abajo** (`StickySaveBar`), fuera de la lista: queda sobre el
+  teclado. Los formularios usan una lista no perezosa para que todos los
+  campos existan al validar.
+- **Errores**: se salta al primer campo con error; el mensaje bajo el campo
+  es normal; Eco pasa a la pose de duda con una frase tranquila.
+- **Ayuda «?»** en monto, cuenta, categoría y saldo inicial (D5).
+- **Confirmación al guardar**: aviso flotante de 3 segundos con Eco feliz,
+  sin bloquear (D2). Abrir otro formulario lo quita para no tapar Guardar.
+- **Pagos pendientes como tarjetas** con estado de color y botón «Ya lo
+  pagué» / «Ya llegó» (D3, D4). Los resueltos del mes quedan en «Ya
+  resueltos».
+- **Primera cuenta**: sin cuentas, Eco señala el botón «Crear mi primera
+  cuenta».
+
 ## 6. Pendientes
 
 - Confirmar valores HEX exactos.

@@ -17,6 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show ChoiceChip, ListTile, ScaffoldMessenger, ScaffoldMessengerState;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -151,7 +153,16 @@ void main() {
     await create('Efectivo', '-15000');
     expect(total(tester), r'$1.235.000');
 
+    // El aviso de «guardado» (Sprint 8) puede tapar lo que se toca abajo.
+    void dismissSnackBars() {
+      for (final m in find.byType(ScaffoldMessenger).evaluate()) {
+        final state = (m as StatefulElement).state as ScaffoldMessengerState;
+        state.removeCurrentSnackBar();
+      }
+    }
+
     Future<void> tapKey(String key) async {
+      dismissSnackBars();
       await hideKeyboard(tester);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key(key)));
@@ -159,9 +170,29 @@ void main() {
     }
 
     Future<void> tapText(String text) async {
+      dismissSnackBars();
       await hideKeyboard(tester);
       await tester.ensureVisible(find.text(text).last);
       await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+
+    // Campos de fichas (Sprint 8): toca la ficha o la busca en «Más».
+    Future<void> pick(String field, String option) async {
+      await hideKeyboard(tester);
+      final chip = find.descendant(
+        of: find.byKey(Key(field)),
+        matching: find.widgetWithText(ChoiceChip, option),
+      );
+      if (chip.evaluate().isNotEmpty) {
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+      } else {
+        await tapKey('${field.replaceFirst('field-', 'chip-')}-more');
+        final row = find.widgetWithText(ListTile, option).last;
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+      }
       await tester.pumpAndSettle();
     }
 
@@ -206,10 +237,8 @@ void main() {
       await tapKey('add-movement');
       await tapKey('add-$kind');
       await tester.enterText(find.byKey(const Key('field-amount')), amount);
-      await tapKey('field-account');
-      await tapText(account);
-      await tapKey('field-category');
-      await tapText(category);
+      await pick('field-account', account);
+      await pick('field-category', category);
       await tapKey('save-movement');
     }
 
@@ -220,10 +249,8 @@ void main() {
 
     await tapKey('add-movement');
     await tapKey('add-transfer');
-    await tapKey('field-from');
-    await tapText('Cuenta corriente');
-    await tapKey('field-to');
-    await tapText('Efectivo');
+    await pick('field-from', 'Cuenta corriente');
+    await pick('field-to', 'Efectivo');
     await tester.enterText(find.byKey(const Key('field-amount')), '100000');
     await tapKey('save-transfer');
     // La transferencia no cambia ingresos ni gastos.
@@ -255,8 +282,7 @@ void main() {
     expect(text('estimate-commitments'), r'$300.000');
     await tester.tap(find.text('Arriendo').first);
     await tester.pumpAndSettle();
-    await tapKey('field-account');
-    await tapText('Cuenta corriente');
+    await pick('field-account', 'Cuenta corriente');
     await tapKey('confirm-payment');
     await tapKey('nav-accounts');
     expect(total(tester), r'$1.800.000');
@@ -290,8 +316,7 @@ void main() {
     // Presupuesto de Alimentación: el gasto se eliminó, queda todo.
     await tapOnHome('open-budgets');
     await tapKey('add-budget');
-    await tapKey('field-category');
-    await tapText('Alimentación');
+    await pick('field-category', 'Alimentación');
     await tester.enterText(find.byKey(const Key('field-limit')), '100.000');
     await tapKey('save-budget');
     expect(find.textContaining(r'$0 de $100.000 · 0 %'), findsOneWidget);
@@ -306,15 +331,13 @@ void main() {
     await tapKey('add-goal');
     await tester.enterText(find.byKey(const Key('field-name')), 'Viaje');
     await tester.enterText(find.byKey(const Key('field-target')), '500.000');
-    await tapKey('field-account');
-    await tapText('Efectivo');
+    await pick('field-account', 'Efectivo');
     await tapKey('save-goal');
     await tapText('Viaje');
     await tapKey('goal-contribute');
     await tester.enterText(find.byKey(const Key('field-amount')), '100000');
     await tapKey('field-move');
-    await tapKey('field-from');
-    await tapText('Cuenta corriente');
+    await pick('field-from', 'Cuenta corriente');
     await tapKey('save-contribution');
     expect(text('goal-saved'), r'$100.000');
     expect(text('goal-remaining'), r'Falta $400.000');

@@ -51,4 +51,23 @@ abstract final class CommitmentLabels {
     CommitmentRuleViolation.movementNotEligible =>
       'Ese movimiento no corresponde a este pago pendiente.',
   };
+
+  /// Etiqueta de estado de una tarjeta de pago pendiente (Sprint 8, D3).
+  /// Nula cuando falta más de una semana.
+  static String? due(DueStatus status, {required bool income}) =>
+      switch (status.label) {
+        DueLabel.overdue => 'Atrasado',
+        DueLabel.dueToday => income ? 'Llega hoy' : 'Vence hoy',
+        DueLabel.dueSoon when status.daysLeft == 1 =>
+          income ? 'Llega mañana' : 'Vence mañana',
+        DueLabel.dueSoon =>
+          '${income ? 'Llega' : 'Vence'} en ${status.daysLeft} días',
+        DueLabel.paid => income ? 'Recibido' : 'Pagado',
+        DueLabel.skipped => 'Omitido',
+        DueLabel.later => null,
+      };
+
+  /// Botón de la tarjeta para marcar un vencimiento como resuelto.
+  static String resolveAction({required bool income}) =>
+      income ? 'Ya llegó' : 'Ya lo pagué';
 }

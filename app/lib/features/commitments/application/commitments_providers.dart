@@ -43,14 +43,29 @@ class CommitmentsView {
   CommitmentsView({
     required this.commitments,
     required List<Resolution> resolutions,
-    required LocalDate today,
-  }) : overdue = CommitmentAgenda.overdue(commitments, resolutions, today),
+    required this.today,
+  }) : overdue = DueStatus.sortForCards(
+         CommitmentAgenda.overdue(commitments, resolutions, today),
+         today,
+       ),
        upcoming = CommitmentAgenda.upcoming(commitments, resolutions, today),
+       resolvedThisMonth = CommitmentAgenda.between(
+         commitments,
+         resolutions,
+         LocalDate(today.year, today.month, 1),
+         today.addDays(CommitmentAgenda.upcomingDays),
+         today,
+       ).where((o) => o.status == OccurrenceStatus.paid).toList(),
        month = CommitmentAgenda.month(commitments, today, Currency.clp);
 
   final List<Commitment> commitments;
+  final LocalDate today;
   final List<Occurrence> overdue;
   final List<Occurrence> upcoming;
+
+  /// Vencimientos de este mes (o de los próximos días) ya pagados o
+  /// recibidos: la tarjeta queda como «Pagado» (Sprint 8, CA8.8).
+  final List<Occurrence> resolvedThisMonth;
   final MonthEstimate month;
 
   List<Commitment> ofKind(CommitmentKind kind) =>

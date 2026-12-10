@@ -9,6 +9,13 @@ import '../../accounts/application/accounts_providers.dart';
 import '../../categories/application/categories_providers.dart';
 import '../application/movements_providers.dart';
 import '../application/movements_service.dart';
+import '../../../core/widgets/forms/choice_chips_field.dart';
+import '../../../core/widgets/forms/collapsible_note_field.dart';
+import '../../../core/widgets/forms/date_chips_field.dart';
+import '../../../core/widgets/forms/field_help_button.dart';
+import '../../../core/widgets/forms/form_reveal.dart';
+import '../../../core/widgets/forms/sticky_save_bar.dart';
+import '../../companions/presentation/save_confirmation.dart';
 import 'date_field.dart';
 import 'movement_labels.dart';
 import '../../companions/application/dialogue_catalog.dart';
@@ -42,6 +49,8 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
   String? _error;
   bool _loaded = false;
   bool _saving = false;
+  bool _deleting = false;
+  int _errorCount = 0;
 
   bool get _isEditing => widget.movementId != null;
 
@@ -87,7 +96,10 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
 
   Future<void> _submit() async {
     setState(() => _error = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) {
+      setState(() => _errorCount++);
+      return;
+    }
     setState(() => _saving = true);
     final service = ref.read(movementsServiceProvider);
     final amount = Money.clp(MoneyInput.parseClp(_amount.text)!);
@@ -113,6 +125,7 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
 
   Future<void> _delete() async {
     if (!await confirmDelete(context, 'este movimiento')) return;
+    _deleting = true;
     final result = await ref
         .read(movementsServiceProvider)
         .delete(widget.movementId!);
@@ -123,10 +136,16 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
     if (!mounted) return;
     setState(() => _saving = false);
     switch (result) {
-      case MovementSaved() || MovementNotFound():
+      case MovementSaved():
+        if (!_deleting) announceSaved(context, ref);
+        context.pop();
+      case MovementNotFound():
         context.pop();
       case MovementRejected(:final violation):
-        setState(() => _error = MovementLabels.violation(violation));
+        setState(() {
+          _error = MovementLabels.violation(violation);
+          _errorCount++;
+        });
     }
   }
 
@@ -138,6 +157,15 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
     final accounts = ref.watch(accountsStreamProvider).value ?? const [];
     final categories = ref.watch(categoriesStreamProvider).value ?? const [];
     final today = ref.watch(todayProvider)();
+    final categoryKind = _loaded && _kind == MovementKind.income
+        ? CategoryKind.income
+        : CategoryKind.expense;
+    final usage = ref.watch(categoryUsageProvider);
+    final categoryOptions = [
+      for (final c in byUsage(categories, usage))
+        if (c.kind == categoryKind && (!c.archived || c.id == _categoryId))
+          ChipOption(c.id, c.name),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
@@ -159,112 +187,113 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
                 : _kind == MovementKind.income
                 ? CompanionSituation.incomeNew
                 : CompanionSituation.expenseNew,
+            errorCount: _errorCount,
           ),
           Expanded(
             child: !_loaded
                 ? const Center(child: CircularProgressIndicator())
                 : Form(
                     key: _formKey,
-                    child: ListView(
+                    child: SingleChildScrollView(
                       padding: const EdgeInsets.all(16),
-                      children: [
-                        if (_error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Text(
-                              _error!,
-                              key: const Key('form-error'),
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                _error!,
+                                key: const Key('form-error'),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
                               ),
                             ),
-                          ),
-                        TextFormField(
-                          key: const Key('field-amount'),
-                          controller: _amount,
-                          decoration: const InputDecoration(
-                            labelText: 'Monto',
-                            prefixText: r'$ ',
-                          ),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [MoneyInputFormatter()],
-                          validator: (v) {
-                            final value = MoneyInput.parseClp(v ?? '');
-                            return value == null || value <= 0
-                                ? MovementLabels.invalidAmount
-                                : null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        DateField(
-                          key: const Key('field-date'),
-                          value: _date,
-                          today: today,
-                          onChanged: (d) => setState(() => _date = d),
-                        ),
-                        const SizedBox(height: 16),
-                        DropdownButtonFormField<String>(
-                          key: const Key('field-account'),
-                          initialValue: _accountId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Cuenta',
-                          ),
-                          items: [
-                            for (final a in accounts)
-                              if (a.isActive || a.id == _accountId)
-                                DropdownMenuItem(
-                                  value: a.id,
-                                  child: Text(a.name),
+                          TextFormField(
+                            key: const Key('field-amount'),
+                            controller: _amount,
+                            decoration: InputDecoration(
+                              labelText: 'Monto',
+                              prefixText: r'$ ',
+                              suffixIcon: FieldHelpButton(
+                                key: const Key('help-amount'),
+                                text: DialogueCatalog.help(
+                                  FieldHelpTopic.amount,
                                 ),
-                          ],
-                          validator: (v) =>
-                              v == null ? 'Elige una cuenta.' : null,
-                          onChanged: (id) => setState(() => _accountId = id),
-                        ),
-                        const SizedBox(height: 16),
-                        DropdownButtonFormField<String>(
-                          key: const Key('field-category'),
-                          initialValue: _categoryId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Categoría',
+                              ),
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [MoneyInputFormatter()],
+                            validator: (v) {
+                              final value = MoneyInput.parseClp(v ?? '');
+                              return value == null || value <= 0
+                                  ? MovementLabels.invalidAmount
+                                  : null;
+                            },
                           ),
-                          items: [
-                            for (final c in categories)
-                              if (c.kind ==
-                                      (_kind == MovementKind.income
-                                          ? CategoryKind.income
-                                          : CategoryKind.expense) &&
-                                  (!c.archived || c.id == _categoryId))
-                                DropdownMenuItem(
-                                  value: c.id,
-                                  child: Text(c.name),
-                                ),
-                          ],
-                          validator: (v) =>
-                              v == null ? 'Elige una categoría.' : null,
-                          onChanged: (id) => setState(() => _categoryId = id),
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          key: const Key('field-description'),
-                          controller: _description,
-                          decoration: const InputDecoration(
-                            labelText: 'Descripción (opcional)',
+                          const SizedBox(height: 16),
+                          ChoiceChipsField<String>(
+                            key: const Key('field-category'),
+                            label: 'Categoría',
+                            chipKeyPrefix: 'category',
+                            options: categoryOptions,
+                            value: _categoryId,
+                            maxVisible: 6,
+                            help: FieldHelpButton(
+                              key: const Key('help-category'),
+                              text: DialogueCatalog.help(
+                                FieldHelpTopic.category,
+                              ),
+                            ),
+                            validator: (v) =>
+                                v == null ? 'Elige una categoría.' : null,
+                            onChanged: (id) => setState(() => _categoryId = id),
                           ),
-                          maxLength: MovementRules.maxDescriptionLength,
-                          textCapitalization: TextCapitalization.sentences,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          key: const Key('save-movement'),
-                          onPressed: _saving ? null : _submit,
-                          child: const Text('Guardar'),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          ChoiceChipsField<String>(
+                            key: const Key('field-account'),
+                            label: 'Cuenta',
+                            chipKeyPrefix: 'account',
+                            options: [
+                              for (final a in accounts)
+                                if (a.isActive || a.id == _accountId)
+                                  ChipOption(a.id, a.name),
+                            ],
+                            value: _accountId,
+                            help: FieldHelpButton(
+                              key: const Key('help-account'),
+                              text: DialogueCatalog.help(
+                                FieldHelpTopic.account,
+                              ),
+                            ),
+                            validator: (v) =>
+                                v == null ? 'Elige una cuenta.' : null,
+                            onChanged: (id) => setState(() => _accountId = id),
+                          ),
+                          const SizedBox(height: 16),
+                          DateChipsField(
+                            key: const Key('field-date'),
+                            value: _date,
+                            today: today,
+                            onChanged: (d) => setState(() => _date = d),
+                          ),
+                          const SizedBox(height: 8),
+                          CollapsibleNoteField(
+                            fieldKey: const Key('field-description'),
+                            controller: _description,
+                            label: 'Descripción (opcional)',
+                            buttonLabel: 'Agregar descripción',
+                            maxLength: MovementRules.maxDescriptionLength,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+          ),
+          StickySaveBar(
+            buttonKey: const Key('save-movement'),
+            onPressed: _saving || !_loaded ? null : _submit,
           ),
         ],
       ),

@@ -1,4 +1,11 @@
 import 'package:finance_core/finance_core.dart';
+
+import '../../../core/widgets/forms/choice_chips_field.dart';
+import '../../../core/widgets/forms/field_help_button.dart';
+import '../../../core/widgets/forms/form_reveal.dart';
+import '../../../core/widgets/forms/sticky_save_bar.dart';
+import '../../../features/companions/presentation/save_confirmation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +42,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
   String? _nameError;
   bool _loaded = false;
   bool _saving = false;
+  int _errorCount = 0;
 
   @override
   void initState() {
@@ -75,7 +83,10 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
 
   Future<void> _submit() async {
     setState(() => _nameError = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) {
+      setState(() => _errorCount++);
+      return;
+    }
     setState(() => _saving = true);
     final service = ref.read(accountsServiceProvider);
     final balance = Money.clp(_parseBalance(_balance.text)!);
@@ -96,9 +107,13 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     setState(() => _saving = false);
     switch (result) {
       case AccountSaved():
+        announceSaved(context, ref);
         context.pop();
       case AccountRejected(:final violation):
-        setState(() => _nameError = AccountLabels.violation(violation));
+        setState(() {
+          _nameError = AccountLabels.violation(violation);
+          _errorCount++;
+        });
       case AccountNotFound():
         context.pop();
     }
@@ -120,109 +135,114 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
             situation: widget.isEditing
                 ? CompanionSituation.edit
                 : CompanionSituation.accountNew,
+            errorCount: _errorCount,
           ),
           Expanded(
             child: !_loaded
                 ? const Center(child: CircularProgressIndicator())
                 : Form(
                     key: _formKey,
-                    child: ListView(
+                    child: SingleChildScrollView(
                       padding: const EdgeInsets.all(16),
-                      children: [
-                        TextFormField(
-                          key: const Key('field-name'),
-                          controller: _name,
-                          decoration: InputDecoration(
-                            labelText: 'Nombre',
-                            errorText: _nameError,
-                          ),
-                          maxLength: AccountRules.maxNameLength,
-                          textCapitalization: TextCapitalization.sentences,
-                          validator: (value) =>
-                              AccountRules.normalizeName(value ?? '').isEmpty
-                              ? AccountLabels.violation(
-                                  AccountRuleViolation.emptyName,
-                                )
-                              : null,
-                        ),
-                        const SizedBox(height: 8),
-                        DropdownButtonFormField<AccountType>(
-                          key: const Key('field-type'),
-                          initialValue: _type,
-                          decoration: const InputDecoration(
-                            labelText: 'Tipo de cuenta',
-                          ),
-                          items: [
-                            for (final type in AccountType.values)
-                              DropdownMenuItem(
-                                value: type,
-                                child: Text(AccountLabels.type(type)),
-                              ),
-                          ],
-                          onChanged: (type) => setState(() => _type = type!),
-                        ),
-                        const SizedBox(height: 16),
-                        DropdownButtonFormField<Currency>(
-                          key: const Key('field-currency'),
-                          initialValue: Currency.clp,
-                          decoration: const InputDecoration(
-                            labelText: 'Moneda',
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: Currency.clp,
-                              child: Text('CLP · Peso chileno'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            key: const Key('field-name'),
+                            controller: _name,
+                            decoration: InputDecoration(
+                              labelText: 'Nombre',
+                              errorText: _nameError,
                             ),
-                          ],
-                          onChanged: null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          key: const Key('field-balance'),
-                          controller: _balance,
-                          decoration: const InputDecoration(
-                            labelText: 'Saldo inicial',
-                            prefixText: r'$ ',
-                            hintText: '0',
-                            helperText: 'Puede ser positivo, cero o negativo. Vacío es 0.',
+                            maxLength: AccountRules.maxNameLength,
+                            textCapitalization: TextCapitalization.sentences,
+                            validator: (value) =>
+                                AccountRules.normalizeName(value ?? '').isEmpty
+                                ? AccountLabels.violation(
+                                    AccountRuleViolation.emptyName,
+                                  )
+                                : null,
                           ),
-                          keyboardType: const TextInputType.numberWithOptions(
-                            signed: true,
+                          const SizedBox(height: 8),
+                          ChoiceChipsField<AccountType>(
+                            key: const Key('field-type'),
+                            label: 'Tipo de cuenta',
+                            chipKeyPrefix: 'type',
+                            idOf: (type) => type.name,
+                            value: _type,
+                            options: [
+                              for (final type in AccountType.values)
+                                ChipOption(type, AccountLabels.type(type)),
+                            ],
+                            onChanged: (type) => setState(() => _type = type),
                           ),
-                          inputFormatters: [
-                            MoneyInputFormatter(allowNegative: true),
-                          ],
-                          validator: (value) =>
-                              _parseBalance(value ?? '') == null
-                              ? AccountLabels.invalidAmount
-                              : null,
-                        ),
-                        if (widget.isEditing) ...[
                           const SizedBox(height: 16),
-                          SwitchListTile(
-                            key: const Key('field-active'),
-                            title: const Text('Cuenta activa'),
-                            subtitle: const Text(
-                              'Las cuentas desactivadas conservan sus datos y no '
-                              'suman al total.',
+                          DropdownButtonFormField<Currency>(
+                            key: const Key('field-currency'),
+                            initialValue: Currency.clp,
+                            decoration: const InputDecoration(
+                              labelText: 'Moneda',
                             ),
-                            value: _status == AccountStatus.active,
-                            onChanged: (active) => setState(
-                              () => _status = active
-                                  ? AccountStatus.active
-                                  : AccountStatus.inactive,
-                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: Currency.clp,
+                                child: Text('CLP · Peso chileno'),
+                              ),
+                            ],
+                            onChanged: null,
                           ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            key: const Key('field-balance'),
+                            controller: _balance,
+                            decoration: InputDecoration(
+                              labelText: 'Saldo inicial',
+                              prefixText: r'$ ',
+                              hintText: '0',
+                              suffixIcon: FieldHelpButton(
+                                key: const Key('help-balance'),
+                                text: DialogueCatalog.help(
+                                  FieldHelpTopic.openingBalance,
+                                ),
+                              ),
+                              helperText: 'Puede ser positivo, cero o negativo. Vacío es 0.',
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              signed: true,
+                            ),
+                            inputFormatters: [
+                              MoneyInputFormatter(allowNegative: true),
+                            ],
+                            validator: (value) =>
+                                _parseBalance(value ?? '') == null
+                                ? AccountLabels.invalidAmount
+                                : null,
+                          ),
+                          if (widget.isEditing) ...[
+                            const SizedBox(height: 16),
+                            SwitchListTile(
+                              key: const Key('field-active'),
+                              title: const Text('Cuenta activa'),
+                              subtitle: const Text(
+                                'Las cuentas desactivadas conservan sus datos y no '
+                                'suman al total.',
+                              ),
+                              value: _status == AccountStatus.active,
+                              onChanged: (active) => setState(
+                                () => _status = active
+                                    ? AccountStatus.active
+                                    : AccountStatus.inactive,
+                              ),
+                            ),
+                          ],
                         ],
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          key: const Key('save-account'),
-                          onPressed: _saving ? null : _submit,
-                          child: const Text('Guardar'),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+          ),
+          StickySaveBar(
+            buttonKey: const Key('save-account'),
+            onPressed: _saving ? null : _submit,
           ),
         ],
       ),

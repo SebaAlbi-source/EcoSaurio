@@ -67,10 +67,8 @@ void main() {
     await settle(tester);
   }
 
-  Future<void> choose(WidgetTester tester, String field, String option) async {
-    await tap(tester, find.byKey(Key(field)));
-    await tap(tester, find.text(option).last);
-  }
+  Future<void> choose(WidgetTester tester, String field, String option) =>
+      pickChip(tester, field, option);
 
   Future<void> goToMovements(WidgetTester tester) =>
       tap(tester, find.byKey(const Key('nav-movements')));
@@ -104,10 +102,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('field-amount')), '20.000');
     await choose(tester, 'field-account', 'Banco');
     await choose(tester, 'field-category', 'Alimentación');
-    await tester.enterText(
-      find.byKey(const Key('field-description')),
-      'Almacén',
-    );
+    await enterNote(tester, 'field-description', 'Almacén');
     await tap(tester, find.byKey(const Key('save-movement')));
 
     expect(find.text('Alimentación'), findsOneWidget);

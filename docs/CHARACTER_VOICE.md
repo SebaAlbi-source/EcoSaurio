@@ -1,8 +1,17 @@
 # ECOSAURIO — Personalidad y diálogos de Eco y Saurio
 
-**Código:** ECO-DOC-011 · **Versión:** 0.2 · **Estado:** Aprobado por el
+**Código:** ECO-DOC-011 · **Versión:** 0.3 · **Estado:** Aprobado por el
 propietario el 2026-12-10, con los cambios del Sprint 7 (decisiones D1 a D6
-del [plan](sprints/sprint-07/PLAN.md)).
+del [plan](sprints/sprint-07/PLAN.md)) y del Sprint 8
+([plan](sprints/sprint-08/PLAN.md)).
+
+> **Cambios de la versión 0.3 (Sprint 8):** después de guardar, Eco confirma
+> con un aviso breve (`form.saved`, D2); si se intenta guardar con errores,
+> Eco cambia a la pose de duda y dice una frase tranquila (`form.error`,
+> T16), y hay ayudas cortas por campo (D5). Esto cambia R-09 (la frase ya no
+> es fija si hay un error) y la fila `error.validation.1` de la sección 6.12:
+> el mensaje bajo el campo sigue siendo normal, sin personaje ni juegos de
+> palabras, pero Eco acompaña arriba. Textos en la sección 6.0.
 
 > **Cambios de la versión 0.2 (Sprint 7):** Eco aparece en todos los
 > formularios con una frase distinta cada vez y una palabra dino en cada una
@@ -114,7 +123,7 @@ comillas ni cursiva en la app.
 | R-06 | Sin juegos de palabras en frases con cifras, fechas o pagos pendientes si pueden confundir. Montos y fechas siempre literales. Ante la duda, versión literal. |
 | R-07 | En los formularios, Eco usa una palabra dino en cada frase (D1, Sprint 7). En los demás mensajes, en uno de cada tres como máximo. Nunca dos en el mismo mensaje. |
 | R-08 | No inventar datos ni prometer dinero disponible que no exista. |
-| R-09 | Eco acompaña cada formulario desde arriba, con su frase fija mientras está abierto (D1, Sprint 7). Nunca tapa campos (se achica con el teclado), nunca bloquea ni retrasa botones, y no aparecen diálogos ni animaciones nuevas en medio de una confirmación o un pago. |
+| R-09 | Eco acompaña cada formulario desde arriba, con su frase fija mientras está abierto (D1, Sprint 7), salvo que se intente guardar con errores: entonces cambia a una frase tranquila de `form.error` (Sprint 8). Nunca tapa campos (se achica con el teclado), nunca bloquea ni retrasa botones, y no aparecen diálogos ni animaciones nuevas en medio de una confirmación o un pago. |
 | R-10 | Pocas notificaciones (sección 8.3). |
 | R-11 | Con "reducir movimiento" activo, el personaje se muestra en un cuadro fijo y el mensaje aparece sin animación. |
 | R-12 | El mensaje nunca es el único lugar donde está un dato importante: la cifra o el aviso también aparecen en la interfaz normal. |
@@ -257,6 +266,39 @@ hasta 120 caracteres.
 5. Equivocarse es parte del dinocamino. Ajustemos.
 6. Cambia lo que necesites; yo guardo la dinoversión nueva.
 
+**Después de guardar (Sprint 8)** (`form.saved`, pose `ecoHappy`, aviso de 3
+segundos en la pantalla de destino)
+
+1. ¡Listo, dinoamigo! Quedó guardado.
+2. ¡Dinoanotado! Tus números siguen al día.
+3. Guardadito. ¡Eso es puro dinoorden!
+4. ¡Bacán! Un dinopaso más para ordenar tus lucas.
+5. Quedó registrado. ¡Dinoéxito!
+6. ¡Hecho! Saurio ya puede revisarlo en su dinoanálisis.
+
+**Al intentar guardar con errores (Sprint 8)** (`form.error`, pose
+`ecoDoubt`; el mensaje bajo cada campo sigue siendo normal)
+
+1. Tranqui, dinoamigo: falta un dato. Te llevo al campo.
+2. Casi, casi. Revisemos el campo marcado, sin dinodrama.
+3. Ups, algo quedó a medias. Lo arreglamos al tiro, dinoamigo.
+4. Un dato más y quedamos dinolistos.
+5. No pasa nada: te marqué lo que falta. ¡Dinoánimo!
+6. Mira el campo en rojo; con eso quedamos dinoperfectos.
+
+**Ayuda por campo (Sprint 8, D5)** (ícono «?», pose `ecoPoint`)
+
+| Campo | Texto |
+| --- | --- |
+| Monto | Escribe el monto sin puntos; yo los pongo. Solo pesos enteros, dinoamigo. |
+| Cuenta | Es de dónde salió o a dónde llegó la plata. Así tus dinosaldos cuadran. |
+| Categoría | Te muestro primero las que más usas. Toca «Más» para ver todas tus dinocategorías. |
+| Saldo inicial | Lo que tiene la cuenta hoy. Si no lo sabes, déjalo vacío y lo ajustamos después, sin dinoapuro. |
+
+**Primera cuenta (Sprint 8, CA8.9)** (pose `ecoPoint`): ¡Hola, dinoamigo!
+Empecemos por tu primera cuenta: el banco, la cuenta RUT o la plata en
+efectivo.
+
 ### 6.1 Bienvenida (Sprint 1, ya implementada)
 
 Disparador: primera apertura de la app. Cuadros: Eco 5, Saurio 4.
@@ -395,7 +437,7 @@ Ver sección 7. Textos propuestos, **desactivados**:
 | Id | Disparador | Personaje | Texto | Cuadro |
 | --- | --- | --- | --- | --- |
 | `error.save.1` | No se pudo guardar | Eco | No pude guardar el cambio. Tus datos anteriores siguen intactos. Intenta de nuevo. | Eco 4 |
-| `error.validation.1` | Campo inválido | — | Mensaje de formulario normal, sin personaje (R-09). | — |
+| `error.validation.1` | Campo inválido | — | Mensaje de formulario normal bajo el campo, sin humor. Eco acompaña arriba con `form.error` (Sprint 8). | — |
 | `error.database.1` | No abre la base | Eco | No pude abrir tus datos. No se borró nada. Reinicia la app; si sigue, revisa Ayuda. | Eco 4 |
 | `confirm.delete.1` | Antes de borrar algo | — | Diálogo del sistema, sin personaje ni humor. | — |
 | `confirm.deleted.1` | Tras borrar | Eco | Eliminado. | Eco 1 |

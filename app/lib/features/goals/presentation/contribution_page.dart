@@ -1,4 +1,12 @@
 import 'package:finance_core/finance_core.dart';
+
+import '../../../core/widgets/forms/choice_chips_field.dart';
+import '../../../core/widgets/forms/field_help_button.dart';
+import '../../../core/widgets/forms/form_reveal.dart';
+import '../../../core/widgets/forms/sticky_save_bar.dart';
+import '../../../features/companions/presentation/save_confirmation.dart';
+import '../../../core/widgets/forms/collapsible_note_field.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +45,7 @@ class _ContributionPageState extends ConsumerState<ContributionPage> {
   String? _fromId;
   String? _error;
   bool _saving = false;
+  int _errorCount = 0;
 
   @override
   void dispose() {
@@ -47,7 +56,10 @@ class _ContributionPageState extends ConsumerState<ContributionPage> {
 
   Future<void> _submit() async {
     setState(() => _error = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) {
+      setState(() => _errorCount++);
+      return;
+    }
     setState(() => _saving = true);
     final service = ref.read(goalsServiceProvider);
     final amount = Money.clp(MoneyInput.parseClp(_amount.text)!);
@@ -68,10 +80,16 @@ class _ContributionPageState extends ConsumerState<ContributionPage> {
     if (!mounted) return;
     setState(() => _saving = false);
     switch (result) {
-      case GoalDone() || GoalNotFound():
+      case GoalDone():
+        announceSaved(context, ref);
+        context.pop();
+      case GoalNotFound():
         context.pop();
       case GoalRejected(:final violation):
-        setState(() => _error = GoalLabels.violation(violation));
+        setState(() {
+          _error = GoalLabels.violation(violation);
+          _errorCount++;
+        });
     }
   }
 
@@ -97,101 +115,103 @@ class _ContributionPageState extends ConsumerState<ContributionPage> {
             situation: widget.withdraw
                 ? CompanionSituation.withdrawal
                 : CompanionSituation.contribution,
+            errorCount: _errorCount,
           ),
           Expanded(
             child: Form(
               key: _formKey,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        key: const Key('form-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          _error!,
+                          key: const Key('form-error'),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
-                    ),
-                  TextFormField(
-                    key: const Key('field-amount'),
-                    controller: _amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Monto',
-                      prefixText: r'$ ',
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [MoneyInputFormatter()],
-                    validator: (v) {
-                      final value = MoneyInput.parseClp(v ?? '');
-                      return value == null || value <= 0
-                          ? GoalLabels.violation(
-                              GoalRuleViolation.zeroContribution,
-                            )
-                          : null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  DateField(
-                    key: const Key('field-date'),
-                    value: _date,
-                    today: today,
-                    onChanged: (d) => setState(() => _date = d),
-                  ),
-                  TextFormField(
-                    key: const Key('field-note'),
-                    controller: _note,
-                    decoration: const InputDecoration(
-                      labelText: 'Nota (opcional)',
-                    ),
-                    maxLength: 60,
-                  ),
-                  if (canMove) ...[
-                    SwitchListTile(
-                      key: const Key('field-move'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('Mover el dinero a ${goalAccount.name}'),
-                      subtitle: const Text(
-                        'Crea una transferencia entre tus cuentas. No cuenta como '
-                        'gasto.',
+                    TextFormField(
+                      key: const Key('field-amount'),
+                      controller: _amount,
+                      decoration: InputDecoration(
+                        labelText: 'Monto',
+                        prefixText: r'$ ',
+                        suffixIcon: FieldHelpButton(
+                          key: const Key('help-amount'),
+                          text: DialogueCatalog.help(FieldHelpTopic.amount),
+                        ),
                       ),
-                      value: _move,
-                      onChanged: (v) => setState(() => _move = v),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [MoneyInputFormatter()],
+                      validator: (v) {
+                        final value = MoneyInput.parseClp(v ?? '');
+                        return value == null || value <= 0
+                            ? GoalLabels.violation(
+                                GoalRuleViolation.zeroContribution,
+                              )
+                            : null;
+                      },
                     ),
-                    if (_move)
-                      DropdownButtonFormField<String>(
-                        key: const Key('field-from'),
-                        initialValue: _fromId,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Desde'),
-                        items: [
-                          for (final a in accounts)
-                            if (a.isActive && a.id != goalAccount.id)
-                              DropdownMenuItem(
-                                value: a.id,
-                                child: Text(a.name),
-                              ),
-                        ],
-                        validator: (v) =>
-                            v == null ? 'Elige una cuenta.' : null,
-                        onChanged: (id) => setState(() => _fromId = id),
+                    const SizedBox(height: 16),
+                    DateField(
+                      key: const Key('field-date'),
+                      value: _date,
+                      today: today,
+                      onChanged: (d) => setState(() => _date = d),
+                    ),
+                    const SizedBox(height: 8),
+                    CollapsibleNoteField(
+                      fieldKey: const Key('field-note'),
+                      controller: _note,
+                      maxLength: 60,
+                    ),
+                    if (canMove) ...[
+                      SwitchListTile(
+                        key: const Key('field-move'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text('Mover el dinero a ${goalAccount.name}'),
+                        subtitle: const Text(
+                          'Crea una transferencia entre tus cuentas. No cuenta como '
+                          'gasto.',
+                        ),
+                        value: _move,
+                        onChanged: (v) => setState(() => _move = v),
                       ),
-                  ] else if (!widget.withdraw)
-                    Text(
-                      'El aporte queda apartado en la meta; tus saldos no cambian.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-contribution'),
-                    onPressed: _saving ? null : _submit,
-                    child: Text(widget.withdraw ? 'Retirar' : 'Aportar'),
-                  ),
-                ],
+                      if (_move)
+                        ChoiceChipsField<String>(
+                          key: const Key('field-from'),
+                          label: 'Desde',
+                          chipKeyPrefix: 'from',
+                          value: _fromId,
+                          options: [
+                            for (final a in accounts)
+                              if (a.isActive && a.id != goalAccount.id)
+                                ChipOption(a.id, a.name),
+                          ],
+                          validator: (v) =>
+                              v == null ? 'Elige una cuenta.' : null,
+                          onChanged: (id) => setState(() => _fromId = id),
+                        ),
+                    ] else if (!widget.withdraw)
+                      Text(
+                        'El aporte queda apartado en la meta; tus saldos no cambian.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
               ),
             ),
+          ),
+          StickySaveBar(
+            buttonKey: const Key('save-contribution'),
+            label: widget.withdraw ? 'Retirar' : 'Aportar',
+            onPressed: _saving ? null : _submit,
           ),
         ],
       ),
