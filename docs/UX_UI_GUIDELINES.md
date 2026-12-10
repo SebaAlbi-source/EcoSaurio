@@ -43,6 +43,9 @@ No asumir que estos HEX son valores oficiales de marca: son una primera aproxima
 
 Eco acompaña tareas de registro y organización. Saurio acompaña análisis, estadísticas y recomendaciones.
 
+Cómo hablan, cuándo aparecen y cómo se evitan repeticiones: [CHARACTER_VOICE.md](CHARACTER_VOICE.md).
+Los mensajes nunca interrumpen un formulario ni una confirmación.
+
 Las poses y expresiones nuevas deben derivarse de las referencias oficiales y mantener continuidad visual.
 
 ## 5. Pantallas a diseñar
