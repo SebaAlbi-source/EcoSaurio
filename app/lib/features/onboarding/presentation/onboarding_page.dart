@@ -7,6 +7,7 @@ import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/money_format.dart';
 import '../../../core/formatting/money_input.dart';
 import '../../../core/persistence/today.dart';
+import '../../../core/companions/character_pose.dart';
 import '../../../core/widgets/sprite_animation.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../commitments/application/commitments_providers.dart';
@@ -186,7 +187,7 @@ class _EcoSays extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       SpriteAnimation(
-        frames: MascotFrames.ecoCoins,
+        frames: CharacterPose.ecoCoins.frames,
         semanticLabel: 'Eco',
         height: 72,
         animate: animate,
@@ -334,6 +335,7 @@ class _StepViewState extends ConsumerState<_StepView> {
               prefixText: r'$ ',
             ),
             keyboardType: TextInputType.number,
+            inputFormatters: [MoneyInputFormatter()],
             validator: (v) {
               final value = MoneyInput.parseClp(v ?? '');
               return value == null || value <= 0

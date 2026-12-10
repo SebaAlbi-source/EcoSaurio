@@ -235,6 +235,22 @@ class GoalContributions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Frases de Eco ya mostradas, por situación (schemaVersion 6). Guarda la
+/// bolsa de frases que quedan y la última, para no repetir. Solo ids de
+/// frases, sin datos financieros.
+@DataClassName('CompanionHistoryRow')
+class CompanionHistory extends Table {
+  TextColumn get situation => text()();
+
+  /// Ids de las frases que quedan en la bolsa, separados por comas.
+  TextColumn get remaining => text()();
+  TextColumn get lastLine => text().nullable()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {situation};
+}
+
 @DriftDatabase(
   tables: [
     AppMetadata,
@@ -249,6 +265,7 @@ class GoalContributions extends Table {
     BudgetLimits,
     Goals,
     GoalContributions,
+    CompanionHistory,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -262,8 +279,9 @@ class AppDatabase extends _$AppDatabase {
   /// 4. `commitments` y `commitment_resolutions` (Sprint 3).
   /// 5. `budgets`, `budget_limits`, `goals` y `goal_contributions`
   ///    (Sprint 5).
+  /// 6. `companion_history` (Sprint 7).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -291,6 +309,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(budgetLimits);
         await m.createTable(goals);
         await m.createTable(goalContributions);
+      }
+      if (from < 6) {
+        await m.createTable(companionHistory);
       }
     },
     beforeOpen: (details) async {

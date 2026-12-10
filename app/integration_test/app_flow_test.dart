@@ -249,7 +249,8 @@ void main() {
 
     // Sprint 3: el onboarding no cambió saldos. Confirmar el arriendo (vence
     // hoy) crea el gasto y descuenta de la cuenta elegida.
-    await tapKey('nav-commitments');
+    await tapKey('nav-movements');
+    await tapKey('tab-payments');
     expect(text('estimate-income'), r'$1.000.000');
     expect(text('estimate-commitments'), r'$300.000');
     await tester.tap(find.text('Arriendo').first);

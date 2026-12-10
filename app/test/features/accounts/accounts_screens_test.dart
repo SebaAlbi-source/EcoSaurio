@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.text('Nueva cuenta'));
     await settle(tester);
 
-    await tester.enterText(find.byKey(const Key('field-balance')), '1,5');
+    await tester.enterText(find.byKey(const Key('field-balance')), '-');
     await tester.tap(find.byKey(const Key('save-account')));
     await settle(tester);
     expect(

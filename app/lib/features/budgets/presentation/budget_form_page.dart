@@ -9,6 +9,8 @@ import '../../categories/application/categories_providers.dart';
 import '../application/budgets_providers.dart';
 import '../application/budgets_service.dart';
 import 'budget_labels.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Crear un presupuesto o cambiar su límite.
 class BudgetFormPage extends ConsumerStatefulWidget {
@@ -54,7 +56,9 @@ class _BudgetFormPageState extends ConsumerState<BudgetFormPage> {
     setState(() {
       _original = b;
       _categoryId = b.categoryId;
-      _amount.text = limit?.minorUnits.toString() ?? '';
+      _amount.text = limit == null
+          ? ''
+          : MoneyInputFormatter.format(limit.minorUnits);
       _loaded = true;
     });
   }
@@ -129,98 +133,122 @@ class _BudgetFormPageState extends ConsumerState<BudgetFormPage> {
       appBar: AppBar(
         title: Text(_isEditing ? 'Editar presupuesto' : 'Nuevo presupuesto'),
       ),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        key: const Key('form-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+      body: Column(
+        children: [
+          EcoFormHeader(
+            situation: _isEditing
+                ? CompanionSituation.edit
+                : CompanionSituation.budgetNew,
+          ),
+          Expanded(
+            child: !_loaded
+                ? const Center(child: CircularProgressIndicator())
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _error!,
+                              key: const Key('form-error'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        if (_isEditing)
+                          InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Categoría',
+                            ),
+                            child: Text(
+                              categoryName[_original?.categoryId] ?? '',
+                            ),
+                          )
+                        else
+                          DropdownButtonFormField<String>(
+                            key: const Key('field-category'),
+                            initialValue: _categoryId,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Categoría',
+                            ),
+                            items: [
+                              for (final c in categories)
+                                if (c.kind == CategoryKind.expense &&
+                                    !c.archived &&
+                                    (!taken.contains(c.id) ||
+                                        c.id == _categoryId))
+                                  DropdownMenuItem(
+                                    value: c.id,
+                                    child: Text(c.name),
+                                  ),
+                            ],
+                            validator: (v) => v == null
+                                ? BudgetLabels.violation(
+                                    BudgetRuleViolation.invalidCategory,
+                                  )
+                                : null,
+                            onChanged: (id) => setState(() => _categoryId = id),
+                          ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('field-limit'),
+                          controller: _amount,
+                          decoration: const InputDecoration(
+                            labelText: 'Límite mensual',
+                            prefixText: r'$ ',
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [MoneyInputFormatter()],
+                          validator: (v) {
+                            final value = MoneyInput.parseClp(v ?? '');
+                            return value == null || value <= 0
+                                ? BudgetLabels.violation(
+                                    BudgetRuleViolation.nonPositiveAmount,
+                                  )
+                                : null;
+                          },
                         ),
-                      ),
-                    ),
-                  if (_isEditing)
-                    InputDecorator(
-                      decoration: const InputDecoration(labelText: 'Categoría'),
-                      child: Text(categoryName[_original?.categoryId] ?? ''),
-                    )
-                  else
-                    DropdownButtonFormField<String>(
-                      key: const Key('field-category'),
-                      initialValue: _categoryId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Categoría'),
-                      items: [
-                        for (final c in categories)
-                          if (c.kind == CategoryKind.expense &&
-                              !c.archived &&
-                              (!taken.contains(c.id) || c.id == _categoryId))
-                            DropdownMenuItem(value: c.id, child: Text(c.name)),
+                        const SizedBox(height: 8),
+                        Text(
+                          _isEditing
+                              ? 'El nuevo límite rige desde este mes. Los meses '
+                                    'anteriores conservan el suyo.'
+                              : 'Se repite todos los meses.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('save-budget'),
+                          onPressed: _saving ? null : _submit,
+                          child: const Text('Guardar'),
+                        ),
+                        if (_isEditing) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            key: const Key('delete-budget'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .error,
+                              side: BorderSide(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                            onPressed: _saving ? null : _delete,
+                            child: const Text('Eliminar presupuesto'),
+                          ),
+                        ],
                       ],
-                      validator: (v) => v == null
-                          ? BudgetLabels.violation(
-                              BudgetRuleViolation.invalidCategory,
-                            )
-                          : null,
-                      onChanged: (id) => setState(() => _categoryId = id),
                     ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('field-limit'),
-                    controller: _amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Límite mensual',
-                      prefixText: r'$ ',
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      final value = MoneyInput.parseClp(v ?? '');
-                      return value == null || value <= 0
-                          ? BudgetLabels.violation(
-                              BudgetRuleViolation.nonPositiveAmount,
-                            )
-                          : null;
-                    },
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _isEditing
-                        ? 'El nuevo límite rige desde este mes. Los meses '
-                              'anteriores conservan el suyo.'
-                        : 'Se repite todos los meses.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-budget'),
-                    onPressed: _saving ? null : _submit,
-                    child: const Text('Guardar'),
-                  ),
-                  if (_isEditing) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      key: const Key('delete-budget'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                      onPressed: _saving ? null : _delete,
-                      child: const Text('Eliminar presupuesto'),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

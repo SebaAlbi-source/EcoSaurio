@@ -7,6 +7,8 @@ import '../../../core/formatting/money_input.dart';
 import '../application/accounts_providers.dart';
 import '../application/accounts_service.dart';
 import 'account_labels.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Formulario para crear (US-03) o editar (US-04) una cuenta.
 ///
@@ -27,7 +29,7 @@ class AccountFormPage extends ConsumerStatefulWidget {
 class _AccountFormPageState extends ConsumerState<AccountFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _balance = TextEditingController(text: '0');
+  final _balance = TextEditingController();
   AccountType _type = AccountType.checking;
   AccountStatus _status = AccountStatus.active;
   String? _nameError;
@@ -55,7 +57,9 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     }
     setState(() {
       _name.text = account.name;
-      _balance.text = account.initialBalance.minorUnits.toString();
+      _balance.text = MoneyInputFormatter.format(
+        account.initialBalance.minorUnits,
+      );
       _type = account.type;
       _status = account.status;
       _loaded = true;
@@ -74,7 +78,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     final service = ref.read(accountsServiceProvider);
-    final balance = Money.clp(MoneyInput.parseClp(_balance.text)!);
+    final balance = Money.clp(_parseBalance(_balance.text)!);
     final result = widget.isEditing
         ? await service.update(
             id: widget.accountId!,
@@ -100,107 +104,128 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     }
   }
 
+  /// Vacío vale 0: el campo parte sin el «0» que había que borrar.
+  static int? _parseBalance(String text) =>
+      text.trim().isEmpty ? 0 : MoneyInput.parseClp(text);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.isEditing ? 'Editar cuenta' : 'Nueva cuenta'),
       ),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    key: const Key('field-name'),
-                    controller: _name,
-                    decoration: InputDecoration(
-                      labelText: 'Nombre',
-                      errorText: _nameError,
-                    ),
-                    maxLength: AccountRules.maxNameLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (value) =>
-                        AccountRules.normalizeName(value ?? '').isEmpty
-                        ? AccountLabels.violation(
-                            AccountRuleViolation.emptyName,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<AccountType>(
-                    key: const Key('field-type'),
-                    initialValue: _type,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo de cuenta',
-                    ),
-                    items: [
-                      for (final type in AccountType.values)
-                        DropdownMenuItem(
-                          value: type,
-                          child: Text(AccountLabels.type(type)),
+      body: Column(
+        children: [
+          EcoFormHeader(
+            situation: widget.isEditing
+                ? CompanionSituation.edit
+                : CompanionSituation.accountNew,
+          ),
+          Expanded(
+            child: !_loaded
+                ? const Center(child: CircularProgressIndicator())
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        TextFormField(
+                          key: const Key('field-name'),
+                          controller: _name,
+                          decoration: InputDecoration(
+                            labelText: 'Nombre',
+                            errorText: _nameError,
+                          ),
+                          maxLength: AccountRules.maxNameLength,
+                          textCapitalization: TextCapitalization.sentences,
+                          validator: (value) =>
+                              AccountRules.normalizeName(value ?? '').isEmpty
+                              ? AccountLabels.violation(
+                                  AccountRuleViolation.emptyName,
+                                )
+                              : null,
                         ),
-                    ],
-                    onChanged: (type) => setState(() => _type = type!),
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<Currency>(
-                    key: const Key('field-currency'),
-                    initialValue: Currency.clp,
-                    decoration: const InputDecoration(labelText: 'Moneda'),
-                    items: const [
-                      DropdownMenuItem(
-                        value: Currency.clp,
-                        child: Text('CLP · Peso chileno'),
-                      ),
-                    ],
-                    onChanged: null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('field-balance'),
-                    controller: _balance,
-                    decoration: const InputDecoration(
-                      labelText: 'Saldo inicial',
-                      prefixText: r'$ ',
-                      helperText: 'Puede ser positivo, cero o negativo.',
+                        const SizedBox(height: 8),
+                        DropdownButtonFormField<AccountType>(
+                          key: const Key('field-type'),
+                          initialValue: _type,
+                          decoration: const InputDecoration(
+                            labelText: 'Tipo de cuenta',
+                          ),
+                          items: [
+                            for (final type in AccountType.values)
+                              DropdownMenuItem(
+                                value: type,
+                                child: Text(AccountLabels.type(type)),
+                              ),
+                          ],
+                          onChanged: (type) => setState(() => _type = type!),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<Currency>(
+                          key: const Key('field-currency'),
+                          initialValue: Currency.clp,
+                          decoration: const InputDecoration(
+                            labelText: 'Moneda',
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: Currency.clp,
+                              child: Text('CLP · Peso chileno'),
+                            ),
+                          ],
+                          onChanged: null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('field-balance'),
+                          controller: _balance,
+                          decoration: const InputDecoration(
+                            labelText: 'Saldo inicial',
+                            prefixText: r'$ ',
+                            hintText: '0',
+                            helperText: 'Puede ser positivo, cero o negativo. Vacío es 0.',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            signed: true,
+                          ),
+                          inputFormatters: [
+                            MoneyInputFormatter(allowNegative: true),
+                          ],
+                          validator: (value) =>
+                              _parseBalance(value ?? '') == null
+                              ? AccountLabels.invalidAmount
+                              : null,
+                        ),
+                        if (widget.isEditing) ...[
+                          const SizedBox(height: 16),
+                          SwitchListTile(
+                            key: const Key('field-active'),
+                            title: const Text('Cuenta activa'),
+                            subtitle: const Text(
+                              'Las cuentas desactivadas conservan sus datos y no '
+                              'suman al total.',
+                            ),
+                            value: _status == AccountStatus.active,
+                            onChanged: (active) => setState(
+                              () => _status = active
+                                  ? AccountStatus.active
+                                  : AccountStatus.inactive,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('save-account'),
+                          onPressed: _saving ? null : _submit,
+                          child: const Text('Guardar'),
+                        ),
+                      ],
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: true,
-                    ),
-                    validator: (value) =>
-                        MoneyInput.parseClp(value ?? '') == null
-                        ? AccountLabels.invalidAmount
-                        : null,
                   ),
-                  if (widget.isEditing) ...[
-                    const SizedBox(height: 16),
-                    SwitchListTile(
-                      key: const Key('field-active'),
-                      title: const Text('Cuenta activa'),
-                      subtitle: const Text(
-                        'Las cuentas desactivadas conservan sus datos y no '
-                        'suman al total.',
-                      ),
-                      value: _status == AccountStatus.active,
-                      onChanged: (active) => setState(
-                        () => _status = active
-                            ? AccountStatus.active
-                            : AccountStatus.inactive,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-account'),
-                    onPressed: _saving ? null : _submit,
-                    child: const Text('Guardar'),
-                  ),
-                ],
-              ),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

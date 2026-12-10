@@ -18,11 +18,10 @@ class GoalsPage extends ConsumerWidget {
     final view = ref.watch(goalsViewProvider);
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Metas de ahorro')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-goals',
         key: const Key('add-goal'),
-        onPressed: () => context.push('/home/goals/new'),
+        onPressed: () => context.push('/savings/goals/new'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva'),
       ),

@@ -12,6 +12,8 @@ import '../../movements/presentation/movement_labels.dart';
 import '../application/commitments_providers.dart';
 import '../application/commitments_service.dart';
 import 'commitment_labels.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Crear o editar un compromiso o ingreso esperado (US-15). Al editar,
 /// permite pausar, reanudar y finalizar.
@@ -69,7 +71,7 @@ class _CommitmentFormPageState extends ConsumerState<CommitmentFormPage> {
       _original = c;
       _kind = c.kind;
       _name.text = c.name;
-      _amount.text = c.estimatedAmount.minorUnits.toString();
+      _amount.text = MoneyInputFormatter.format(c.estimatedAmount.minorUnits);
       _categoryId = c.categoryId;
       _accountId = c.accountId;
       _frequency = c.schedule.frequency;
@@ -181,191 +183,218 @@ class _CommitmentFormPageState extends ConsumerState<CommitmentFormPage> {
         ? 'Editar ${CommitmentLabels.kind(_kind)}'
         : _kind == CommitmentKind.income
         ? 'Nuevo ingreso esperado'
-        : 'Nuevo compromiso';
+        : 'Nuevo pago pendiente';
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        key: const Key('form-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  TextFormField(
-                    key: const Key('field-name'),
-                    controller: _name,
-                    decoration: const InputDecoration(labelText: 'Nombre'),
-                    maxLength: CommitmentRules.maxNameLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (v) => (v ?? '').trim().isEmpty
-                        ? CommitmentLabels.violation(
-                            CommitmentRuleViolation.emptyName,
-                          )
-                        : null,
-                  ),
-                  TextFormField(
-                    key: const Key('field-amount'),
-                    controller: _amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Monto estimado',
-                      prefixText: r'$ ',
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      final value = MoneyInput.parseClp(v ?? '');
-                      return value == null || value <= 0
-                          ? MovementLabels.invalidAmount
-                          : null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    key: const Key('field-category'),
-                    initialValue: _categoryId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Categoría'),
-                    items: [
-                      for (final c in categories)
-                        if (c.kind == categoryKind &&
-                            (!c.archived || c.id == _categoryId))
-                          DropdownMenuItem(value: c.id, child: Text(c.name)),
-                    ],
-                    validator: (v) => v == null ? 'Elige una categoría.' : null,
-                    onChanged: (id) => setState(() => _categoryId = id),
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<Frequency>(
-                    key: const Key('field-frequency'),
-                    initialValue: _frequency,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Frecuencia'),
-                    items: [
-                      for (final f in Frequency.values)
-                        DropdownMenuItem(
-                          value: f,
-                          child: Text(CommitmentLabels.frequency(f)),
-                        ),
-                    ],
-                    onChanged: (f) => setState(() => _frequency = f!),
-                  ),
-                  if (_frequency == Frequency.custom)
-                    Row(
+      body: Column(
+        children: [
+          EcoFormHeader(
+            situation: _isEditing
+                ? CompanionSituation.edit
+                : widget.kind == CommitmentKind.income
+                ? CompanionSituation.expectedIncomeNew
+                : CompanionSituation.paymentNew,
+          ),
+          Expanded(
+            child: !_loaded
+                ? const Center(child: CircularProgressIndicator())
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
                       children: [
-                        const Text('Cada '),
-                        SizedBox(
-                          width: 64,
-                          child: TextFormField(
-                            key: const Key('field-every'),
-                            controller: _every,
-                            keyboardType: TextInputType.number,
-                            validator: (v) {
-                              final n = int.tryParse((v ?? '').trim());
-                              return n == null ||
-                                      n < 1 ||
-                                      n > CommitmentRules.maxEvery
-                                  ? '1 a ${CommitmentRules.maxEvery}'
-                                  : null;
-                            },
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _error!,
+                              key: const Key('form-error'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
                           ),
+                        TextFormField(
+                          key: const Key('field-name'),
+                          controller: _name,
+                          decoration: const InputDecoration(
+                            labelText: 'Nombre',
+                          ),
+                          maxLength: CommitmentRules.maxNameLength,
+                          textCapitalization: TextCapitalization.sentences,
+                          validator: (v) => (v ?? '').trim().isEmpty
+                              ? CommitmentLabels.violation(
+                                  CommitmentRuleViolation.emptyName,
+                                )
+                              : null,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: DropdownButtonFormField<ScheduleUnit>(
-                            key: const Key('field-unit'),
-                            initialValue: _unit,
-                            items: [
-                              for (final u in ScheduleUnit.values)
+                        TextFormField(
+                          key: const Key('field-amount'),
+                          controller: _amount,
+                          decoration: const InputDecoration(
+                            labelText: 'Monto estimado',
+                            prefixText: r'$ ',
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [MoneyInputFormatter()],
+                          validator: (v) {
+                            final value = MoneyInput.parseClp(v ?? '');
+                            return value == null || value <= 0
+                                ? MovementLabels.invalidAmount
+                                : null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          key: const Key('field-category'),
+                          initialValue: _categoryId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Categoría',
+                          ),
+                          items: [
+                            for (final c in categories)
+                              if (c.kind == categoryKind &&
+                                  (!c.archived || c.id == _categoryId))
                                 DropdownMenuItem(
-                                  value: u,
-                                  child: Text(CommitmentLabels.unit(u)),
+                                  value: c.id,
+                                  child: Text(c.name),
+                                ),
+                          ],
+                          validator: (v) =>
+                              v == null ? 'Elige una categoría.' : null,
+                          onChanged: (id) => setState(() => _categoryId = id),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<Frequency>(
+                          key: const Key('field-frequency'),
+                          initialValue: _frequency,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Frecuencia',
+                          ),
+                          items: [
+                            for (final f in Frequency.values)
+                              DropdownMenuItem(
+                                value: f,
+                                child: Text(CommitmentLabels.frequency(f)),
+                              ),
+                          ],
+                          onChanged: (f) => setState(() => _frequency = f!),
+                        ),
+                        if (_frequency == Frequency.custom)
+                          Row(
+                            children: [
+                              const Text('Cada '),
+                              SizedBox(
+                                width: 64,
+                                child: TextFormField(
+                                  key: const Key('field-every'),
+                                  controller: _every,
+                                  keyboardType: TextInputType.number,
+                                  validator: (v) {
+                                    final n = int.tryParse((v ?? '').trim());
+                                    return n == null ||
+                                            n < 1 ||
+                                            n > CommitmentRules.maxEvery
+                                        ? '1 a ${CommitmentRules.maxEvery}'
+                                        : null;
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButtonFormField<ScheduleUnit>(
+                                  key: const Key('field-unit'),
+                                  initialValue: _unit,
+                                  items: [
+                                    for (final u in ScheduleUnit.values)
+                                      DropdownMenuItem(
+                                        value: u,
+                                        child: Text(CommitmentLabels.unit(u)),
+                                      ),
+                                  ],
+                                  onChanged: (u) => setState(() => _unit = u!),
+                                ),
+                              ),
+                            ],
+                          ),
+                        const SizedBox(height: 16),
+                        DateField(
+                          key: const Key('field-first-due'),
+                          label: _frequency == Frequency.once
+                              ? 'Vencimiento'
+                              : 'Primer vencimiento',
+                          value: _firstDue,
+                          today: today,
+                          allowFuture: true,
+                          onChanged: (d) => setState(() => _firstDue = d),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String?>(
+                          key: const Key('field-account'),
+                          initialValue: _accountId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Cuenta prevista (opcional)',
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Sin cuenta'),
+                            ),
+                            for (final a in accounts)
+                              if (a.isActive || a.id == _accountId)
+                                DropdownMenuItem(
+                                  value: a.id,
+                                  child: Text(a.name),
+                                ),
+                          ],
+                          onChanged: (id) => setState(() => _accountId = id),
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('save-commitment'),
+                          onPressed: _saving ? null : _submit,
+                          child: const Text('Guardar'),
+                        ),
+                        if (_original != null) ...[
+                          const SizedBox(height: 24),
+                          Text(
+                            'Estado: ${CommitmentLabels.status(_original!.status)}',
+                            key: const Key('commitment-status'),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              if (_original!.status == CommitmentStatus.active)
+                                OutlinedButton(
+                                  key: const Key('pause-commitment'),
+                                  onPressed: () => _status(service.pause),
+                                  child: const Text('Pausar'),
+                                ),
+                              if (_original!.status != CommitmentStatus.active)
+                                OutlinedButton(
+                                  key: const Key('resume-commitment'),
+                                  onPressed: () => _status(service.resume),
+                                  child: const Text('Reanudar'),
+                                ),
+                              if (_original!.status != CommitmentStatus.ended)
+                                OutlinedButton(
+                                  key: const Key('end-commitment'),
+                                  onPressed: _confirmEnd,
+                                  child: const Text('Finalizar'),
                                 ),
                             ],
-                            onChanged: (u) => setState(() => _unit = u!),
                           ),
-                        ),
+                        ],
                       ],
                     ),
-                  const SizedBox(height: 16),
-                  DateField(
-                    key: const Key('field-first-due'),
-                    label: _frequency == Frequency.once
-                        ? 'Vencimiento'
-                        : 'Primer vencimiento',
-                    value: _firstDue,
-                    today: today,
-                    allowFuture: true,
-                    onChanged: (d) => setState(() => _firstDue = d),
                   ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String?>(
-                    key: const Key('field-account'),
-                    initialValue: _accountId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Cuenta prevista (opcional)',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Sin cuenta'),
-                      ),
-                      for (final a in accounts)
-                        if (a.isActive || a.id == _accountId)
-                          DropdownMenuItem(value: a.id, child: Text(a.name)),
-                    ],
-                    onChanged: (id) => setState(() => _accountId = id),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-commitment'),
-                    onPressed: _saving ? null : _submit,
-                    child: const Text('Guardar'),
-                  ),
-                  if (_original != null) ...[
-                    const SizedBox(height: 24),
-                    Text(
-                      'Estado: ${CommitmentLabels.status(_original!.status)}',
-                      key: const Key('commitment-status'),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        if (_original!.status == CommitmentStatus.active)
-                          OutlinedButton(
-                            key: const Key('pause-commitment'),
-                            onPressed: () => _status(service.pause),
-                            child: const Text('Pausar'),
-                          ),
-                        if (_original!.status != CommitmentStatus.active)
-                          OutlinedButton(
-                            key: const Key('resume-commitment'),
-                            onPressed: () => _status(service.resume),
-                            child: const Text('Reanudar'),
-                          ),
-                        if (_original!.status != CommitmentStatus.ended)
-                          OutlinedButton(
-                            key: const Key('end-commitment'),
-                            onPressed: _confirmEnd,
-                            child: const Text('Finalizar'),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

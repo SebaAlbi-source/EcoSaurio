@@ -21,7 +21,18 @@ Decisiones del 2026-12-09 (Sprint 3, implementadas en `finance_core/commitments`
   `income`. No suma a saldos ni a totales de ingresos hasta que se confirma
   que llegó, lo que crea un ingreso con origen `recurrence`.
 
+## RN-002b — Ingreso mensual estimado (aprobada, se implementa en el Sprint 9)
+
+Decisión D3 del 2026-12-10: el ingreso mensual estimado es obligatorio en el
+onboarding y acepta 0. Puede desglosarse opcionalmente en partes (sueldo,
+extras, etc.); si hay desglose, el total es la suma exacta de las partes, en
+`Money` entero. Es una estimación: no suma a saldos ni a ingresos recibidos.
+
 ## RN-003 — Gastos pagados y compromisos
+
+Nota de terminología (2026-12-10): en la app los compromisos se llaman
+**pagos pendientes** y viven dentro de Movimientos. El modelo y las claves de
+datos siguen usando `commitment`.
 
 Un compromiso pendiente no es un gasto pagado. Solo una transacción confirmada reduce el saldo real de la cuenta.
 

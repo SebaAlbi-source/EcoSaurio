@@ -108,19 +108,19 @@ void main() {
     await disposeEcosaurio(tester, db);
   });
 
-  testWidgets('se puede retomar desde Compromisos', (tester) async {
+  testWidgets('se puede retomar desde Pagos pendientes', (tester) async {
     await startFromWelcome(tester);
     await tap(tester, find.byKey(const Key('onboarding-finish-now')));
     await tap(tester, find.byKey(const Key('onboarding-done')));
 
-    await tap(tester, find.byKey(const Key('nav-commitments')));
+    await openPayments(tester);
     await tap(tester, find.byKey(const Key('open-onboarding')));
     expect(find.text('Ingresos (1 de 10)'), findsOneWidget);
     await add(tester, 'Sueldo', '900000');
     await tap(tester, find.byKey(const Key('onboarding-finish-now')));
     await tap(tester, find.byKey(const Key('onboarding-done')));
 
-    expect(find.text('Compromisos'), findsWidgets);
+    expect(find.text('Pagos pendientes'), findsWidgets);
     expect(find.text('Sueldo'), findsWidgets);
 
     await disposeEcosaurio(tester, db);

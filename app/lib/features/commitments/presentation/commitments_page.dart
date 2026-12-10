@@ -14,23 +14,13 @@ class CommitmentsPage extends ConsumerWidget {
   const CommitmentsPage({super.key});
 
   static const emptyMessage =
-      'Aún no tienes compromisos. Eco te puede ayudar a anotar los habituales.';
+      'Aún no tienes pagos pendientes. Eco te puede ayudar a anotar los '
+      'habituales.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(commitmentsViewProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Compromisos'),
-        actions: [
-          TextButton.icon(
-            key: const Key('open-onboarding'),
-            icon: const Icon(Icons.auto_awesome_outlined),
-            label: const Text('Con Eco'),
-            onPressed: () => context.push('/onboarding/steps'),
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         // Cada pestaña tiene su botón: etiqueta propia para las transiciones.
         heroTag: 'fab-commitments',
@@ -41,8 +31,9 @@ class CommitmentsPage extends ConsumerWidget {
       ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) =>
-            const Center(child: Text('No se pudieron cargar los compromisos.')),
+        error: (_, _) => const Center(
+          child: Text('No se pudieron cargar los pagos pendientes.'),
+        ),
         data: (data) => ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
@@ -61,7 +52,7 @@ class CommitmentsPage extends ConsumerWidget {
               for (final o in data.upcoming) OccurrenceTile(occurrence: o),
             ],
             if (data.ofKind(CommitmentKind.expense).isNotEmpty) ...[
-              const _Header('Tus compromisos'),
+              const _Header('Tus pagos pendientes'),
               for (final c in data.ofKind(CommitmentKind.expense))
                 _CommitmentTile(commitment: c),
             ],
@@ -86,10 +77,10 @@ class CommitmentsPage extends ConsumerWidget {
             ListTile(
               key: const Key('add-commitment-expense'),
               leading: const Icon(Icons.event_note_outlined),
-              title: const Text('Compromiso (gasto habitual)'),
+              title: const Text('Pago pendiente (gasto habitual)'),
               onTap: () {
                 Navigator.of(sheet).pop();
-                context.push('/commitments/new/expense');
+                context.push('/movements/payments/new/expense');
               },
             ),
             ListTile(
@@ -98,7 +89,7 @@ class CommitmentsPage extends ConsumerWidget {
               title: const Text('Ingreso esperado'),
               onTap: () {
                 Navigator.of(sheet).pop();
-                context.push('/commitments/new/income');
+                context.push('/movements/payments/new/income');
               },
             ),
           ],
@@ -147,7 +138,7 @@ class MonthEstimateCard extends StatelessWidget {
                   const Key('estimate-income'),
                 ),
                 cell(
-                  'Compromisos',
+                  'Por pagar',
                   estimate.commitments,
                   const Key('estimate-commitments'),
                 ),
@@ -205,7 +196,7 @@ class OccurrenceTile extends StatelessWidget {
       ),
       trailing: Text(MoneyFormat.format(c.estimatedAmount)),
       onTap: () =>
-          context.push('/commitments/${c.id}/pay/${o.dueDate.toIso()}'),
+          context.push('/movements/payments/${c.id}/pay/${o.dueDate.toIso()}'),
     );
   }
 }
@@ -227,7 +218,7 @@ class _CommitmentTile extends StatelessWidget {
       title: Text(c.name),
       subtitle: Text(details),
       trailing: Text(MoneyFormat.format(c.estimatedAmount)),
-      onTap: () => context.push('/commitments/${c.id}/edit'),
+      onTap: () => context.push('/movements/payments/${c.id}/edit'),
     );
   }
 }

@@ -7,13 +7,13 @@ abstract final class PrivacyPolicy {
   static const title = 'Política de privacidad de Ecosaurio';
 
   /// Fecha de esta versión del texto.
-  static const version = '9 de diciembre de 2026';
+  static const version = '10 de diciembre de 2026';
 
   static const sections = <(String, String)>[
     (
       'Qué datos guarda',
       'Solo lo que tú registras: cuentas y saldos iniciales, ingresos, gastos '
-          'y transferencias, compromisos, presupuestos y metas de ahorro. '
+          'y transferencias, pagos pendientes, presupuestos y metas de ahorro. '
           'Ecosaurio no te pide nombre, correo, RUT ni claves de tu banco.',
     ),
     (

@@ -6865,6 +6865,330 @@ class GoalContributionsCompanion extends UpdateCompanion<GoalContributionRow> {
   }
 }
 
+class $CompanionHistoryTable extends CompanionHistory
+    with TableInfo<$CompanionHistoryTable, CompanionHistoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CompanionHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _situationMeta = const VerificationMeta(
+    'situation',
+  );
+  @override
+  late final GeneratedColumn<String> situation = GeneratedColumn<String>(
+    'situation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remainingMeta = const VerificationMeta(
+    'remaining',
+  );
+  @override
+  late final GeneratedColumn<String> remaining = GeneratedColumn<String>(
+    'remaining',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastLineMeta = const VerificationMeta(
+    'lastLine',
+  );
+  @override
+  late final GeneratedColumn<String> lastLine = GeneratedColumn<String>(
+    'last_line',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    situation,
+    remaining,
+    lastLine,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'companion_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CompanionHistoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('situation')) {
+      context.handle(
+        _situationMeta,
+        situation.isAcceptableOrUnknown(data['situation']!, _situationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_situationMeta);
+    }
+    if (data.containsKey('remaining')) {
+      context.handle(
+        _remainingMeta,
+        remaining.isAcceptableOrUnknown(data['remaining']!, _remainingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remainingMeta);
+    }
+    if (data.containsKey('last_line')) {
+      context.handle(
+        _lastLineMeta,
+        lastLine.isAcceptableOrUnknown(data['last_line']!, _lastLineMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {situation};
+  @override
+  CompanionHistoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CompanionHistoryRow(
+      situation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}situation'],
+      )!,
+      remaining: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remaining'],
+      )!,
+      lastLine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_line'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CompanionHistoryTable createAlias(String alias) {
+    return $CompanionHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class CompanionHistoryRow extends DataClass
+    implements Insertable<CompanionHistoryRow> {
+  final String situation;
+
+  /// Ids de las frases que quedan en la bolsa, separados por comas.
+  final String remaining;
+  final String? lastLine;
+  final int updatedAt;
+  const CompanionHistoryRow({
+    required this.situation,
+    required this.remaining,
+    this.lastLine,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['situation'] = Variable<String>(situation);
+    map['remaining'] = Variable<String>(remaining);
+    if (!nullToAbsent || lastLine != null) {
+      map['last_line'] = Variable<String>(lastLine);
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CompanionHistoryCompanion toCompanion(bool nullToAbsent) {
+    return CompanionHistoryCompanion(
+      situation: Value(situation),
+      remaining: Value(remaining),
+      lastLine: lastLine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastLine),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CompanionHistoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CompanionHistoryRow(
+      situation: serializer.fromJson<String>(json['situation']),
+      remaining: serializer.fromJson<String>(json['remaining']),
+      lastLine: serializer.fromJson<String?>(json['lastLine']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'situation': serializer.toJson<String>(situation),
+      'remaining': serializer.toJson<String>(remaining),
+      'lastLine': serializer.toJson<String?>(lastLine),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CompanionHistoryRow copyWith({
+    String? situation,
+    String? remaining,
+    Value<String?> lastLine = const Value.absent(),
+    int? updatedAt,
+  }) => CompanionHistoryRow(
+    situation: situation ?? this.situation,
+    remaining: remaining ?? this.remaining,
+    lastLine: lastLine.present ? lastLine.value : this.lastLine,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CompanionHistoryRow copyWithCompanion(CompanionHistoryCompanion data) {
+    return CompanionHistoryRow(
+      situation: data.situation.present ? data.situation.value : this.situation,
+      remaining: data.remaining.present ? data.remaining.value : this.remaining,
+      lastLine: data.lastLine.present ? data.lastLine.value : this.lastLine,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CompanionHistoryRow(')
+          ..write('situation: $situation, ')
+          ..write('remaining: $remaining, ')
+          ..write('lastLine: $lastLine, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(situation, remaining, lastLine, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CompanionHistoryRow &&
+          other.situation == this.situation &&
+          other.remaining == this.remaining &&
+          other.lastLine == this.lastLine &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CompanionHistoryCompanion extends UpdateCompanion<CompanionHistoryRow> {
+  final Value<String> situation;
+  final Value<String> remaining;
+  final Value<String?> lastLine;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CompanionHistoryCompanion({
+    this.situation = const Value.absent(),
+    this.remaining = const Value.absent(),
+    this.lastLine = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CompanionHistoryCompanion.insert({
+    required String situation,
+    required String remaining,
+    this.lastLine = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : situation = Value(situation),
+       remaining = Value(remaining),
+       updatedAt = Value(updatedAt);
+  static Insertable<CompanionHistoryRow> custom({
+    Expression<String>? situation,
+    Expression<String>? remaining,
+    Expression<String>? lastLine,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (situation != null) 'situation': situation,
+      if (remaining != null) 'remaining': remaining,
+      if (lastLine != null) 'last_line': lastLine,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CompanionHistoryCompanion copyWith({
+    Value<String>? situation,
+    Value<String>? remaining,
+    Value<String?>? lastLine,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CompanionHistoryCompanion(
+      situation: situation ?? this.situation,
+      remaining: remaining ?? this.remaining,
+      lastLine: lastLine ?? this.lastLine,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (situation.present) {
+      map['situation'] = Variable<String>(situation.value);
+    }
+    if (remaining.present) {
+      map['remaining'] = Variable<String>(remaining.value);
+    }
+    if (lastLine.present) {
+      map['last_line'] = Variable<String>(lastLine.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CompanionHistoryCompanion(')
+          ..write('situation: $situation, ')
+          ..write('remaining: $remaining, ')
+          ..write('lastLine: $lastLine, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6882,6 +7206,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GoalsTable goals = $GoalsTable(this);
   late final $GoalContributionsTable goalContributions =
       $GoalContributionsTable(this);
+  late final $CompanionHistoryTable companionHistory = $CompanionHistoryTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6899,6 +7226,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgetLimits,
     goals,
     goalContributions,
+    companionHistory,
   ];
 }
 
@@ -12747,6 +13075,208 @@ typedef $$GoalContributionsTableProcessedTableManager =
       GoalContributionRow,
       PrefetchHooks Function({bool goalId, bool transferId})
     >;
+typedef $$CompanionHistoryTableCreateCompanionBuilder =
+    CompanionHistoryCompanion Function({
+      required String situation,
+      required String remaining,
+      Value<String?> lastLine,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CompanionHistoryTableUpdateCompanionBuilder =
+    CompanionHistoryCompanion Function({
+      Value<String> situation,
+      Value<String> remaining,
+      Value<String?> lastLine,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CompanionHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $CompanionHistoryTable> {
+  $$CompanionHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get situation => $composableBuilder(
+    column: $table.situation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remaining => $composableBuilder(
+    column: $table.remaining,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastLine => $composableBuilder(
+    column: $table.lastLine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CompanionHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $CompanionHistoryTable> {
+  $$CompanionHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get situation => $composableBuilder(
+    column: $table.situation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remaining => $composableBuilder(
+    column: $table.remaining,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastLine => $composableBuilder(
+    column: $table.lastLine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CompanionHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CompanionHistoryTable> {
+  $$CompanionHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get situation =>
+      $composableBuilder(column: $table.situation, builder: (column) => column);
+
+  GeneratedColumn<String> get remaining =>
+      $composableBuilder(column: $table.remaining, builder: (column) => column);
+
+  GeneratedColumn<String> get lastLine =>
+      $composableBuilder(column: $table.lastLine, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CompanionHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CompanionHistoryTable,
+          CompanionHistoryRow,
+          $$CompanionHistoryTableFilterComposer,
+          $$CompanionHistoryTableOrderingComposer,
+          $$CompanionHistoryTableAnnotationComposer,
+          $$CompanionHistoryTableCreateCompanionBuilder,
+          $$CompanionHistoryTableUpdateCompanionBuilder,
+          (
+            CompanionHistoryRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CompanionHistoryTable,
+              CompanionHistoryRow
+            >,
+          ),
+          CompanionHistoryRow,
+          PrefetchHooks Function()
+        > {
+  $$CompanionHistoryTableTableManager(
+    _$AppDatabase db,
+    $CompanionHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CompanionHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CompanionHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CompanionHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> situation = const Value.absent(),
+                Value<String> remaining = const Value.absent(),
+                Value<String?> lastLine = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CompanionHistoryCompanion(
+                situation: situation,
+                remaining: remaining,
+                lastLine: lastLine,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String situation,
+                required String remaining,
+                Value<String?> lastLine = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CompanionHistoryCompanion.insert(
+                situation: situation,
+                remaining: remaining,
+                lastLine: lastLine,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CompanionHistoryTable, CompanionHistoryRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CompanionHistoryTable,
+                    CompanionHistoryRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CompanionHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CompanionHistoryTable,
+      CompanionHistoryRow,
+      $$CompanionHistoryTableFilterComposer,
+      $$CompanionHistoryTableOrderingComposer,
+      $$CompanionHistoryTableAnnotationComposer,
+      $$CompanionHistoryTableCreateCompanionBuilder,
+      $$CompanionHistoryTableUpdateCompanionBuilder,
+      (
+        CompanionHistoryRow,
+        BaseReferences<
+          _$AppDatabase,
+          $CompanionHistoryTable,
+          CompanionHistoryRow
+        >,
+      ),
+      CompanionHistoryRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12775,4 +13305,6 @@ class $AppDatabaseManager {
       $$GoalsTableTableManager(_db, _db.goals);
   $$GoalContributionsTableTableManager get goalContributions =>
       $$GoalContributionsTableTableManager(_db, _db.goalContributions);
+  $$CompanionHistoryTableTableManager get companionHistory =>
+      $$CompanionHistoryTableTableManager(_db, _db.companionHistory);
 }

@@ -31,7 +31,7 @@ abstract final class CommitmentLabels {
   };
 
   static String kind(CommitmentKind k) =>
-      k == CommitmentKind.income ? 'ingreso esperado' : 'compromiso';
+      k == CommitmentKind.income ? 'ingreso esperado' : 'pago pendiente';
 
   static String violation(CommitmentRuleViolation v) => switch (v) {
     CommitmentRuleViolation.emptyName => 'Escribe un nombre.',
@@ -49,6 +49,6 @@ abstract final class CommitmentLabels {
     CommitmentRuleViolation.movementAlreadyLinked =>
       'Ese movimiento ya está asociado a otro vencimiento.',
     CommitmentRuleViolation.movementNotEligible =>
-      'Ese movimiento no corresponde a este compromiso.',
+      'Ese movimiento no corresponde a este pago pendiente.',
   };
 }

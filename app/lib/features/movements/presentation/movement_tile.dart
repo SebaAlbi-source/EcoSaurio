@@ -30,7 +30,7 @@ class MovementTile extends ConsumerWidget {
       DateText.short(m.date),
       if (showAccount) entry.accountName,
       if (commitment != null)
-        'Compromiso: $commitment'
+        'Pago pendiente: $commitment'
       else if (m.description != null)
         m.description!,
       if (commitment != null &&

@@ -10,6 +10,8 @@ import '../application/movements_providers.dart';
 import '../application/movements_service.dart';
 import 'date_field.dart';
 import 'movement_labels.dart';
+import '../../companions/application/dialogue_catalog.dart';
+import '../../companions/presentation/eco_form_header.dart';
 
 /// Formulario para transferir entre cuentas propias (US-06) o editar una
 /// transferencia (US-10). Ambos lados se guardan juntos.
@@ -57,7 +59,7 @@ class _TransferFormPageState extends ConsumerState<TransferFormPage> {
       return;
     }
     setState(() {
-      _amount.text = t.amount.minorUnits.toString();
+      _amount.text = MoneyInputFormatter.format(t.amount.minorUnits);
       _description.text = t.description ?? '';
       _date = t.date;
       _fromId = t.fromAccountId;
@@ -142,89 +144,103 @@ class _TransferFormPageState extends ConsumerState<TransferFormPage> {
             ),
         ],
       ),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  const Text(
-                    'Mover dinero entre tus cuentas no cuenta como ingreso ni '
-                    'como gasto. Tu total no cambia.',
-                  ),
-                  const SizedBox(height: 16),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        key: const Key('form-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+      body: Column(
+        children: [
+          EcoFormHeader(
+            situation: _isEditing
+                ? CompanionSituation.edit
+                : CompanionSituation.transferNew,
+          ),
+          Expanded(
+            child: !_loaded
+                ? const Center(child: CircularProgressIndicator())
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        const Text(
+                          'Mover dinero entre tus cuentas no cuenta como ingreso ni '
+                          'como gasto. Tu total no cambia.',
                         ),
-                      ),
+                        const SizedBox(height: 16),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _error!,
+                              key: const Key('form-error'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        DropdownButtonFormField<String>(
+                          key: const Key('field-from'),
+                          initialValue: _fromId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'Desde'),
+                          items: items(_fromId),
+                          validator: (v) =>
+                              v == null ? 'Elige una cuenta.' : null,
+                          onChanged: (id) => setState(() => _fromId = id),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          key: const Key('field-to'),
+                          initialValue: _toId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'Hacia'),
+                          items: items(_toId),
+                          validator: (v) =>
+                              v == null ? 'Elige una cuenta.' : null,
+                          onChanged: (id) => setState(() => _toId = id),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('field-amount'),
+                          controller: _amount,
+                          decoration: const InputDecoration(
+                            labelText: 'Monto',
+                            prefixText: r'$ ',
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [MoneyInputFormatter()],
+                          validator: (v) {
+                            final value = MoneyInput.parseClp(v ?? '');
+                            return value == null || value <= 0
+                                ? MovementLabels.invalidAmount
+                                : null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        DateField(
+                          key: const Key('field-date'),
+                          value: _date,
+                          today: today,
+                          onChanged: (d) => setState(() => _date = d),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('field-description'),
+                          controller: _description,
+                          decoration: const InputDecoration(
+                            labelText: 'Descripción (opcional)',
+                          ),
+                          maxLength: MovementRules.maxDescriptionLength,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('save-transfer'),
+                          onPressed: _saving ? null : _submit,
+                          child: const Text('Guardar'),
+                        ),
+                      ],
                     ),
-                  DropdownButtonFormField<String>(
-                    key: const Key('field-from'),
-                    initialValue: _fromId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Desde'),
-                    items: items(_fromId),
-                    validator: (v) => v == null ? 'Elige una cuenta.' : null,
-                    onChanged: (id) => setState(() => _fromId = id),
                   ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    key: const Key('field-to'),
-                    initialValue: _toId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Hacia'),
-                    items: items(_toId),
-                    validator: (v) => v == null ? 'Elige una cuenta.' : null,
-                    onChanged: (id) => setState(() => _toId = id),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('field-amount'),
-                    controller: _amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Monto',
-                      prefixText: r'$ ',
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      final value = MoneyInput.parseClp(v ?? '');
-                      return value == null || value <= 0
-                          ? MovementLabels.invalidAmount
-                          : null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  DateField(
-                    key: const Key('field-date'),
-                    value: _date,
-                    today: today,
-                    onChanged: (d) => setState(() => _date = d),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('field-description'),
-                    controller: _description,
-                    decoration: const InputDecoration(
-                      labelText: 'Descripción (opcional)',
-                    ),
-                    maxLength: MovementRules.maxDescriptionLength,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-transfer'),
-                    onPressed: _saving ? null : _submit,
-                    child: const Text('Guardar'),
-                  ),
-                ],
-              ),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

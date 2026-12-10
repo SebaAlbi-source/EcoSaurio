@@ -137,7 +137,7 @@ void main() {
     final bundle = await build();
     final json = jsonDecode(bundle.json) as Map<String, dynamic>;
     expect(json['format'], 'ecosaurio-export');
-    expect(json['schemaVersion'], 5);
+    expect(json['schemaVersion'], 6);
     final tables = json['tables'] as Map<String, dynamic>;
     expect(tables.keys, DataExport.tables);
     int count(String t) => (tables[t] as List).length;
