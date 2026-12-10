@@ -37,12 +37,22 @@ plan). Eco y Saurio pasan al Sprint 7 (D1). Sin cambios en la base.
 | Prueba | Estado |
 | --- | --- |
 | Dominio: 126 pruebas (sin cambios) | Aprobada en local; CI en el PR |
-| App: 142 pruebas (21 nuevas: exportación con datos de todos los módulos, CSV, zip, ausencia de la clave, archivo temporal; borrado y clave faltante sobre base cifrada real; pantallas de Ajustes, exportar, borrar y clave faltante; versión y política sincronizadas) | Aprobada en local; CI en el PR |
+| App: 143 pruebas (22 nuevas: exportación con datos de todos los módulos, CSV, zip, ausencia de la clave, archivo temporal; borrado y clave faltante sobre base cifrada real; pantallas de Ajustes, exportar, borrar y clave faltante; versión y política sincronizadas; copias de exportaciones que deja la hoja de compartir) | Aprobada en local; CI en el PR |
 | Formato, análisis, límites, codegen, originales | Aprobada en local; CI en el PR |
 
 ### 3.2 Android local ([VALIDATION.md](VALIDATION.md))
 
-Pendiente: se ejecuta cuando el propietario lo indique.
+Ejecutadas el 2026-12-10 en el PC del propietario, emulador Pixel_7
+(Android 14), Flutter 3.50.2, solo por terminal y adb. Commit final
+`88223b5`.
+
+| Prueba | Estado |
+| --- | --- |
+| Compilación con `share_plus` e instalación sobre datos previos | Aprobada: abre en Inicio con los mismos datos |
+| Dominio y app (126 + 143) en Windows | Aprobada |
+| `integration_test/encryption_test.dart` (4) | Aprobada |
+| `integration_test/app_flow_test.dart` | Aprobada 3 veces seguidas después del ajuste de la sección 4 |
+| Revisión manual, 11 puntos | 10 aprobados. El 10 (permisos) se revisó en la versión de depuración: se suma `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, interno y de nivel firma; la versión firmada queda por revisar |
 
 ### 3.3 iOS
 
@@ -55,6 +65,19 @@ Pendiente (sin entorno macOS).
   a que todas terminen. Ahora, durante el borrado, la app muestra solo la
   carga y se cierra la conexión directamente antes de borrar el archivo.
 
+- Validación en Android, corregido después:
+  - La hoja de compartir de Android guardaba su propia copia sin cifrar del
+    zip en `cache/share_plus/`, y seguía ahí después de "Borrar todo". Ahora
+    la app borra esas copias al abrirse, antes de cada exportación y al
+    borrar todo (`ExportLeftovers`, ADR 0009). No se borran justo después de
+    compartir porque la app elegida puede seguir leyéndolas.
+  - La prueba de la política fallaba en Windows por los fines de línea CRLF.
+  - `app_flow_test` fallaba a veces porque un toque en "Nueva cuenta" no
+    abría el formulario; ahora lo reintenta.
+- En los registros de la prueba de integración aparece un aviso de Drift
+  ("AppDatabase creada varias veces") al abrir la base nueva después de
+  borrar. Es esperado: la conexión anterior ya está cerrada.
+
 ## 5. Decisiones pendientes
 
 - Revisión legal de la política de privacidad antes de publicar en tiendas.
@@ -63,6 +86,6 @@ Pendiente (sin entorno macOS).
 
 ## 6. Siguientes pasos
 
-1. Validación en Android cuando el propietario lo indique.
-2. Revisión y merge del PR del Sprint 6.
+1. Revisión y merge del PR del Sprint 6.
+2. Revisar los permisos en la versión firmada.
 3. Plan del Sprint 7 (Eco y Saurio) para aprobación.
