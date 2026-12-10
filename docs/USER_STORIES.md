@@ -147,3 +147,11 @@ toque. **US-30 Saber que se guardó (P2).** Confirmación breve al guardar.
 pagué». **US-32 Entender un error (P2).** Qué falta, sin retar, y salto al
 campo. Criterios CA8.1 a CA8.14:
 [sprints/sprint-08/PLAN.md](sprints/sprint-08/PLAN.md).
+
+**US-33 Empezar en tres pasos (P1).** Ingreso mensual (con desglose
+opcional), gastos habituales y resumen. **US-34 Ver primero lo importante en
+Inicio (P1).** Disponible, pagos próximos con «Ya lo pagué» y resumen; lo
+demás en «Ver más». **US-35 Que Saurio me diga una cosa útil (P2).** Un solo
+mensaje según prioridad. **US-36 Celebrar una meta (P3).** Una sola vez, con
+Eco y Saurio. Criterios CA9.1 a CA9.12:
+[sprints/sprint-09/PLAN.md](sprints/sprint-09/PLAN.md).

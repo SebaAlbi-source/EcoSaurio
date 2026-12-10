@@ -6,6 +6,8 @@ import '../../dashboard/application/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_page.dart';
 import '../application/budgets_providers.dart';
 import 'budget_tile.dart';
+import '../../../core/companions/character_pose.dart';
+import '../../../core/companions/companion_empty_state.dart';
 
 /// Presupuestos del mes (US-20).
 class BudgetsPage extends ConsumerWidget {
@@ -60,9 +62,10 @@ class BudgetsPage extends ConsumerWidget {
               ],
             ),
             if (data.statuses.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(emptyMessage, textAlign: TextAlign.center),
+              const CompanionEmptyState(
+                key: Key('empty-budgets'),
+                pose: CharacterPose.saurioCalculator,
+                text: emptyMessage,
               ),
             for (final s in data.statuses)
               BudgetTile(

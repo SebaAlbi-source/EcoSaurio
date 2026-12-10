@@ -202,3 +202,15 @@ Future<void> enterNote(
   }
   await tester.enterText(find.byKey(Key(fieldKey)), text);
 }
+
+/// Categorías, presupuestos y metas de Inicio están bajo «Ver más»
+/// (Sprint 9, D4). Si [finder] no está y «Ver más» está cerrado, lo abre.
+Future<void> revealOnHome(WidgetTester tester, Finder finder) async {
+  final more = find.byKey(const Key('dashboard-more'));
+  if (finder.evaluate().isNotEmpty || more.evaluate().isEmpty) return;
+  if (find.text('Ver más').evaluate().isEmpty) return;
+  await tester.ensureVisible(more);
+  await settle(tester);
+  await tester.tap(more);
+  await settle(tester);
+}

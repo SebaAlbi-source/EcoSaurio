@@ -8,6 +8,7 @@ import '../../../core/persistence/today.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../movements/application/movements_providers.dart';
 import '../data/drift_goal_repository.dart';
+import '../data/goal_celebration_repository.dart';
 import 'goals_service.dart';
 
 final goalRepositoryProvider = Provider<GoalRepository>(
@@ -24,6 +25,18 @@ final goalsServiceProvider = Provider<GoalsService>(
     newId: const Uuid().v7,
     today: ref.watch(todayProvider),
   ),
+);
+
+final goalCelebrationRepositoryProvider = Provider<GoalCelebrationRepository>(
+  (ref) =>
+      GoalCelebrationRepository(ref.watch(appDatabaseProvider).requireValue),
+);
+
+/// Si la meta ya se celebró. Se descarta al salir del detalle, así que la
+/// celebración se ve mientras esa pantalla siga abierta y nunca más.
+final goalCelebratedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, goalId) =>
+      ref.watch(goalCelebrationRepositoryProvider).celebrated(goalId),
 );
 
 final goalsStreamProvider = StreamProvider<List<Goal>>(
