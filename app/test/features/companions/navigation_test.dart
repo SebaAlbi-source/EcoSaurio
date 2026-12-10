@@ -74,6 +74,29 @@ void main() {
     await disposeEcosaurio(tester, db);
   });
 
+  testWidgets('Atrás del sistema en otra pestaña vuelve a Inicio', (
+    tester,
+  ) async {
+    await pumpEcosaurio(tester, db);
+    GoRouter router() =>
+        GoRouter.of(tester.element(find.byType(NavigationBar)));
+    NavigationBar bar() =>
+        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    for (final location in [
+      '/savings?tab=budgets',
+      '/movements',
+      '/accounts',
+    ]) {
+      router().go(location);
+      await settle(tester);
+      expect(bar().selectedIndex, isNot(0));
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(bar().selectedIndex, 0, reason: location);
+    }
+    await disposeEcosaurio(tester, db);
+  });
+
   testWidgets('CA7.9: el saldo inicial parte vacío y vacío vale 0', (
     tester,
   ) async {

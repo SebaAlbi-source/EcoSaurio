@@ -27,7 +27,7 @@
 
 ## 3. Pruebas ejecutadas
 
-- `flutter test`: 178 pruebas en verde (nuevas: catálogo y bolsa de diálogos,
+- `flutter test`: 179 pruebas en verde (nuevas: catálogo y bolsa de diálogos,
   cabecera de Eco, poses, navegación, formato de dinero y migración 5 → 6).
 - `dart test` en `finance_core`: 126 en verde (sin cambios en el dominio).
 - `flutter analyze --fatal-infos`, `dart format`, `check_boundaries.sh`,
@@ -40,6 +40,10 @@
 - `AnimatedSize` fallaba con duración cero: con "reducir movimiento" no se usa.
 - Las pestañas internas con `TabBarView` se desplazaban al hacer scroll en
   pruebas: se usan `IndexedStack`.
+- En la validación en el emulador, Atrás del sistema en la pestaña Metas y
+  ahorro cerraba la app (antes "Ver todo" abría una pantalla encima). Ahora
+  Atrás en cualquier pestaña que no sea Inicio vuelve a Inicio; solo en
+  Inicio cierra la app. Prueba nueva en `navigation_test.dart`.
 - El `Scaffold` oculta el teclado a su contenido: la cabecera lee
   `View.of(context).viewInsets`.
 

@@ -253,8 +253,18 @@ class _HomeShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
+  /// Atrás del sistema en otra pestaña vuelve a Inicio; solo en Inicio
+  /// cierra la app.
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: shell.currentIndex == 0,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) shell.goBranch(0);
+    },
+    child: _scaffold(),
+  );
+
+  Widget _scaffold() => Scaffold(
     body: shell,
     bottomNavigationBar: NavigationBar(
       selectedIndex: shell.currentIndex,
