@@ -6,12 +6,13 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 | Sprint | Objetivo | Historias | Bloqueos o decisiones previas |
 | --- | --- | --- | --- |
 | 0 | Esqueleto técnico | — | Terminado en código; falta validar cifrado en Android e iOS |
-| **1** | **Bienvenida y cuentas** (en revisión por PR; ver [REPORT](sprint-01/REPORT.md)) | US-01, US-02, US-03, US-04, US-05 | Recortes aprobados; falta la validación en Android que ejecuta el propietario |
-| **2** | **Movimientos y transferencias** (en revisión por PR; ver [REPORT](sprint-02/REPORT.md)) | US-06, US-07, US-08, US-09, US-10, US-11 | D1 a D5 aprobadas; falta validación en Android |
-| **3** | **Onboarding financiero y compromisos** (en revisión por PR; ver [REPORT](sprint-03/REPORT.md)) | US-12, US-13, US-14, US-15, US-16 | D1 a D7 aprobadas; validado en Android el 2026-12-09 |
-| **4** | **Dashboard** (en revisión por PR; ver [REPORT](sprint-04/REPORT.md)) | US-17, US-18, US-19 | RN-005 y D1 a D7 aprobadas; validado en Android el 2026-12-09. "Dinero para gustos" pasa al Sprint 6 |
-| **5** | **Presupuestos y metas** (en revisión por PR; ver [REPORT](sprint-05/REPORT.md)) | US-20, US-21 | D1 a D6 aprobadas; validado en Android el 2026-12-09 |
-| 6 | Eco, Saurio y privacidad | US-22, US-23, US-24, US-25, US-26, US-27, US-28 | Formato de exportación; textos de privacidad; regla de "dinero para gustos" (D6 del Sprint 4) |
+| **1** | **Bienvenida y cuentas** (integrado en develop; ver [REPORT](sprint-01/REPORT.md)) | US-01, US-02, US-03, US-04, US-05 | Recortes aprobados; falta la validación en Android que ejecuta el propietario |
+| **2** | **Movimientos y transferencias** (integrado en develop; ver [REPORT](sprint-02/REPORT.md)) | US-06, US-07, US-08, US-09, US-10, US-11 | D1 a D5 aprobadas; falta validación en Android |
+| **3** | **Onboarding financiero y compromisos** (integrado en develop; ver [REPORT](sprint-03/REPORT.md)) | US-12, US-13, US-14, US-15, US-16 | D1 a D7 aprobadas; validado en Android el 2026-12-09 |
+| **4** | **Dashboard** (integrado en develop; ver [REPORT](sprint-04/REPORT.md)) | US-17, US-18, US-19 | RN-005 y D1 a D7 aprobadas; validado en Android el 2026-12-09. "Dinero para gustos" pasa al Sprint 7 |
+| **5** | **Presupuestos y metas** (integrado en develop; ver [REPORT](sprint-05/REPORT.md)) | US-20, US-21 | D1 a D6 aprobadas; validado en Android el 2026-12-09 |
+| **6** | **Privacidad y ajustes** (en revisión por PR; ver [REPORT](sprint-06/REPORT.md)) | US-25, US-26, US-27, US-28 | D1 a D7 aprobadas; validado en Android el 2026-12-10. Revisión legal de la política antes de publicar en tiendas |
+| 7 | Eco y Saurio | US-22, US-23, US-24 | Aprobar el catálogo de diálogos (`CHARACTER_VOICE.md`, PR 3); regla de "dinero para gustos" (D6 del Sprint 4) |
 
 ## Deuda y tareas técnicas abiertas
 

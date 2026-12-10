@@ -170,7 +170,7 @@ Decisiones del 2026-12-09 (Sprint 5, implementadas en `BudgetReport`):
 - Consumo = gastos confirmados de la categoría en el mes calendario. Las
   transferencias y los compromisos pendientes no cuentan; lo pendiente se
   muestra aparte como "por pagar" (D2).
-- Restante = límite − consumo; puede ser negativo ("Te pasaste por $X").
+- Restante = límite − consumo; puede ser negativo ("Superaste el límite por $X"; sin lenguaje culpabilizador).
 - Porcentaje usado = consumo × 100 ÷ límite, entero hacia abajo; puede pasar
   de 100. Estados: cerca del límite desde el 80 %, excedido sobre el 100 %,
   solo dentro de la app (D3).

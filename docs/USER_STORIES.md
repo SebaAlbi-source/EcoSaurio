@@ -133,3 +133,7 @@ base y clave; la app vuelve a la bienvenida.
 opciones; nunca borrar en silencio.
 
 **US-28 Política de privacidad en la app (P1).**
+
+Criterios detallados de US-25 a US-28 y decisiones D1 a D7:
+[sprints/sprint-06/PLAN.md](sprints/sprint-06/PLAN.md). Eco y Saurio
+(US-22 a US-24) pasan al Sprint 7.

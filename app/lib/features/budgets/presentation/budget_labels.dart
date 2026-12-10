@@ -13,6 +13,6 @@ abstract final class BudgetLabels {
   static String state(BudgetState s) => switch (s) {
     BudgetState.normal => '',
     BudgetState.near => 'Cerca del límite',
-    BudgetState.exceeded => 'Te pasaste',
+    BudgetState.exceeded => 'Límite superado',
   };
 }

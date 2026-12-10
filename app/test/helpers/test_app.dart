@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:ecosaurio/app/ecosaurio_app.dart';
 import 'package:ecosaurio/core/persistence/app_database.dart';
 import 'package:ecosaurio/core/persistence/database_provider.dart';
+import 'package:ecosaurio/features/settings/application/privacy_providers.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -17,13 +20,20 @@ AppDatabase memoryDatabase() {
   return AppDatabase(NativeDatabase.memory());
 }
 
+/// Sin carpeta temporal real: no hay copias de exportaciones que borrar.
+final noExportLeftovers = exportLeftoversProvider.overrideWithValue(
+  ExportLeftovers(() async => Directory('/no-existe/ecosaurio-pruebas')),
+);
+
 /// Monta la app completa sobre [db], con las animaciones desactivadas para
 /// que `pumpAndSettle` termine. [overrides] permite fijar, por ejemplo, el
-/// reloj.
+/// reloj. [reopen] entrega la base que se abre si la app vuelve a abrirla
+/// (tras borrar todos los datos); sin él, se entrega otra vez [db].
 Future<void> pumpEcosaurio(
   WidgetTester tester,
   AppDatabase db, {
   List<Override> overrides = const [],
+  AppDatabase Function()? reopen,
 }) async {
   // Pantalla de teléfono: 412 × 915 puntos.
   tester.view.physicalSize = const Size(1236, 2745);
@@ -32,10 +42,15 @@ Future<void> pumpEcosaurio(
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  var opened = 0;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        appDatabaseProvider.overrideWith((ref) async => db),
+        appDatabaseProvider.overrideWith((ref) async {
+          final next = opened++ == 0 ? db : (reopen?.call() ?? db);
+          return next;
+        }),
+        noExportLeftovers,
         ...overrides,
       ],
       child: const EcosaurioApp(),
