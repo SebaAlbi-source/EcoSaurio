@@ -73,6 +73,19 @@ Las poses y expresiones nuevas deben derivarse de las referencias oficiales y ma
 - La paleta de la sección 2 se usa como v1 en `app/lib/core/theme/eco_colors.dart`
   hasta que exista un archivo de diseño fuente.
 
+## 5.2 Decisiones del 2026-12-10 (Sprint 7)
+
+- Navegación de **4 pestañas**: Inicio, Cuentas, Movimientos y Metas y ahorro.
+  Movimientos tiene dos pestañas internas, "Registrados" y "Pagos pendientes".
+  Metas y ahorro reúne metas y presupuestos.
+- En la app los compromisos se llaman **pagos pendientes**.
+- Todo formulario abre con la cabecera de Eco (`EcoFormHeader`): pose animada
+  y un globo con una frase distinta cada vez, con palabra "dino". Con el
+  teclado abierto se compacta; con "reducir movimiento" no se anima.
+- Los campos de dinero muestran puntos de miles mientras se escribe
+  (`MoneyInputFormatter`). El saldo inicial de una cuenta empieza vacío y
+  vacío vale 0.
+
 ## 6. Pendientes
 
 - Confirmar valores HEX exactos.

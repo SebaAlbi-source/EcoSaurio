@@ -95,6 +95,7 @@ Flutter fijado en `.fvmrc` (3.50.2).
 
 ## Estado actual
 
-Sprint 0 terminado en código: esqueleto técnico con pruebas. **No implementar
-funcionalidades del producto hasta que el propietario apruebe el Sprint 1**
-(`docs/sprints/sprint-01/PLAN.md`).
+Sprints 0 a 6 integrados en `develop`. Sprint 7 (Eco y Saurio en la app:
+Eco en todos los formularios, navegación de 4 pestañas con Metas y ahorro,
+Pagos pendientes dentro de Movimientos) en revisión
+(`docs/sprints/sprint-07/`). No empezar el Sprint 8 sin aprobación.

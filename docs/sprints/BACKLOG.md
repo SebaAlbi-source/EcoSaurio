@@ -11,8 +11,8 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
 | **3** | **Onboarding financiero y compromisos** (integrado en develop; ver [REPORT](sprint-03/REPORT.md)) | US-12, US-13, US-14, US-15, US-16 | D1 a D7 aprobadas; validado en Android el 2026-12-09 |
 | **4** | **Dashboard** (integrado en develop; ver [REPORT](sprint-04/REPORT.md)) | US-17, US-18, US-19 | RN-005 y D1 a D7 aprobadas; validado en Android el 2026-12-09. "Dinero para gustos" pasa al Sprint 7 |
 | **5** | **Presupuestos y metas** (integrado en develop; ver [REPORT](sprint-05/REPORT.md)) | US-20, US-21 | D1 a D6 aprobadas; validado en Android el 2026-12-09 |
-| **6** | **Privacidad y ajustes** (en revisión por PR; ver [REPORT](sprint-06/REPORT.md)) | US-25, US-26, US-27, US-28 | D1 a D7 aprobadas; validado en Android el 2026-12-10. Revisión legal de la política antes de publicar en tiendas |
-| 7 | Eco y Saurio | US-22, US-23, US-24 | Aprobar el catálogo de diálogos (`CHARACTER_VOICE.md`, PR 3); regla de "dinero para gustos" (D6 del Sprint 4) |
+| **6** | **Privacidad y ajustes** (integrado en develop; ver [REPORT](sprint-06/REPORT.md)) | US-25, US-26, US-27, US-28 | D1 a D7 aprobadas; validado en Android el 2026-12-10. Revisión legal de la política antes de publicar en tiendas |
+| **7** | **Eco y Saurio cobran vida** (en revisión por PR; ver [PLAN](sprint-07/PLAN.md) y [REPORT](sprint-07/REPORT.md)) | US-22, US-23 (parte) | D1 a D6 aprobadas el 2026-12-10; falta validación en Android. Saurio en Inicio, onboarding nuevo y animaciones de eventos siguen en los sprints 8 a 10 |
 
 ## Deuda y tareas técnicas abiertas
 

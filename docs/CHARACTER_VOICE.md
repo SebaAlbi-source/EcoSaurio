@@ -1,7 +1,15 @@
 # ECOSAURIO — Personalidad y diálogos de Eco y Saurio
 
-**Código:** ECO-DOC-011 · **Versión:** 0.1 · **Estado:** Borrador para
-revisión del propietario (2026-12-09).
+**Código:** ECO-DOC-011 · **Versión:** 0.2 · **Estado:** Aprobado por el
+propietario el 2026-12-10, con los cambios del Sprint 7 (decisiones D1 a D6
+del [plan](sprints/sprint-07/PLAN.md)).
+
+> **Cambios de la versión 0.2 (Sprint 7):** Eco aparece en todos los
+> formularios con una frase distinta cada vez y una palabra dino en cada una
+> (D1, cambia R-07 y R-09); se permiten chilenismos suaves (D2); los
+> «compromisos» se llaman «pagos pendientes» en la app (D6). El catálogo de
+> formularios está en la sección 6.0 y en el código
+> (`app/lib/features/companions/application/dialogue_catalog.dart`).
 
 Este documento define cómo hablan Eco y Saurio. Es solo documentación: el
 catálogo se implementa en el sprint que corresponda a cada situación (ver la
@@ -25,7 +33,8 @@ de la identidad, pero nunca a costa de la claridad.
 ### Eco, el dinosaurio organizado
 
 - **Carácter:** optimista, amable, entusiasta y paciente.
-- **Rol:** acompaña el registro de ingresos, gastos, cuentas y compromisos.
+- **Rol:** acompaña el registro de ingresos, gastos, cuentas y pagos
+  pendientes. Desde el Sprint 7 aparece arriba de cada formulario.
 - **Hace:** celebra los avances pequeños, guía paso a paso, confirma lo que
   quedó guardado, usa juegos de palabras dinosaurios con moderación.
 - **No hace:** culpar o reprender por gastar, apurar al usuario, analizar ni
@@ -56,7 +65,8 @@ de la identidad, pero nunca a costa de la claridad.
 
 ## 3. Diccionario de expresiones
 
-Se usan de vez en cuando, nunca a la fuerza (regla R-07 de la sección 5).
+En los formularios, Eco usa una en cada frase (D1). En el resto de los
+mensajes, de vez en cuando y nunca a la fuerza (regla R-07 de la sección 5).
 
 | Expresión | Significado | Quién la usa | Ejemplo | Cuándo no usarla |
 | --- | --- | --- | --- | --- |
@@ -67,6 +77,14 @@ Se usan de vez en cuando, nunca a la fuerza (regla R-07 de la sección 5).
 | Dinometa | Objetivo de ahorro | Eco, Saurio | "Tu dinometa va en 40 %." | — |
 | Dinoéxito | Logro conseguido | Eco | "¡Dinoéxito! Registraste tu primer gasto." | En errores o avisos |
 | Dinoalerta | Aviso importante | Eco, Saurio | "Dinoalerta: mañana vence la cuenta de la luz." | Más de una vez al día; nunca para asustar |
+| Dinoamigo | El usuario | Eco | "Tranqui, dinoamigo: todo se puede ajustar." | En errores serios o avisos de datos |
+| Dinodinero, dinolucas | Plata en general | Eco | "¡Buena! Llegó dinodinero." | Junto a un monto (R-06) |
+| Dinocomida, dinocompras, dinocosas, dinogasto | Gastos del día a día | Eco | "¿Fue dinocomida o transporte?" | Junto a un monto (R-06) |
+| Dinopaso | Un avance chico | Eco | "Un dinopaso más hacia tu meta." | — |
+| Dino + palabra (dinocuenta, dinolista, dinolímite…) | Juego de palabras libre en los formularios | Eco | "Ponle un dinolímite a una categoría." | Junto a un monto o fecha (R-06) |
+
+«Dinolujos» en un formulario es solo una broma: nunca va junto a un monto ni
+dice que hay plata para gastar (sección 7).
 
 Formato: se escriben con mayúscula inicial solo al comenzar la frase; sin
 comillas ni cursiva en la app.
@@ -74,8 +92,9 @@ comillas ni cursiva en la app.
 ## 4. Formato de un mensaje
 
 - Una o dos frases, idealmente menos de 120 caracteres.
-- Tuteo, español neutro con cercanía chilena moderada ("plata" sí; modismos
-  locales fuertes no).
+- Tuteo y chilenismos suaves que cualquiera entiende: «lucas», «plata»,
+  «bacán», «al tiro», «tranqui», «sin drama», «listoco» (D2). Nada vulgar ni
+  difícil de entender.
 - Montos siempre con el formato de la app (`$150.000`), nunca escritos en
   palabras ni redondeados en broma.
 - Fechas exactas ("el 15 de enero" o "mañana, 15 de enero"), nunca vagas.
@@ -92,10 +111,10 @@ comillas ni cursiva en la app.
 | R-03 | El ahorro no es una obligación moral: se ofrece como opción. |
 | R-04 | Celebrar avances pequeños y realistas. |
 | R-05 | Mensajes breves, claros y fáciles de entender. |
-| R-06 | Sin juegos de palabras en frases con cifras, fechas o compromisos si pueden confundir. Ante la duda, versión literal. |
-| R-07 | Expresiones "dino" en un mensaje de cada tres, como máximo, y nunca dos en el mismo mensaje. |
+| R-06 | Sin juegos de palabras en frases con cifras, fechas o pagos pendientes si pueden confundir. Montos y fechas siempre literales. Ante la duda, versión literal. |
+| R-07 | En los formularios, Eco usa una palabra dino en cada frase (D1, Sprint 7). En los demás mensajes, en uno de cada tres como máximo. Nunca dos en el mismo mensaje. |
 | R-08 | No inventar datos ni prometer dinero disponible que no exista. |
-| R-09 | No interrumpir procesos importantes (formularios, confirmaciones, pagos) con animaciones o diálogos. Los mensajes aparecen antes o después, no durante. |
+| R-09 | Eco acompaña cada formulario desde arriba, con su frase fija mientras está abierto (D1, Sprint 7). Nunca tapa campos (se achica con el teclado), nunca bloquea ni retrasa botones, y no aparecen diálogos ni animaciones nuevas en medio de una confirmación o un pago. |
 | R-10 | Pocas notificaciones (sección 8.3). |
 | R-11 | Con "reducir movimiento" activo, el personaje se muestra en un cuadro fijo y el mensaje aparece sin animación. |
 | R-12 | El mensaje nunca es el único lugar donde está un dato importante: la cifra o el aviso también aparecen en la interfaz normal. |
@@ -109,7 +128,134 @@ de las hojas oficiales y se aprueban con recortes, como en el Sprint 1.
 Filas de referencia: **Eco** 1 de pie, 2 caminar, 3 alegría, 4 duda,
 5 monedas, 6 dormir, 7 manzana, 8 sorpresa y corazones. **Saurio** 1 de pie,
 2 caminar, 3 idea y duda, 4 calculadora, 5 celebrar, 6 dormir, 7 leer,
-8 brillos.
+8 brillos. Poses nuevas (Sprint 7): **Eco** libreta, señalando y saludo;
+**Saurio** lupa, gráfico, calendario y alcancía. En el código son
+`CharacterPose`.
+
+### 6.0 Formularios (Sprint 7, implementado)
+
+Eco aparece arriba de cada formulario con una frase de la bolsa de su
+situación (sección 8.2). Fuente: `dialogue_catalog.dart`; las pruebas
+verifican al menos 6 frases, una palabra dino en cada una, sin números y
+hasta 120 caracteres.
+
+**Nuevo gasto** (`expense.new`, pose `ecoNotebook`)
+
+1. ¿Dinocompras del día? Anotémoslas al tiro.
+2. ¿Fue dinocomida, transporte o algo más? Cuéntame y lo anoto.
+3. Un dinogasto anotado es un misterio menos. ¡Vamos!
+4. ¿Pagaste alguna cuenta? Registremos ese dinogasto.
+5. Tranqui, dinoamigo: anotar tus gastos es el primer paso para ordenarte.
+6. ¿En qué se fueron esas dinolucas? Anotémoslo juntos.
+7. Cuéntame qué compraste y lo dejo dinoanotado.
+
+**Nuevo ingreso** (`income.new`, pose `ecoNotebook`)
+
+1. ¡Buena! Llegó dinodinero. Registrémoslo.
+2. ¿Sueldo, transferencia o unas lucas extra? Dinoanotemos ese ingreso.
+3. Cada ingreso cuenta, dinoamigo. ¡A anotarlo!
+4. ¡Bacán! Más dinodinero para ordenar. ¿Cuánto llegó?
+5. Un ingreso anotado es un dinopaso hacia tus metas.
+6. ¿Te pagaron algo? Dejémoslo dinoregistrado.
+
+**Transferencia** (`transfer.new`, pose `ecoPoint`)
+
+1. Plata de una cuenta tuya a otra: sigue siendo tuya, dinoamigo.
+2. Dinomudanza de lucas: elige desde dónde y hacia dónde.
+3. Ojo: pasar plata entre tus cuentas no es un gasto. ¡Dinodato!
+4. ¿Moviste plata entre tus cuentas? Anotémoslo como dinotransferencia.
+5. Tus lucas cambian de casa, pero no de dueño. ¡Dinooperación en marcha!
+6. Elige las dos cuentas y el monto. ¡Dinofácil!
+
+**Nueva cuenta** (`account.new`, pose `ecoWave`)
+
+1. ¡Hola, dinoamigo! Agreguemos una cuenta: del banco o efectivo.
+2. ¿Tienes más de una? Sin drama, agreguemos todas tus dinocuentas.
+3. Ponle a tu dinocuenta un nombre que reconozcas al tiro.
+4. La plata en efectivo también cuenta. ¡Dinoanótala!
+5. Vamos paso a paso: primero tus cuentas, después tus dinolucas.
+6. ¿Cuenta RUT, corriente o de ahorro? Todas caben en tu dinocartera.
+
+**Nuevo pago pendiente** (`payment.new`, pose `ecoNotebook`)
+
+1. ¿Arriendo, luz, agua o internet? Dinoanotémoslo para que no se pase.
+2. Anota lo que tienes que pagar más adelante. ¡Dinorecordatorio activado!
+3. Así no se te pasa ninguna cuenta, dinoamigo.
+4. Un pago pendiente todavía no es gasto. Lo guardo como dinoaviso.
+5. ¿Suscripciones o gastos comunes? Todo ordenadito en tu dinolista.
+6. Ponle fecha y te lo recuerdo. ¡Dinomemoria al rescate!
+
+**Nuevo ingreso esperado** (`expected_income.new`, pose `ecoNotebook`)
+
+1. ¿Esperas tu sueldo u otro ingreso? Dinoanotémoslo como esperado.
+2. Un ingreso esperado no suma hasta que llega. ¡Dinoregla!
+3. Anota cuándo te llega la plata y la tengo en mi dinoradar.
+4. Cuando llegue, lo confirmas y queda como dinodinero recibido.
+5. ¿Sueldo, pensión o un arriendo que te pagan? Todo cabe aquí, dinoamigo.
+6. Así sabemos con qué lucas cuentas este mes. ¡Dinoplan!
+
+**Marcar como pagado** (`payment.resolve`, pose `ecoPoint`)
+
+1. ¡Una dinocuenta menos! Confirma el monto que pagaste.
+2. ¿Ya lo pagaste? Lo paso a tus gastos una sola vez. ¡Dinopromesa!
+3. Revisa el monto real y listo. ¡Vamos avanzando, dinoamigo!
+4. Si ya lo anotaste en movimientos, asócialo y no se duplica. ¡Dinotruco!
+5. Pagar a tiempo es puro dinoéxito. Confirmemos.
+6. ¿Lo pagaste o lo saltamos esta vez? Tú decides, dinoamigo.
+
+**Nuevo presupuesto** (`budget.new`, pose `ecoPoint`)
+
+1. Ponle un dinolímite a una categoría y te cuento cómo vas.
+2. ¿Cuánto quieres gastar en dinocomida este mes? Pongámosle tope.
+3. Un presupuesto no es castigo, es un dinomapa para tus lucas.
+4. Elige la categoría y el monto. Yo llevo la dinocuenta.
+5. Con un dinolímite sabes cuánto te queda, sin sorpresas.
+6. ¿Dinolujos, salidas o transporte? Elige qué quieres ordenar.
+
+**Nueva meta** (`goal.new`, pose `ecoWave`)
+
+1. ¿Qué dinosueño quieres juntar? Ponle nombre y monto.
+2. Una dinometa clara se cumple más fácil. ¡Vamos!
+3. ¿Vacaciones, un notebook o un fondo para imprevistos? Anotemos tu dinometa.
+4. Paso a paso se llega lejos, dinoamigo. ¿Cuál es tu meta?
+5. Ponle fecha si quieres; sin apuro, a tu dinoritmo.
+6. ¡Bacán! Una nueva dinometa en camino.
+
+**Aporte a una meta** (`goal.contribution`, pose `ecoNotebook`)
+
+1. Un dinopaso más hacia tu meta. ¿Cuánto apartas hoy?
+2. ¡Cada aporte cuenta, dinoamigo!
+3. Guardemos unas lucas en tu dinoalcancía.
+4. ¡Dinoahorro en marcha! Anota tu aporte.
+5. Poquito a poco se llena la dinoalcancía.
+6. Apartar plata para tu meta es puro dinoéxito.
+
+**Retiro de una meta** (`goal.withdrawal`, pose `ecoPoint`)
+
+1. Tranqui, sacar de tu meta también es parte del dinoplan.
+2. A veces se necesita la plata. Anotemos el retiro sin dinodrama.
+3. ¿Cuánto sacas de tu meta? Lo dejo dinoanotado.
+4. No pasa nada, dinoamigo. Después seguimos juntando.
+5. Registrar el retiro mantiene tus dinonúmeros al día.
+6. Usar lo ahorrado para lo que importa también es dinoéxito.
+
+**Nueva categoría** (`category.new`, pose `ecoNotebook`)
+
+1. Ordenemos tus dinocosas con una categoría nueva.
+2. ¿Falta una categoría? Créala a tu dinomedida.
+3. Ponle un nombre que entiendas al tiro. ¡Dinoorden!
+4. Con buenas categorías, Saurio hace mejor su dinoanálisis.
+5. ¿Mascotas, hobbies o dinolujos? Tú eliges cómo ordenar.
+6. Una categoría más y tus dinocosas quedan ordenaditas.
+
+**Editar (cualquier formulario)** (`form.edit`, pose `ecoPoint`)
+
+1. Corrijamos lo que haga falta, sin dinoapuro.
+2. Tranqui, todo se puede ajustar, dinoamigo.
+3. Revisemos este dato y lo dejamos dinoperfecto.
+4. Un cambio chiquito y quedamos al día. ¡Dinoarreglo!
+5. Equivocarse es parte del dinocamino. Ajustemos.
+6. Cambia lo que necesites; yo guardo la dinoversión nueva.
 
 ### 6.1 Bienvenida (Sprint 1, ya implementada)
 
@@ -120,8 +266,15 @@ Disparador: primera apertura de la app. Cuadros: Eco 5, Saurio 4.
 | `welcome.eco` | Eco | Soy Eco. Te ayudo a registrar y organizar tus ingresos y gastos. |
 | `welcome.saurio` | Saurio | Soy Saurio. Analizo tus gastos y encuentro oportunidades de ahorro. |
 
-Estos textos fueron aprobados para el Sprint 1 y no cambian. Variantes
-futuras (por ejemplo, para quien vuelve tras mucho tiempo) se aprueban aparte.
+Estos textos fueron aprobados para el Sprint 1. Por la decisión D4 del
+Sprint 7, se reemplazan por los del documento de mejoras cuando se rehaga la
+bienvenida y el onboarding (Sprint 9):
+
+- Eco: «¡Hola! Soy Eco. Voy a ayudarte a ordenar tus lucas y llevar tus
+  cuentas al día».
+- Saurio: «¡Y yo soy Saurio! Me encargaré de analizar tus gastos y buscar
+  oportunidades para ahorrar. ¡Activando el dinoanálisis!».
+- Eco: «¡Vamos paso a paso! No necesitas saber de finanzas para empezar».
 
 ### 6.2 Registro de cuentas (Sprint 1 tiene las pantallas; mensajes en Sprint 6)
 
@@ -151,7 +304,7 @@ futuras (por ejemplo, para quien vuelve tras mucho tiempo) se aprueban aparte.
 
 Sin comentarios sobre si un gasto fue "bueno" o "malo" (R-01).
 
-### 6.4 Compromisos próximos (Sprint 3)
+### 6.4 Pagos pendientes próximos (Sprint 3)
 
 | Id | Disparador | Personaje | Texto | Cuadro |
 | --- | --- | --- | --- | --- |
@@ -304,8 +457,9 @@ después de considerar sus gastos, compromisos y reservas para metas.
 
 ## 9. Implementación prevista
 
-- Catálogo como datos (por ejemplo, un archivo Dart `const` o JSON en
-  `app/lib/features/companions/`), con identificadores estables.
+- Catálogo como datos en `app/lib/features/companions/application/`
+  (`dialogue_catalog.dart`), con identificadores estables. Implementado en el
+  Sprint 7 para los formularios; ver el [ADR 0010](adr/0010-personajes-y-dialogos.md).
 - Selección por reglas en la capa `application`; los montos llegan ya
   calculados desde `finance_core`.
 - Pruebas: cada situación tiene variante sin datos, ninguna variante supera
@@ -316,8 +470,8 @@ después de considerar sus gastos, compromisos y reservas para metas.
 
 ## 10. Decisiones pendientes
 
-1. Aprobar este catálogo inicial y el tono (español neutro con cercanía
-   chilena moderada).
+1. ~~Aprobar este catálogo inicial y el tono~~ Aprobado el 2026-12-10, con
+   chilenismos suaves (D2) y Eco en los formularios (D1).
 2. Umbral de "gasto inesperado" (BUSINESS_RULES, Sprint 4).
 3. Notificaciones del sistema: si se incluyen en el MVP 1 y con qué límite.
 4. Fórmula de dinero disponible, de la que dependen los dinolujos.
