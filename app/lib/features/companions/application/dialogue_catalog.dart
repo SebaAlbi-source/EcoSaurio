@@ -1,7 +1,8 @@
 import '../../../core/companions/character_pose.dart';
 
-/// Situaciones en que Eco acompaña al usuario. En el Sprint 7 son los
-/// formularios; cada una tiene su bolsa de frases.
+/// Situaciones en que Eco acompaña al usuario: los formularios (Sprint 7),
+/// la confirmación al guardar y los errores (Sprint 8). Cada una tiene su
+/// bolsa de frases.
 enum CompanionSituation {
   expenseNew('expense.new', CharacterPose.ecoNotebook),
   incomeNew('income.new', CharacterPose.ecoNotebook),
@@ -15,7 +16,13 @@ enum CompanionSituation {
   contribution('goal.contribution', CharacterPose.ecoNotebook),
   withdrawal('goal.withdrawal', CharacterPose.ecoPoint),
   categoryNew('category.new', CharacterPose.ecoNotebook),
-  edit('form.edit', CharacterPose.ecoPoint);
+  edit('form.edit', CharacterPose.ecoPoint),
+
+  /// Después de guardar (Sprint 8, D2).
+  saved('form.saved', CharacterPose.ecoHappy),
+
+  /// Al intentar guardar con errores (Sprint 8, T16).
+  formError('form.error', CharacterPose.ecoDoubt);
 
   const CompanionSituation(this.id, this.pose);
 
@@ -165,5 +172,40 @@ abstract final class DialogueCatalog {
       'Equivocarse es parte del dinocamino. Ajustemos.',
       'Cambia lo que necesites; yo guardo la dinoversión nueva.',
     ],
+    CompanionSituation.saved: [
+      '¡Listo, dinoamigo! Quedó guardado.',
+      '¡Dinoanotado! Tus números siguen al día.',
+      'Guardadito. ¡Eso es puro dinoorden!',
+      '¡Bacán! Un dinopaso más para ordenar tus lucas.',
+      'Quedó registrado. ¡Dinoéxito!',
+      '¡Hecho! Saurio ya puede revisarlo en su dinoanálisis.',
+    ],
+    CompanionSituation.formError: [
+      'Tranqui, dinoamigo: falta un dato. Te llevo al campo.',
+      'Casi, casi. Revisemos el campo marcado, sin dinodrama.',
+      'Ups, algo quedó a medias. Lo arreglamos al tiro, dinoamigo.',
+      'Un dato más y quedamos dinolistos.',
+      'No pasa nada: te marqué lo que falta. ¡Dinoánimo!',
+      'Mira el campo en rojo; con eso quedamos dinoperfectos.',
+    ],
+  };
+
+  /// Ayuda corta de Eco para un campo (Sprint 8, D5).
+  static String help(FieldHelpTopic topic) => switch (topic) {
+    FieldHelpTopic.amount =>
+      'Escribe el monto sin puntos; yo los pongo. Solo pesos enteros, '
+          'dinoamigo.',
+    FieldHelpTopic.account =>
+      'Es de dónde salió o a dónde llegó la plata. Así tus dinosaldos '
+          'cuadran.',
+    FieldHelpTopic.category =>
+      'Te muestro primero las que más usas. Toca «Más» para ver todas tus '
+          'dinocategorías.',
+    FieldHelpTopic.openingBalance =>
+      'Lo que tiene la cuenta hoy. Si no lo sabes, déjalo vacío y lo '
+          'ajustamos después, sin dinoapuro.',
   };
 }
+
+/// Campos con ayuda a pedido (Sprint 8, D5).
+enum FieldHelpTopic { amount, account, category, openingBalance }

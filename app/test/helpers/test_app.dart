@@ -11,7 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show CircularProgressIndicator, Size, SizedBox;
+    show
+        ActionChip,
+        ChoiceChip,
+        CircularProgressIndicator,
+        Key,
+        ListTile,
+        Size,
+        SizedBox;
 
 /// Base en memoria para pruebas de widgets. El cifrado se prueba aparte, con
 /// archivos reales (test/core/persistence).
@@ -154,4 +161,44 @@ Future<void> openSavings(WidgetTester tester, {bool budgets = false}) async {
     await tester.tap(find.byKey(const Key('tab-budgets')));
     await settle(tester);
   }
+}
+
+/// Elige [option] en un campo de fichas (Sprint 8): toca la ficha si está a
+/// la vista o la busca en «Más».
+Future<void> pickChip(WidgetTester tester, String field, String option) async {
+  final fieldFinder = find.byKey(Key(field));
+  final chip = find.descendant(
+    of: fieldFinder,
+    matching: find.widgetWithText(ChoiceChip, option),
+  );
+  if (chip.evaluate().isEmpty) {
+    final more = find.descendant(
+      of: fieldFinder,
+      matching: find.widgetWithText(ActionChip, 'Más'),
+    );
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await settle(tester);
+    final row = find.widgetWithText(ListTile, option).last;
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+  } else {
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+  }
+  await settle(tester);
+}
+
+/// Abre la nota plegada (Sprint 8) y escribe [text] en ella.
+Future<void> enterNote(
+  WidgetTester tester,
+  String fieldKey,
+  String text,
+) async {
+  if (find.byKey(Key(fieldKey)).evaluate().isEmpty) {
+    await tester.ensureVisible(find.byKey(const Key('add-note')));
+    await tester.tap(find.byKey(const Key('add-note')));
+    await settle(tester);
+  }
+  await tester.enterText(find.byKey(Key(fieldKey)), text);
 }

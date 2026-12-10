@@ -135,7 +135,16 @@ void main() {
       await tester.enterText(find.byKey(const Key('field-amount')), '310000');
       await tap(tester, find.byKey(const Key('confirm-payment')));
 
-      expect(find.byKey(const Key('occurrence-rent-2026-12-05')), findsNothing);
+      // La tarjeta queda como «Pagado», sin botón (CA8.8).
+      expect(find.text('Atrasados'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('due-label-rent-2026-12-05')),
+          matching: find.text('Pagado'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('pay-rent-2026-12-05')), findsNothing);
       final saved = await movements(tester);
       expect(saved, hasLength(1));
       expect(saved.single.amount, const Money.clp(310000));
@@ -148,6 +157,67 @@ void main() {
       await disposeEcosaurio(tester, db);
     },
   );
+
+  String dueLabel(WidgetTester tester, String id) => tester
+      .widget<Text>(
+        find.descendant(
+          of: find.byKey(Key('due-label-$id')),
+          matching: find.byType(Text),
+        ),
+      )
+      .data!;
+
+  testWidgets('CA8.7: tarjetas con estado según la fecha', (tester) async {
+    for (final (due, label) in [
+      ('2026-12-05', 'Atrasado'),
+      ('2026-12-09', 'Vence hoy'),
+      ('2026-12-10', 'Vence mañana'),
+      ('2026-12-12', 'Vence en 3 días'),
+    ]) {
+      await onDb(tester, () => seedRent(firstDue: due));
+      await pump(tester);
+      await openPayments(tester);
+      expect(dueLabel(tester, 'rent-$due'), label, reason: due);
+      await disposeEcosaurio(tester, db);
+      db = memoryDatabase();
+      await onDb(tester, () => WelcomeRepository(db).markSeen());
+      await onDb(
+        tester,
+        () => DriftAccountRepository(db, clock: () => 1).save(
+          const Account(
+            id: 'A',
+            name: 'Banco',
+            type: AccountType.checking,
+            initialBalance: Money.clp(500000),
+            status: AccountStatus.active,
+          ),
+        ),
+      );
+    }
+  });
+
+  testWidgets('CA8.8: «Ya lo pagué» trae el monto puesto y confirma', (
+    tester,
+  ) async {
+    await onDb(tester, seedRent);
+    await pump(tester);
+    await openPayments(tester);
+
+    await tap(tester, find.byKey(const Key('pay-rent-2026-12-05')));
+    final amount = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('field-amount')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(amount.controller.text, '300.000');
+    await tap(tester, find.byKey(const Key('confirm-payment')));
+
+    expect(dueLabel(tester, 'rent-2026-12-05'), 'Pagado');
+    expect(find.byKey(const Key('save-confirmation')), findsOneWidget);
+    expect(await movements(tester), hasLength(1));
+    await disposeEcosaurio(tester, db);
+  });
 
   testWidgets('CA16.2: asociar un gasto ya anotado no lo duplica', (
     tester,
@@ -173,7 +243,8 @@ void main() {
     expect(find.byKey(const Key('candidate-m1')), findsOneWidget);
     await tap(tester, find.byKey(const Key('associate-m1')));
 
-    expect(find.byKey(const Key('occurrence-rent-2026-12-05')), findsNothing);
+    expect(find.text('Atrasados'), findsNothing);
+    expect(find.byKey(const Key('pay-rent-2026-12-05')), findsNothing);
     expect(await movements(tester), hasLength(1));
 
     // El historial muestra a qué pago pendiente quedó enlazado.

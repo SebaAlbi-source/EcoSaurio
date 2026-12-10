@@ -42,7 +42,11 @@ void main() {
     await pumpEcosaurio(tester, db);
     await openAccounts(tester);
     expect(total(tester), r'$0');
-    expect(find.text(AccountsPage.emptyMessage), findsOneWidget);
+    // Sin ninguna cuenta: Eco señala la primera (CA8.9).
+    expect(find.text(AccountsPage.firstAccountMessage), findsOneWidget);
+    await tester.tap(find.byKey(const Key('create-first-account')));
+    await settle(tester);
+    expect(find.text('Nueva cuenta'), findsWidgets);
     await disposeEcosaurio(tester, db);
   });
 
@@ -155,6 +159,7 @@ void main() {
     expect(total(tester), r'$205.000');
 
     await openEdit(tester, 'Efectivo');
+    await tester.ensureVisible(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('save-account')));
     await settle(tester);
@@ -182,6 +187,7 @@ void main() {
     await settle(tester);
     await openEdit(tester, ' ahorro');
 
+    await tester.ensureVisible(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('field-active')));
     await tester.tap(find.byKey(const Key('save-account')));
     await settle(tester);

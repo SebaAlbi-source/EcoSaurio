@@ -140,3 +140,10 @@ opciones; nunca borrar en silencio.
 Criterios detallados de US-25 a US-28 y decisiones D1 a D7:
 [sprints/sprint-06/PLAN.md](sprints/sprint-06/PLAN.md). Eco y Saurio
 (US-22 a US-24) pasan al Sprint 7.
+
+**US-29 Registrar más rápido (P2).** Elegir categoría, cuenta y fecha con un
+toque. **US-30 Saber que se guardó (P2).** Confirmación breve al guardar.
+**US-31 Ver qué pagos vienen (P2).** Pagos pendientes con estado y «Ya lo
+pagué». **US-32 Entender un error (P2).** Qué falta, sin retar, y salto al
+campo. Criterios CA8.1 a CA8.14:
+[sprints/sprint-08/PLAN.md](sprints/sprint-08/PLAN.md).

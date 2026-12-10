@@ -45,11 +45,18 @@ class CommitmentsPage extends ConsumerWidget {
               ),
             if (data.overdue.isNotEmpty) ...[
               const _Header('Atrasados'),
-              for (final o in data.overdue) OccurrenceTile(occurrence: o),
+              for (final o in data.overdue)
+                PaymentCard(occurrence: o, today: data.today),
             ],
             if (data.upcoming.isNotEmpty) ...[
               const _Header('Próximos 30 días'),
-              for (final o in data.upcoming) OccurrenceTile(occurrence: o),
+              for (final o in data.upcoming)
+                PaymentCard(occurrence: o, today: data.today),
+            ],
+            if (data.resolvedThisMonth.isNotEmpty) ...[
+              const _Header('Ya resueltos'),
+              for (final o in data.resolvedThisMonth)
+                PaymentCard(occurrence: o, today: data.today),
             ],
             if (data.ofKind(CommitmentKind.expense).isNotEmpty) ...[
               const _Header('Tus pagos pendientes'),
@@ -170,33 +177,107 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// Un vencimiento. Tocarlo abre la confirmación de pago.
-class OccurrenceTile extends StatelessWidget {
-  const OccurrenceTile({super.key, required this.occurrence});
+/// Un vencimiento como tarjeta con su estado (Sprint 8, CA8.7). Los que
+/// faltan por resolver tienen el botón «Ya lo pagué» (o «Ya llegó»), que abre
+/// la confirmación con el monto estimado ya puesto (D4).
+class PaymentCard extends StatelessWidget {
+  const PaymentCard({super.key, required this.occurrence, required this.today});
 
   final Occurrence occurrence;
+  final LocalDate today;
 
   @override
   Widget build(BuildContext context) {
     final o = occurrence;
     final c = o.commitment;
-    final overdue = o.status == OccurrenceStatus.overdue;
-    return ListTile(
-      key: Key('occurrence-${c.id}-${o.dueDate.toIso()}'),
-      leading: Icon(
-        c.kind == CommitmentKind.income
-            ? Icons.south_west
-            : Icons.event_note_outlined,
-        color: overdue ? Theme.of(context).colorScheme.error : null,
+    final income = c.kind == CommitmentKind.income;
+    final status = DueStatus.of(o, today);
+    final label = CommitmentLabels.due(status, income: income);
+    final resolved =
+        status.label == DueLabel.paid || status.label == DueLabel.skipped;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final (Color background, Color foreground) = switch (status.label) {
+      DueLabel.overdue => (scheme.errorContainer, scheme.onErrorContainer),
+      DueLabel.dueToday || DueLabel.dueSoon => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
       ),
-      title: Text(c.name),
-      subtitle: Text(
-        '${overdue ? 'Venció el' : 'Vence el'} ${DateText.short(o.dueDate)} · '
-        'estimado',
+      _ => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+    };
+    final route = '/movements/payments/${c.id}/pay/${o.dueDate.toIso()}';
+    final id = '${c.id}-${o.dueDate.toIso()}';
+    return Card(
+      key: Key('occurrence-$id'),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: resolved ? null : () => context.push(route),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    income ? Icons.south_west : Icons.event_note_outlined,
+                    color: status.label == DueLabel.overdue
+                        ? scheme.error
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(c.name, style: textTheme.titleMedium)),
+                  Text(
+                    MoneyFormat.format(c.estimatedAmount),
+                    style: textTheme.titleMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const SizedBox(width: 36),
+                  Expanded(
+                    child: Text(
+                      '${o.dueDate.isBefore(today) ? 'Venció el' : 'Vence el'} '
+                      '${DateText.short(o.dueDate)} · estimado',
+                      style: textTheme.bodySmall,
+                    ),
+                  ),
+                  if (label != null)
+                    Container(
+                      key: Key('due-label-$id'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: background,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        label,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: foreground,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (!resolved)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.tonal(
+                    key: Key('pay-$id'),
+                    onPressed: () => context.push(route),
+                    child: Text(CommitmentLabels.resolveAction(income: income)),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
-      trailing: Text(MoneyFormat.format(c.estimatedAmount)),
-      onTap: () =>
-          context.push('/movements/payments/${c.id}/pay/${o.dueDate.toIso()}'),
     );
   }
 }
