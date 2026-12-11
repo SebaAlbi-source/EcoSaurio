@@ -277,7 +277,9 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
               ),
             ],
           ),
-          Row(
+          // Con las dos fechas puestas no caben en una fila: se reparten.
+          Wrap(
+            spacing: 4,
             children: [
               TextButton.icon(
                 key: const Key('filter-from'),
@@ -299,7 +301,6 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                 ),
                 onPressed: () => _pickDate(isFrom: false),
               ),
-              const Spacer(),
               if (!filter.isEmpty)
                 TextButton(
                   key: const Key('filter-clear'),

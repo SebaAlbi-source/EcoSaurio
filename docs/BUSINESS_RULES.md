@@ -251,6 +251,35 @@ Decisiones del 2026-12-09 (Sprint 5, implementadas en `GoalProgress` y
   arriba al peso.
 - Una meta se marca cumplida por decisión de la persona y se puede reabrir.
 
+## RN-013 — Comparación de meses (aprobada el 2026-12-10, Sprint 10)
+
+`MonthComparison` en `finance_core`.
+
+- **Períodos (D2):** el mes en curso va del día 1 a hoy y se compara con el
+  mes anterior del día 1 al mismo día (o a su último día, si es más corto).
+  Un mes cerrado se compara completo con el anterior completo.
+- **Qué suma:** gastos confirmados por categoría, en `Money` entero. Las
+  transferencias propias no cuentan (RN-007); los gastos asociados a un pago
+  pendiente sí. Los candidatos sin confirmar no cuentan.
+- **Cambio (D4):** diferencia de al menos 10 % **y** al menos $5.000. El
+  porcentaje es entero, redondeado hacia abajo, sobre el período anterior.
+  Si antes no hubo gasto, la categoría es «nueva» y no lleva porcentaje. Se
+  muestran como máximo 3, de mayor a menor diferencia en pesos.
+- **Historia mínima (D3):** el primer movimiento confirmado tiene 28 días o
+  más y hay al menos un gasto en el período anterior comparable. Sin
+  historia no hay comparaciones ni idea de ahorro.
+
+## RN-014 — Ahorro posible (aprobada el 2026-12-10, Sprint 10)
+
+`MonthComparison.savingIdea` en `finance_core` (D6).
+
+- Se toma el mes anterior **completo** al mes analizado.
+- Solo categorías variables: las que no tienen un pago pendiente de gasto
+  activo con esa categoría.
+- Sobre la de más gasto: 10 % de ese gasto, redondeado hacia abajo a $100.
+- Si ninguna categoría variable supera $10.000, no hay idea.
+- Es una estimación y se rotula así; se presenta como idea, no como tarea.
+
 ## Casos que requieren definición
 
 - ¿Cómo se distribuye un gasto pagado parcialmente? (Sprint 3: no hay pagos

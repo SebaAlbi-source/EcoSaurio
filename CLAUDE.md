@@ -95,7 +95,7 @@ Flutter fijado en `.fvmrc` (3.50.2).
 
 ## Estado actual
 
-Sprints 0 a 8 integrados en `develop`. Sprint 9 (onboarding en 3 pasos con
-ingreso mensual, Inicio con Saurio, pagos próximos y «Ver más», celebración
-de metas y estados vacíos con personaje) en revisión
-(`docs/sprints/sprint-09/`). No empezar el Sprint 10 sin aprobación.
+Sprints 0 a 9 integrados en `develop`. Sprint 10 (dinoanálisis de Saurio:
+mayor gasto, comparación de meses RN-013 e idea de ahorro RN-014) en
+revisión (`docs/sprints/sprint-10/`). No empezar el Sprint 11 sin
+aprobación.

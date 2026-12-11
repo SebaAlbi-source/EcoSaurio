@@ -125,6 +125,19 @@ Las poses y expresiones nuevas deben derivarse de las referencias oficiales y ma
 - **Estados vacíos** con personaje y frase en Metas, Presupuestos y
   Movimientos.
 
+## 5.5 Decisiones del 2026-12-10 (Sprint 10)
+
+- **Dinoanálisis** en pantalla propia, sin pestaña nueva: se abre con «Ver
+  dinoanálisis» bajo el comentario de Saurio en Inicio (mes en curso) y
+  desde «Ver más».
+- Arriba Saurio y el rango comparado; luego tarjetas «Mayor gasto»,
+  «Respecto del mes pasado» e «Idea de ahorro». Cada hallazgo es la frase
+  completa más el dato que la respalda y la etiqueta «Dato» o «Estimado»;
+  el lector de pantalla lo lee como un solo texto.
+- Tocar un cambio abre Movimientos filtrado por esa categoría y período.
+- En Movimientos, los botones de fecha del filtro pasan a varias filas
+  cuando no caben.
+
 ## 6. Pendientes
 
 - Confirmar valores HEX exactos.
