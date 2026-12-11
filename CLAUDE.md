@@ -95,8 +95,8 @@ Flutter fijado en `.fvmrc` (3.50.2).
 
 ## Estado actual
 
-Sprints 0 a 10 integrados en `develop`. Sprint 11 (dinolujos RN-015 y cierre
-del MVP 1) en revisión (`docs/sprints/sprint-11/`). Con él, el alcance
-funcional del MVP 1 queda construido; falta la validación única en Android
-de los Sprints 8 a 11 y las pruebas en iOS. No empezar otra etapa sin
-aprobación.
+Sprints 0 a 11 integrados en `develop` y `main`: el alcance funcional del
+MVP 1 está construido y los Sprints 8 a 11 se validaron en Android el
+2026-12-11. Para la fase de prueba se agregó «Enviar comentarios» en Ajustes
+(US-39, ADR 0012) y se publicó la versión 0.1.1 en GitHub Releases. Faltan
+las pruebas en iOS. No empezar otra etapa sin aprobación.
