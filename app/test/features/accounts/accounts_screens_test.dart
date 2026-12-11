@@ -202,6 +202,26 @@ void main() {
 
     await disposeEcosaurio(tester, db);
   });
+
+  testWidgets('el aviso de guardado no tapa «Nueva cuenta»', (tester) async {
+    await onDb(tester, () => seed([acc('A', 'Banco', 1000)]));
+    await pumpEcosaurio(tester, db);
+    await openAccounts(tester);
+    await tester.tap(find.text('Nueva cuenta'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('field-name')), 'Ahorro');
+    await tester.enterText(find.byKey(const Key('field-balance')), '5000');
+    await tester.tap(find.byKey(const Key('save-account')));
+    await settle(tester);
+
+    // Con el aviso a la vista, el botón sigue recibiendo el toque.
+    expect(find.byKey(const Key('save-confirmation')), findsOneWidget);
+    expect(find.text('Nueva cuenta').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Nueva cuenta'));
+    await settle(tester);
+    expect(find.byKey(const Key('field-name')), findsOneWidget);
+    await disposeEcosaurio(tester, db);
+  });
 }
 
 /// Abre el detalle de la cuenta [name] y luego su edición.
