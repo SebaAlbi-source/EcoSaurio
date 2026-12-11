@@ -7,7 +7,7 @@ abstract final class PrivacyPolicy {
   static const title = 'Política de privacidad de Ecosaurio';
 
   /// Fecha de esta versión del texto.
-  static const version = '10 de diciembre de 2026';
+  static const version = '11 de diciembre de 2026';
 
   static const sections = <(String, String)>[
     (
@@ -27,6 +27,14 @@ abstract final class PrivacyPolicy {
       'Esta versión no se conecta a internet: no envía tus datos a ningún '
           'servidor, no los vende ni los comparte, no muestra publicidad y no '
           'usa herramientas de seguimiento.',
+    ),
+    (
+      'Comentarios',
+      'Si usas Ajustes, Enviar comentarios, Ecosaurio abre tu app de correo '
+          'con tu mensaje, la versión de la app y la del sistema del teléfono. '
+          'Nada se envía hasta que tú tocas Enviar en tu correo, y el mensaje '
+          'no incluye tus datos financieros. Solo lo usamos para mejorar la '
+          'app.',
     ),
     (
       'Respaldos',
