@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases/download/v0.1.0-preliminar/ecosaurio-0.1.0-preliminar.apk"><strong>📲 Descargar Android</strong></a>
+  <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases/download/v0.1.1/ecosaurio-0.1.1.apk"><strong>📲 Descargar Android</strong></a>
   <br>
-  <sub>Versión 0.1.0 preliminar, en desarrollo · <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases">ver todas las versiones</a></sub>
+  <sub>Versión 0.1.1, fase de prueba · <a href="https://github.com/SebaAlbi-source/EcoSaurio/releases">ver todas las versiones</a></sub>
 </p>
 
 ## 🌱 ¿Qué es EcoSaurio?

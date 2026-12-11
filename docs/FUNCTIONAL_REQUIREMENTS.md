@@ -30,9 +30,9 @@ El usuario podrá omitir preguntas, agregar conceptos personalizados y editar la
 
 ## RF-003 — Administración de cuentas
 
-Permitir crear, editar, desactivar y consultar cuentas. Tipos iniciales sugeridos: efectivo, cuenta corriente, cuenta vista, ahorro, cuenta digital y personalizada.
+Permitir crear, editar, desactivar y consultar cuentas. Tipos iniciales (decisión del 2026-12-08, reemplaza la sugerencia anterior de "cuenta digital" y "personalizada"): cuenta corriente, cuenta vista, cuenta de ahorro, efectivo y otra.
 
-Cada cuenta tendrá nombre, tipo, saldo inicial y estado. Se podrán consultar movimientos asociados y realizar transferencias entre cuentas propias.
+Cada cuenta tendrá nombre, tipo, moneda (CLP por defecto), saldo inicial y estado. El saldo inicial se guarda; el saldo actual se calcula (RN-004). Solo las cuentas activas suman al total. Se podrán consultar movimientos asociados y realizar transferencias entre cuentas propias.
 
 **Aceptación:** las transferencias reducen una cuenta y aumentan otra, sin contabilizarse como ingreso o gasto consolidado. Las cuentas desactivadas conservan su historial.
 

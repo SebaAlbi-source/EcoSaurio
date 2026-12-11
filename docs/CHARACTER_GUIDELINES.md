@@ -57,6 +57,11 @@ Rasgos que deben conservarse según la referencia:
 - Contorno oscuro.
 - Forma y proporciones originales.
 
+## 3.1 Personalidad y diálogos
+
+Ver [CHARACTER_VOICE.md](CHARACTER_VOICE.md): Eco organiza y acompaña; Saurio
+analiza y orienta. Ninguno juzga las decisiones del usuario.
+
 ## 4. Reglas para nuevos recursos
 
 - No alterar colores característicos.
@@ -75,3 +80,14 @@ Rasgos que deben conservarse según la referencia:
 - Las hojas tienen separación irregular y halos de color en algunos bordes; se
   limpian solo con recorte y transparencia, nunca redibujando.
 - Los originales no se modifican; `assets/ORIGINALS.sha256` lo verifica.
+
+## 6. Cuadros usados en la app
+
+| Uso | Personaje | Fila de la hoja | Archivos |
+| --- | --- | --- | --- |
+| Bienvenida | Eco | 5, monedas | `app/assets/sprites/eco_coins_0..3.png` |
+| Bienvenida | Saurio | 4, calculadora | `app/assets/sprites/saurio_calculator_0..3.png` |
+
+Aprobados por el propietario el 2026-12-08. Se generan con
+`python3 tool/sprites/extract_frames.py`; nunca se editan a mano. Ver
+[ADR 0006](adr/0006-personajes-pixel-art.md).

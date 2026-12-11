@@ -19,6 +19,7 @@ Saurio analiza y recomienda oportunidades de ahorro.
 | Seguridad y privacidad | `docs/SECURITY_PRIVACY.md` |
 | Diseño | `docs/UX_UI_GUIDELINES.md` |
 | Personajes | `docs/CHARACTER_GUIDELINES.md` |
+| Voz y diálogos de los personajes | `docs/CHARACTER_VOICE.md` |
 | Etapas | `docs/ROADMAP.md` |
 | Backlog y sprints | `docs/sprints/` |
 
@@ -94,6 +95,8 @@ Flutter fijado en `.fvmrc` (3.50.2).
 
 ## Estado actual
 
-Sprint 0 terminado en código: esqueleto técnico con pruebas. **No implementar
-funcionalidades del producto hasta que el propietario apruebe el Sprint 1**
-(`docs/sprints/sprint-01/PLAN.md`).
+Sprints 0 a 11 integrados en `develop` y `main`: el alcance funcional del
+MVP 1 está construido y los Sprints 8 a 11 se validaron en Android el
+2026-12-11. Para la fase de prueba se agregó «Enviar comentarios» en Ajustes
+(US-39, ADR 0012) y se publicó la versión 0.1.1 en GitHub Releases. Faltan
+las pruebas en iOS. No empezar otra etapa sin aprobación.

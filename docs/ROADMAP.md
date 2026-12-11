@@ -10,3 +10,8 @@
 | Después del MVP | Detección automática (Android notificaciones, iOS Atajos), calendario financiero, tarjetas de crédito, estadísticas avanzadas | Por definir |
 
 El detalle del MVP 1 está en [sprints/BACKLOG.md](sprints/BACKLOG.md).
+
+**Estado al 2026-12-11:** el alcance funcional del MVP 1 está construido
+(Sprints 1 a 11). Para salir del MVP 1 faltan la validación en Android de
+los Sprints 8 a 11 ([sprint-11/VALIDATION.md](sprints/sprint-11/VALIDATION.md)),
+las pruebas en iOS (requieren macOS y Xcode) y la deuda abierta del BACKLOG.
