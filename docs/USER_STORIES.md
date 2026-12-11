@@ -159,3 +159,7 @@ Eco y Saurio. Criterios CA9.1 a CA9.12:
 **US-37 Ver una idea de ahorro (P2).** Una sugerencia opcional basada en mis
 gastos (RN-014), sin retar. Con US-23, criterios CA10.1 a CA10.8:
 [sprints/sprint-10/PLAN.md](sprints/sprint-10/PLAN.md).
+
+**US-38 Saber cuánto puedo darme un gusto (P2).** Cuánto queda este mes
+para gustos sin tocar lo planeado (RN-015) y cómo se calculó. Criterios
+CA11.1 a CA11.7: [sprints/sprint-11/PLAN.md](sprints/sprint-11/PLAN.md).

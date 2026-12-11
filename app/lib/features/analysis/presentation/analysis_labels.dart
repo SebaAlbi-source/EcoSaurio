@@ -54,4 +54,24 @@ abstract final class AnalysisLabels {
   static String ideaDetail(SavingIdea idea) =>
       'Estimado sobre ${MoneyFormat.format(idea.base)} gastados el mes '
       'pasado.';
+
+  // Dinolujos (RN-015, CHARACTER_VOICE 6.9 y 7).
+
+  /// `treat.available.1` y `.2`, alternados por día.
+  static String treat(Money amount, LocalDate today) {
+    final value = MoneyFormat.format(amount);
+    return today.day.isOdd
+        ? 'Con tus compromisos y metas cubiertos, te quedan $value para '
+              'dinolujos este mes.'
+        : 'Hice las cuentas: puedes darte un gusto de hasta $value sin tocar '
+              'lo planeado.';
+  }
+
+  /// `treat.none.1`.
+  static const noTreats =
+      'Este mes no quedan dinolujos después de tus compromisos. El próximo '
+      'vemos de nuevo.';
+  static const treatNeedsAccounts =
+      'Agrega tus cuentas y calculo tus dinolujos con tu saldo real.';
+  static const howCalculated = '¿Cómo se calculó?';
 }
