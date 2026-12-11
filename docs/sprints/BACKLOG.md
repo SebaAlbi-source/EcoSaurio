@@ -25,6 +25,10 @@ Orden propuesto. Cada sprint se aprueba antes de empezar. Historias en
   propietario con [sprint-01/VALIDATION.md](sprint-01/VALIDATION.md)). iOS
   pendiente hasta contar con macOS y Xcode.
 - Decidir si se excluye el archivo de la base del respaldo de iCloud.
+- Aviso de Drift en debug al borrar todos los datos en el dispositivo: el
+  `close()` de la base vieja tarda más de 2 s (ver
+  [sprint-11/REPORT.md](sprint-11/REPORT.md), 4b). La conexión ya está
+  cerrada; falta que el aviso no aparezca.
 - Limpieza de halos en los cuadros de sprites (solo transparencia, sin redibujar).
 - Validar contraste de la paleta v1.
 - Confirmar derechos de uso de los personajes antes de publicar en tiendas.
