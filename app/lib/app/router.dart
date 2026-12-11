@@ -270,7 +270,10 @@ class _HomeShell extends StatelessWidget {
   );
 
   Widget _scaffold() => Scaffold(
-    body: shell,
+    // Mensajero propio de las pestañas: los avisos se muestran en la
+    // pantalla de cada pestaña, sobre su botón flotante, y no en este
+    // Scaffold exterior, donde lo tapaban (validación del 2026-12-11).
+    body: ScaffoldMessenger(child: shell),
     bottomNavigationBar: NavigationBar(
       selectedIndex: shell.currentIndex,
       onDestinationSelected: (i) =>

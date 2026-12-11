@@ -35,6 +35,22 @@ D6: las frases de error de Eco (`form.error`) se mantienen como están.
 - El recorrido de integración seguía buscando presupuestos y metas en
   Inicio sin abrir «Ver más» (cambio del Sprint 9): ahora lo abre.
 
+## 4b. Validación en Android (2026-12-11)
+
+- Pixel_7, Android 14, develop en 9602105: `dart test` 157, `flutter test`
+  201, `encryption_test.dart` 4/4.
+- `app_flow_test.dart` falló: después de guardar una cuenta, el aviso de Eco
+  se mostraba en el Scaffold exterior de las pestañas y tapaba «Nueva
+  cuenta». Corregido con un `ScaffoldMessenger` propio de las pestañas (PR
+  21) y una prueba de widget; con eso el recorrido pasa en el emulador.
+- Drift avisa en debug «created the database class AppDatabase multiple
+  times» al borrar todos los datos. La conexión anterior ya está cerrada
+  antes de borrar el archivo (`DataEraser`); lo que tarda más de 2 segundos
+  en el dispositivo es `close()` de la instancia vieja, que espera consultas
+  observadas en pausa, y por eso el contador de Drift no baja a tiempo. No
+  hay dos conexiones abiertas a la vez. Queda como deuda revisar si se puede
+  cerrar sin esperar esas consultas.
+
 ## 5. Decisiones a revisar
 
 - Ninguna nueva.
