@@ -112,6 +112,19 @@ class DashboardPage extends ConsumerWidget {
                 ),
               if (ref.watch(homeAlertProvider) case final alert?)
                 _SaurioCard(alert: alert),
+              if (data.isCurrentMonth)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: TextButton.icon(
+                      key: const Key('open-analysis'),
+                      icon: const Icon(Icons.insights_outlined),
+                      label: const Text('Ver dinoanálisis'),
+                      onPressed: () => context.push('/home/analysis'),
+                    ),
+                  ),
+                ),
               for (final hint in data.hints) _HintTile(hint: hint),
               if (data.payments.isNotEmpty) _PaymentsSection(view: data),
               _SummaryCard(view: data),
@@ -124,6 +137,19 @@ class DashboardPage extends ConsumerWidget {
                 ),
               ),
               if (more) ...[
+                Card(
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: ListTile(
+                    key: const Key('open-analysis-more'),
+                    leading: const Icon(Icons.insights_outlined),
+                    title: const Text('Dinoanálisis de Saurio'),
+                    subtitle: const Text(
+                      'Mayor gasto, cambios y una idea de ahorro.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/home/analysis'),
+                  ),
+                ),
                 _CategoriesCard(view: data),
                 const _BudgetsCard(),
                 const _GoalsCard(),

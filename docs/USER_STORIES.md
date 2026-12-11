@@ -155,3 +155,7 @@ demás en «Ver más». **US-35 Que Saurio me diga una cosa útil (P2).** Un sol
 mensaje según prioridad. **US-36 Celebrar una meta (P3).** Una sola vez, con
 Eco y Saurio. Criterios CA9.1 a CA9.12:
 [sprints/sprint-09/PLAN.md](sprints/sprint-09/PLAN.md).
+
+**US-37 Ver una idea de ahorro (P2).** Una sugerencia opcional basada en mis
+gastos (RN-014), sin retar. Con US-23, criterios CA10.1 a CA10.8:
+[sprints/sprint-10/PLAN.md](sprints/sprint-10/PLAN.md).

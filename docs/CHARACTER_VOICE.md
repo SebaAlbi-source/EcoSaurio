@@ -1,10 +1,17 @@
 # ECOSAURIO — Personalidad y diálogos de Eco y Saurio
 
-**Código:** ECO-DOC-011 · **Versión:** 0.4 · **Estado:** Aprobado por el
+**Código:** ECO-DOC-011 · **Versión:** 0.5 · **Estado:** Aprobado por el
 propietario el 2026-12-10, con los cambios del Sprint 7 (decisiones D1 a D6
 del [plan](sprints/sprint-07/PLAN.md)), del Sprint 8
-([plan](sprints/sprint-08/PLAN.md)) y del Sprint 9
-([plan](sprints/sprint-09/PLAN.md)).
+([plan](sprints/sprint-08/PLAN.md)), del Sprint 9
+([plan](sprints/sprint-09/PLAN.md)) y del Sprint 10
+([plan](sprints/sprint-10/PLAN.md)).
+
+> **Cambios de la versión 0.5 (Sprint 10):** el dinoanálisis usa 6.8
+> (`saving.top.1`, `saving.compare.*`, `saving.idea.1`) y
+> `missing.analysis.1`. `saving.top.1` dice «ese mes» cuando se mira un mes
+> cerrado. Frases nuevas sin humor para cuando no hay nada que mostrar
+> (`analysis.*`).
 
 > **Cambios de la versión 0.4 (Sprint 9):** bienvenida nueva con Eco y
 > Saurio juntos (6.1), frases del onboarding en 3 pasos (6.1b), comentario
@@ -429,9 +436,10 @@ mucho mayor que su promedio (umbral por definir en BUSINESS_RULES).
 feliz y Saurio celebrando) en el detalle de la meta la primera vez que el
 ahorro llega al objetivo, una sola vez por meta.
 
-### 6.8 Oportunidades de ahorro (Sprint 6)
+### 6.8 Oportunidades de ahorro (implementado en el Sprint 10)
 
-Solo con datos de al menos dos períodos comparables. Disparador: categoría con
+Reglas: RN-013 y RN-014 de `BUSINESS_RULES.md`. Solo con datos de al menos
+dos períodos comparables. Disparador: categoría con
 aumento o con gasto recurrente identificado por `finance_core`.
 
 | Id | Personaje | Texto | Cuadro |
@@ -440,6 +448,16 @@ aumento o con gasto recurrente identificado por `finance_core`.
 | `saving.compare.2` | Saurio | En {categoria} gastaste {monto} menos que el mes pasado. Dinoahorro conseguido. | Saurio 5 |
 | `saving.top.1` | Saurio | Tu categoría con más gasto este mes fue {categoria}. Solo para que lo tengas a la vista. | Saurio 7 |
 | `saving.idea.1` | Saurio | Si bajas {categoria} un 10 %, serían {monto} al mes. Es una idea, no una tarea. | Saurio 3 |
+
+Frases de apoyo del dinoanálisis (Sprint 10), Saurio:
+
+| Id | Disparador | Texto |
+| --- | --- | --- |
+| `analysis.intro` | Con historia, mes en curso | Dinoanálisis del mes listo. |
+| `analysis.intro.past` | Con historia, mes cerrado | Dinoanálisis listo. |
+| `analysis.empty` | Sin gastos en el período | No hay gastos en este período todavía. |
+| `analysis.nochanges` | Nada cumple RN-013 | Ninguna categoría cambió mucho respecto del mes pasado. |
+| `analysis.noidea` | RN-014 sin idea | Por ahora no veo una categoría variable donde proponerte un ahorro. |
 
 ### 6.9 Dinolujos (bloqueado hasta aprobar la fórmula)
 

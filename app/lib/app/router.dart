@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/analysis/presentation/analysis_page.dart';
 import '../features/accounts/presentation/account_detail_page.dart';
 import '../features/accounts/presentation/account_form_page.dart';
 import '../features/accounts/presentation/accounts_page.dart';
@@ -60,6 +61,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/home',
                 builder: (context, state) => const DashboardPage(),
                 routes: [
+                  GoRoute(
+                    path: 'analysis',
+                    builder: (context, state) => const AnalysisPage(),
+                  ),
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => const SettingsPage(),
