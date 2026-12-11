@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/companions/character_pose.dart';
 import '../../../core/companions/companion_header.dart';
 import '../../../core/formatting/date_format.dart';
+import '../../../core/formatting/money_format.dart';
 import '../../movements/application/movements_providers.dart';
 import '../application/analysis_providers.dart';
 import 'analysis_labels.dart';
@@ -90,6 +91,7 @@ class _Body extends ConsumerWidget {
                 ),
             ],
           ),
+          if (view.isCurrentMonth) _TreatSection(view: view),
           if (a.hasHistory) ...[
             _Section(
               title: 'Respecto del mes pasado',
@@ -144,6 +146,88 @@ class _Body extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Dinolujos del mes en curso con su cálculo a la vista (RN-015, D4).
+class _TreatSection extends StatelessWidget {
+  const _TreatSection({required this.view});
+
+  final AnalysisView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final treat = view.treat;
+    return _Section(
+      title: 'Dinolujos',
+      children: [
+        if (treat == null)
+          const _Finding(
+            key: Key('treat-needs-accounts'),
+            text: AnalysisLabels.treatNeedsAccounts,
+          )
+        else ...[
+          _Finding(
+            key: const Key('treat'),
+            text: treat.hasTreats
+                ? AnalysisLabels.treat(treat.total, view.today)
+                : AnalysisLabels.noTreats,
+            tag: 'Estimado',
+            icon: Icons.icecream_outlined,
+          ),
+          ExpansionTile(
+            key: const Key('treat-how'),
+            title: const Text(AnalysisLabels.howCalculated),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            children: [
+              _Line(
+                'Disponible estimado',
+                MoneyFormat.format(treat.available),
+                'treat-available',
+              ),
+              _Line(
+                '− Apartado en metas',
+                MoneyFormat.format(treat.reservedInGoals),
+                'treat-goals',
+              ),
+              _Line(
+                '− Por gastar en presupuestos',
+                MoneyFormat.format(treat.budgetsLeft),
+                'treat-budgets',
+              ),
+              const Divider(),
+              // Sin dinolujos no se muestra una cifra negativa (CA11.3).
+              _Line(
+                '= Dinolujos',
+                treat.hasTreats
+                    ? MoneyFormat.format(treat.total)
+                    : 'No alcanza este mes',
+                'treat-total',
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.label, this.value, this.valueKey);
+
+  final String label;
+  final String value;
+  final String valueKey;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        Text(value, key: Key(valueKey)),
+      ],
+    ),
+  );
 }
 
 class _Section extends StatelessWidget {

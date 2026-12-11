@@ -291,8 +291,12 @@ void main() {
     expect(keyText('summary-fixed'), r'$300.000');
     expect(keyText('summary-balance'), r'$500.000');
 
-    // Sprint 5: las tarjetas del final de Inicio se construyen al desplazarse.
+    // Sprint 9: presupuestos y metas están bajo «Ver más».
     Future<void> tapOnHome(String key) async {
+      if (find.byKey(Key(key)).evaluate().isEmpty &&
+          find.text('Ver más').evaluate().isNotEmpty) {
+        await tapKey('dashboard-more');
+      }
       final finder = find.byKey(Key(key)).hitTestable();
       if (finder.evaluate().isEmpty) {
         await tester.scrollUntilVisible(
@@ -365,6 +369,15 @@ void main() {
       keyText('available-reserved'),
       r'De tus cuentas, $100.000 está apartado para metas.',
     );
+
+    // Sprints 10 y 11: dinoanálisis y dinolujos. $2.800.000 disponible −
+    // $100.000 en la meta − $100.000 por gastar en Alimentación.
+    await tapOnHome('open-analysis');
+    expect(find.byKey(const Key('analysis-top')), findsOneWidget);
+    await tapKey('treat-how');
+    expect(keyText('treat-total'), r'$2.600.000');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     // Sprint 6: Ajustes, exportar y borrar todo.
     await tapKey('open-settings');

@@ -138,6 +138,13 @@ Las poses y expresiones nuevas deben derivarse de las referencias oficiales y ma
 - En Movimientos, los botones de fecha del filtro pasan a varias filas
   cuando no caben.
 
+## 5.6 Decisiones del 2026-12-11 (Sprint 11)
+
+- **Dinolujos** como tarjeta del dinoanálisis, solo en el mes en curso: la
+  frase de Saurio rotulada «Estimado» y, plegado, «¿Cómo se calculó?» con
+  disponible, metas, presupuestos y el resultado. Sin dinolujos, la última
+  línea dice «No alcanza este mes» en vez de una cifra negativa.
+
 ## 6. Pendientes
 
 - Confirmar valores HEX exactos.

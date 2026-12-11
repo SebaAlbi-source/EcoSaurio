@@ -1,11 +1,16 @@
 # ECOSAURIO — Personalidad y diálogos de Eco y Saurio
 
-**Código:** ECO-DOC-011 · **Versión:** 0.5 · **Estado:** Aprobado por el
+**Código:** ECO-DOC-011 · **Versión:** 0.6 · **Estado:** Aprobado por el
 propietario el 2026-12-10, con los cambios del Sprint 7 (decisiones D1 a D6
 del [plan](sprints/sprint-07/PLAN.md)), del Sprint 8
 ([plan](sprints/sprint-08/PLAN.md)), del Sprint 9
-([plan](sprints/sprint-09/PLAN.md)) y del Sprint 10
-([plan](sprints/sprint-10/PLAN.md)).
+([plan](sprints/sprint-09/PLAN.md)), del Sprint 10
+([plan](sprints/sprint-10/PLAN.md)) y del Sprint 11
+([plan](sprints/sprint-11/PLAN.md)).
+
+> **Cambios de la versión 0.6 (Sprint 11):** se activan los dinolujos
+> (6.9 y 7) con la regla RN-015. `treat.available.1` y `.2` se alternan por
+> día del mes.
 
 > **Cambios de la versión 0.5 (Sprint 10):** el dinoanálisis usa 6.8
 > (`saving.top.1`, `saving.compare.*`, `saving.idea.1`) y
@@ -459,9 +464,9 @@ Frases de apoyo del dinoanálisis (Sprint 10), Saurio:
 | `analysis.nochanges` | Nada cumple RN-013 | Ninguna categoría cambió mucho respecto del mes pasado. |
 | `analysis.noidea` | RN-014 sin idea | Por ahora no veo una categoría variable donde proponerte un ahorro. |
 
-### 6.9 Dinolujos (bloqueado hasta aprobar la fórmula)
+### 6.9 Dinolujos (activados en el Sprint 11, RN-015)
 
-Ver sección 7. Textos propuestos, **desactivados**:
+Ver sección 7. Se muestran en el dinoanálisis del mes en curso:
 
 | Id | Personaje | Texto |
 | --- | --- | --- |
@@ -508,11 +513,12 @@ Los errores y las confirmaciones destructivas nunca llevan juegos de palabras.
 después de considerar sus gastos, compromisos y reservas para metas.
 
 - Equivale al "dinero para gustos" del PRD y del BACKLOG (Sprint 4).
-- Depende de la fórmula de dinero disponible, que aún no está documentada ni
-  aprobada en `BUSINESS_RULES.md` (regla 14 de CLAUDE.md). Mientras tanto, los
-  mensajes `treat.*` quedan desactivados y ninguna pantalla sugiere compras.
-- Cuando exista la fórmula, el mensaje muestra la cifra calculada y un enlace a
-  cómo se calculó. Si el resultado es cero o negativo se usa `treat.none.*`.
+- Se calcula con RN-015 (aprobada el 2026-12-11): disponible estimado menos
+  lo apartado en metas y lo que queda por gastar de los presupuestos.
+- El mensaje muestra la cifra calculada y «¿Cómo se calculó?» con el
+  desglose. Si el resultado es cero o negativo se usa `treat.none.1`.
+- Sin cuentas, Saurio pide agregarlas: «Agrega tus cuentas y calculo tus
+  dinolujos con tu saldo real.»
 - Nunca se recomienda una compra concreta (tienda, producto o marca).
 
 ## 8. Reglas de selección

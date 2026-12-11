@@ -95,7 +95,8 @@ Flutter fijado en `.fvmrc` (3.50.2).
 
 ## Estado actual
 
-Sprints 0 a 9 integrados en `develop`. Sprint 10 (dinoanálisis de Saurio:
-mayor gasto, comparación de meses RN-013 e idea de ahorro RN-014) en
-revisión (`docs/sprints/sprint-10/`). No empezar el Sprint 11 sin
+Sprints 0 a 10 integrados en `develop`. Sprint 11 (dinolujos RN-015 y cierre
+del MVP 1) en revisión (`docs/sprints/sprint-11/`). Con él, el alcance
+funcional del MVP 1 queda construido; falta la validación única en Android
+de los Sprints 8 a 11 y las pruebas en iOS. No empezar otra etapa sin
 aprobación.

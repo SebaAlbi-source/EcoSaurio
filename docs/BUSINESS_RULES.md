@@ -280,6 +280,25 @@ Decisiones del 2026-12-09 (Sprint 5, implementadas en `GoalProgress` y
 - Si ninguna categoría variable supera $10.000, no hay idea.
 - Es una estimación y se rotula así; se presenta como idea, no como tarea.
 
+## RN-015 — Dinolujos (aprobada el 2026-12-11, Sprint 11)
+
+`TreatMoney` en `finance_core`. Para el mes en curso, en `Money` entero:
+
+```
+Dinolujos = Disponible estimado (RN-005)                          A
+          − Apartado en metas activas (RN-012)                    B
+          − Σ max(0, límite − gastado − pendientes) por presupuesto C
+```
+
+- C no vuelve a restar los pagos pendientes de una categoría con
+  presupuesto: el disponible ya los restó (D2). Un presupuesto excedido no
+  suma negativo.
+- Si el resultado es 0 o menos, no hay dinolujos y no se muestra una cifra
+  negativa (`treat.none.1`).
+- Solo en el mes en curso y con al menos una cuenta. Es una estimación y se
+  muestra con su cálculo.
+- Nunca se recomienda una compra concreta (tienda, producto o marca).
+
 ## Casos que requieren definición
 
 - ¿Cómo se distribuye un gasto pagado parcialmente? (Sprint 3: no hay pagos

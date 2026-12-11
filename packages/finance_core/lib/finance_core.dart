@@ -9,6 +9,7 @@ export 'src/accounts/account_balances.dart';
 export 'src/accounts/account_repository.dart';
 export 'src/accounts/account_rules.dart';
 export 'src/analysis/month_analysis.dart';
+export 'src/analysis/treat_money.dart';
 export 'src/budgets/budget.dart';
 export 'src/categories/category.dart';
 export 'src/categories/category_rules.dart';
