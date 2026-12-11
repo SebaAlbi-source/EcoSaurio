@@ -5,7 +5,10 @@
 ## 1. Datos que maneja la app
 
 Montos, cuentas, movimientos, compromisos, presupuestos y metas del usuario.
-En el MVP 1 todo queda en el teléfono; nada se envía a internet.
+En el MVP 1 todo queda en el teléfono; nada se envía a internet. La única
+excepción es voluntaria: «Enviar comentarios» abre la app de correo de la
+persona con su texto, la versión de la app y la del sistema, sin datos
+financieros ([ADR 0012](adr/0012-comentarios-por-correo.md)).
 
 ## 2. Protección en el teléfono
 

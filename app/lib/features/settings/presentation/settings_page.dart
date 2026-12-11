@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_info.dart';
 import 'privacy_dialogs.dart';
 
-/// Ajustes: tus datos, privacidad y versión.
+/// Ajustes: tus datos, privacidad, comentarios y versión.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -44,6 +44,14 @@ class SettingsPage extends ConsumerWidget {
             leading: const Icon(Icons.privacy_tip_outlined),
             title: const Text('Política de privacidad'),
             onTap: () => context.push('/home/settings/privacy'),
+          ),
+          const _Header('Ayúdanos a mejorar'),
+          ListTile(
+            key: const Key('settings-feedback'),
+            leading: const Icon(Icons.feedback_outlined),
+            title: const Text('Enviar comentarios'),
+            subtitle: const Text('Ideas, propuestas de cambio o errores'),
+            onTap: () => context.push('/home/settings/feedback'),
           ),
           const _Header('Acerca de'),
           const ListTile(

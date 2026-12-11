@@ -24,6 +24,9 @@ campo. Además, la validación del Sprint 7 en Android mostró el aviso de Drift
 - La confirmación es un `SnackBar` flotante del `ScaffoldMessenger` raíz, que
   se pide antes de cerrar el formulario y aparece en la pantalla de destino.
   Abrir otro formulario la quita para que no tape Guardar.
+  Desde la validación en Android de los Sprints 8 a 11, las pestañas tienen
+  su propio `ScaffoldMessenger` para que el aviso no tape el botón flotante
+  (por ejemplo «Nueva cuenta»).
 - El orden de categorías por uso es un conteo en la capa `application`; no
   es un cálculo de dinero. El estado de un vencimiento (`DueStatus`) es regla
   de negocio y vive en `finance_core`.

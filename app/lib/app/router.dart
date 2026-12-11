@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/feedback/presentation/feedback_page.dart';
 import '../features/analysis/presentation/analysis_page.dart';
 import '../features/accounts/presentation/account_detail_page.dart';
 import '../features/accounts/presentation/account_form_page.dart';
@@ -72,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'privacy',
                         builder: (context, state) => const PrivacyPolicyPage(),
+                      ),
+                      GoRoute(
+                        path: 'feedback',
+                        builder: (context, state) => const FeedbackPage(),
                       ),
                       GoRoute(
                         path: 'erase',

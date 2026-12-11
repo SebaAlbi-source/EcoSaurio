@@ -163,3 +163,8 @@ gastos (RN-014), sin retar. Con US-23, criterios CA10.1 a CA10.8:
 **US-38 Saber cuánto puedo darme un gusto (P2).** Cuánto queda este mes
 para gustos sin tocar lo planeado (RN-015) y cómo se calculó. Criterios
 CA11.1 a CA11.7: [sprints/sprint-11/PLAN.md](sprints/sprint-11/PLAN.md).
+
+**US-39 Enviar comentarios (P2).** Desde Ajustes, mandar una idea, una
+propuesta de cambio o un error por correo, con la versión de la app y del
+sistema, sin datos financieros. Si no hay app de correo, el texto se copia.
+Decisión: [adr/0012-comentarios-por-correo.md](adr/0012-comentarios-por-correo.md).

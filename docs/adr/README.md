@@ -17,3 +17,4 @@ reemplace.
 | 0009 | Exportación de datos: zip y hoja de compartir | Aprobada |
 | 0010 | Sistema de personajes y diálogos | Aprobada |
 | 0011 | Formularios guiados y una sola base abierta | Aprobada |
+| 0012 | Comentarios de las personas por correo | Aprobada |
